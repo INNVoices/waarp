@@ -1,0 +1,52 @@
+name: Published Android preview update
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/android-preview-upgrade.yml'
+      - '.github/acceptance/android-preview-upgrade.py'
+      - 'scripts/android-install.py'
+permissions:
+  contents: read
+jobs:
+  preserve-r5:
+    name: Keep the installed r5 app and setting on an incompatible update
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Download the published x86_64 APKs
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/public-apks"
+          origin='https://github.com/INNVoices/waarp/releases/download'
+          curl --fail --location --silent --show-error --max-time 180 -o "$RUNNER_TEMP/public-apks/r5.apk" "$origin/preview-2026-11-18-r5/waarp-android-0.5.0-rc.5-x86_64-debug.apk"
+          curl --fail --location --silent --show-error --max-time 180 -o "$RUNNER_TEMP/public-apks/r2.apk" "$origin/preview-2026-11-22-r2/waarp-android-1.0.0-x86_64-debug.apk"
+      - name: Verify exact APKs, package versions and signing identities
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
+          python3 .github/acceptance/android-preview-upgrade.py verify "$RUNNER_TEMP/public-apks" --build-tools "$ANDROID_HOME/build-tools/35.0.0"
+      - name: Prepare a disposable emulator
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          python3 scripts/android-emulator-action-prepare.py --report out/public-upgrade/emulator-action.json
+      - name: Check r5 data after reinstall and after r2 refusal
+        uses: ./out/android-emulator-action
+        with:
+          api-level: 35
+          system-image-api-level: '35'
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          avd-name: public-upgrade-35
+          emulator-port: 5554
+          disk-size: 4096M
+          disable-animations: true
+          emulator-boot-timeout: 600
+          emulator-options: -no-window -gpu software -noaudio -no-boot-anim -camera-back none -no-snapshot
+          script: python3 .github/acceptance/android-preview-upgrade.py check-device "$RUNNER_TEMP/public-apks"
