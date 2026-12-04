@@ -42,3 +42,15 @@ node --test scripts/test-portable-lifecycle.test.mjs
 ```
 
 Their result verifies harness refusals and process-identity logic only. REL-007 remains open until actual Windows evidence and its other outstanding acceptance items have been reconciled.
+
+## Publisher-signed build on a trusted Windows host
+
+Use the public thumbprint of the publisher certificate approved for this release. Its existing private key must be accessible to SignTool in the current user or local machine certificate store. Use the normal Node.js 22 checkout and dependencies. From PowerShell run:
+
+```powershell
+$env:WAARP_WINDOWS_PUBLISHER_THUMBPRINT = '<40 hex digits from the approved certificate>'
+npm run engine:fetch
+npm run dist:publisher
+```
+
+The build requires a signature, uses SHA-256 for signing and verifies the pinned engine bytes. The final check asks Windows to validate the embedded signature, publisher thumbprint and timestamp on both the portable EXE and the unpacked Waarp executable. It prints the final file hashes and public certificate fingerprints. The certificate's 40-digit identifier selects the key in the Windows store. Keep the receipt with the exact signed files and run the portable lifecycle checks on that build. The command produces local artifacts; public delivery follows the release acceptance process.

@@ -64,6 +64,26 @@ jobs:
         run: npx electron-builder --win portable --publish never
       - name: Verify packaged runtime and engine checksums
         run: npm run package:verify
+      - name: Check publisher verification against signed and unsigned executables
+        shell: powershell
+        run: |
+          $nodeExe = (Get-Command node.exe).Source
+          $nodeSigner = (Get-AuthenticodeSignature -LiteralPath $nodeExe).SignerCertificate.Thumbprint
+          $receipt = .\scripts\verify-windows-publisher.ps1 -Path $nodeExe -Thumbprint $nodeSigner | ConvertFrom-Json
+          if ($receipt.sha256 -ne (Get-FileHash -LiteralPath $nodeExe -Algorithm SHA256).Hash) { throw 'Incorrect signed file hash' }
+          try {
+            .\scripts\verify-windows-publisher.ps1 -Path $nodeExe -Thumbprint ('0' * 40)
+            throw 'Wrong publisher accepted'
+          } catch {
+            if ($_.Exception.Message -notlike '*does not match the approved publisher*') { throw }
+          }
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          try {
+            .\scripts\verify-windows-publisher.ps1 -Path "dist/Waarp-$version-portable.exe" -Thumbprint $nodeSigner
+            throw 'Unsigned portable accepted'
+          } catch {
+            if ($_.Exception.Message -notlike '*valid embedded Authenticode signature is required*') { throw }
+          }
       - name: Verify portable lifecycle ownership and evidence guards
         run: node --test scripts/test-portable-lifecycle.test.mjs
       - name: Exercise the built portable EXE, persisted profile and normal exit
