@@ -80,18 +80,18 @@
     <div class="container">
       <section class="hero" aria-labelledby="hero-title">
         <p class="eyebrow">Windows + Android · открытый код <span class="status">Предварительные сборки</span></p>
-        <h1 id="hero-title">Свой маршрут для каждого приложения</h1>
-        <p class="lead">Направьте браузер через личный VPN, задайте отдельный маршрут для сайта и оставьте остальной трафик на прямом соединении. Waarp помогает управлять подключениями из одного интерфейса.</p>
+        <h1 id="hero-title">Waarp — свой маршрут для каждого приложения</h1>
+        <p class="lead">Направьте браузер через личный VPN, задайте отдельный маршрут для сайта и оставьте остальной трафик на прямом соединении.</p>
+        <p class="release-note">Если у вас установлен Android preview r5, сохраните приложение и данные. Новый APK устанавливайте на устройстве без r5.</p>
         <div class="downloads">
           <a class="download" href="https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/Waarp-1.0.0-portable.exe">
-            <span><strong>Скачать для Windows</strong><small>Windows 10/11 · x64 · 1.0.0</small></span><span class="arrow" aria-hidden="true">↓</span>
+            <span><strong>Скачать для Windows</strong><small>Windows 10/11 · x64 · 1.0.0 · без подписи</small></span><span class="arrow" aria-hidden="true">↓</span>
           </a>
           <a class="download secondary" href="https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/waarp-android-1.0.0-arm64-v8a-debug.apk">
-            <span><strong>Скачать APK для Android</strong><small>Android 10+ · ARM64 · 1.0.0</small></span><span class="arrow" aria-hidden="true">↓</span>
+            <span><strong>Скачать APK для Android</strong><small>Android 10+ · ARM64 · 1.0.0 · debug-подпись</small></span><span class="arrow" aria-hidden="true">↓</span>
           </a>
         </div>
-        <p class="release-note">Preview 1.0.0 для Windows и Android: Windows EXE без цифровой подписи, Android APK с debug-подписью. Проверки и ограничения относятся к точному исходному коду этого выпуска.</p>
-        <p class="download-help"><a href="https://github.com/INNVoices/waarp/blob/main/docs/INSTALL.md">Установка, другие архитектуры и проверка SHA-256 <span aria-hidden="true">→</span></a></p>
+        <p class="download-help"><a href="https://github.com/INNVoices/waarp/blob/main/docs/INSTALL.md#коротко-по-русски">Установка, другие архитектуры и проверка SHA-256 <span aria-hidden="true">→</span></a></p>
       </section>
       <figure class="gallery">
         <a href="screenshots/preview-r6/desktop-public-real-1240.png">
@@ -107,6 +107,7 @@
           <article class="feature"><p class="feature-number" aria-hidden="true">02</p><h3>Сохранённые подключения</h3><p>Импортируйте поддерживаемые профили и выбирайте подключение из своей библиотеки. Необязательный публичный каталог помогает искать сторонние узлы.</p></article>
           <article class="feature"><p class="feature-number" aria-hidden="true">03</p><h3>Понятная диагностика</h3><p>В Windows проверяйте этапы DNS, TCP, TLS и HTTP для выбранного адреса. Смотрите измеренные ответы и разбирайтесь, где соединение прерывается.</p></article>
         </div>
+        <p class="section-intro">В справочнике Awesome VPN можно сравнить Waarp с другими клиентами для <a href="https://github.com/lgg/awesome-vpn/blob/464e6e8f0f54062e9e856f0adc7b66b561b24b5e/CLIENTS.md#L35">Windows</a> и <a href="https://github.com/lgg/awesome-vpn/blob/464e6e8f0f54062e9e856f0adc7b66b561b24b5e/CLIENTS.md#L67">Android</a>.</p>
       </section>
     </div>
     <section class="android-section section" aria-labelledby="android-title">
@@ -133,7 +134,7 @@
       <ol class="steps">
         <li><strong>Выберите сборку</strong><p>Скачайте файл для своей платформы и сверьте SHA-256 по <a href="https://github.com/INNVoices/waarp/blob/main/docs/INSTALL.md">инструкции установки</a>.</p></li>
         <li><strong>Добавьте подключение</strong><p>Импортируйте профиль своего сервера или провайдера. Windows запросит повышение прав для туннеля; Android — системное разрешение VPN.</p></li>
-        <li><strong>Задайте правило</strong><p>Выберите приложение и подключение, сохраните маршрут и проверьте результат в диагностике.</p></li>
+        <li><strong>Задайте правило</strong><p>Выберите приложение и подключение, сохраните маршрут и проверьте результат в диагностике. <a href="https://github.com/INNVoices/waarp/blob/main/docs/guides/first-routes.md">Пошаговый пример</a>.</p></li>
       </ol>
       <div class="project-note"><p><strong>Перед использованием.</strong> Публичными узлами управляют сторонние владельцы; их доступность и условия различаются. В Windows нет независимого firewall kill switch: при выходе движка система может вернуться к обычному маршруту. <a href="https://github.com/INNVoices/waarp/blob/main/docs/RELIABILITY.md">Ограничения и надёжность</a>.</p><p>Хотите собрать текущий исходный код? <a href="https://github.com/INNVoices/waarp/blob/main/README.ru.md">Руководство в репозитории</a> описывает сборку и возможности main. Для скачанных preview-сборок ориентируйтесь на <a href="https://github.com/INNVoices/waarp/blob/main/docs/RELEASES.md">заметки к выпускам</a>.</p></div>
     </section>
