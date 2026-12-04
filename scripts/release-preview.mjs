@@ -1,9 +1,10 @@
 // Release identity and final asset gate. Drafts do not create Git tags until publication.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { readFileSync, writeFileSync, appendFileSync, mkdtempSync, rmSync } from 'node:fs'
+import { readFileSync, writeFileSync, appendFileSync, mkdtempSync, rmSync, unlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { androidUpdateBody, apkIdentity, previewIdentity, previousAndroidPreview } from './preview-android-update.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const intent = JSON.parse(readFileSync(join(root, 'release/preview-2026-11-18.json'), 'utf8'))
@@ -35,14 +36,19 @@ const optional = path => {
     throw error
   }
 }
-const findRelease = () => {
+function* releasePages() {
   for (let page = 1; page <= 5; page++) {
-    const releases = api(`releases?per_page=100&page=${page}`)
-    const found = releases.find(release => release.tag_name === tag)
-    if (found) return found
-    if (releases.length < 100) return undefined
+    const batch = api(`releases?per_page=100&page=${page}`)
+    yield batch
+    if (batch.length < 100) return
   }
   throw new Error('Release lookup exceeded bounded pages')
+}
+const findRelease = () => {
+  for (const page of releasePages()) {
+    const found = page.find(release => release.tag_name === tag)
+    if (found) return found
+  }
 }
 const checkTag = () => {
   const ref = optional(`git/ref/tags/${tag}`)
@@ -121,17 +127,34 @@ if (process.argv[2] === 'prepare') {
     assert(publicEvidence.checksAfterOn > 0); assert.equal(publicEvidence.nativeSessionPreserved, true)
     assert.equal(publicEvidence.selectedRoutePreserved, true); assert.equal(publicEvidence.icon.loaded, true)
     if (includeAndroid) {
-    const apkEvidence = JSON.parse(readFileSync(join(temporary, 'android-artifacts.json'), 'utf8'))
-    assert.equal(apkEvidence.schemaVersion, 2); assert.equal(apkEvidence.sourceCommit, sha)
-    assert.equal(apkEvidence.engine, JSON.parse(readFileSync(join(root, 'android/native-source.json'), 'utf8')).version)
-    const debug = apkEvidence.artifacts.filter(artifact => artifact.variant === 'debug')
-    assert.equal(debug.length, 3)
-    assert.deepEqual(debug.map(artifact => artifact.file).sort(), binaries.slice(1).sort())
-    for (const artifact of debug) {
-      assert.equal(artifact.versionName, `${android}-debug`)
-      assert.equal(artifact.packageId, 'local.waarp.android.debug')
-      assert(intent.android.abis.includes(artifact.abi))
-    }
+      const apkEvidence = JSON.parse(readFileSync(join(temporary, 'android-artifacts.json'), 'utf8'))
+      assert.equal(apkEvidence.schemaVersion, 2); assert.equal(apkEvidence.sourceCommit, sha)
+      assert.equal(apkEvidence.engine, JSON.parse(readFileSync(join(root, 'android/native-source.json'), 'utf8')).version)
+      const debug = apkEvidence.artifacts.filter(artifact => artifact.variant === 'debug')
+      assert.equal(debug.length, 3)
+      assert.deepEqual(debug.map(artifact => artifact.file).sort(), binaries.slice(1).sort())
+      const tools = join(process.env.ANDROID_HOME, 'build-tools', '35.0.0')
+      const inspect = (releaseTag, files) => previewIdentity(files, async asset => {
+        gh('release', 'download', releaseTag, '--dir', temporary, '--pattern', asset.name)
+        const path = join(temporary, asset.name)
+        try { return await apkIdentity(path, asset, tools) } finally { unlinkSync(path) }
+      })
+      const candidate = await inspect(tag, assets)
+      assert.equal(candidate.versionName, `${android}-debug`)
+      assert.equal(candidate.packageId, 'local.waarp.android.debug')
+      for (const artifact of debug) {
+        assert(intent.android.abis.includes(artifact.abi) && artifact.file.endsWith(`-${artifact.abi}-debug.apk`))
+        assert.equal(artifact.packageId, candidate.packageId)
+        assert.equal(artifact.versionName, candidate.versionName)
+        assert.equal(artifact.versionCode, candidate.versionCode)
+      }
+      const prior = previousAndroidPreview([...releasePages()].flat(), tag)
+      const previous = prior && {tag: prior.tag_name, identity: await inspect(prior.tag_name, prior.assets)}
+      const body = androidUpdateBody(draft.body, previous, candidate)
+      const request = join(temporary, 'android-update-notes.json')
+      writeFileSync(request, JSON.stringify({ body }))
+      const updated = api(`releases/${draft.id}`, '--method', 'PATCH', '--input', request)
+      assert(updated.draft && updated.id === draft.id && updated.body === body, 'Android update notes must be saved on the draft')
     }
   } finally { rmSync(temporary, { recursive: true, force: true }) }
   if (!checkTag()) api('git/refs', '-X', 'POST', '-f', `ref=refs/tags/${tag}`, '-f', `sha=${sha}`)
