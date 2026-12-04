@@ -8,9 +8,10 @@ This directory contains optional installation helpers for the published Waarp pr
 | --- | --- | --- |
 | [obtainium.json](obtainium.json) | Importable Android preview configuration; top-level `apps` array | JSON structure, current GitHub release selection and all three ABI filenames checked against Obtainium v1.7.4 source |
 | [obtainium-link.txt](obtainium-link.txt) | The same entry encoded as an `obtainium://app/` link for the project website | Decodes to the exact entry in `obtainium.json` |
-| [waarp-preview.json](waarp-preview.json) | Pinned Scoop manifest candidate for Windows 1.0.0 preview | JSON and official asset URL checked; full EXE download matched GitHub SHA-256; Scoop install/update/uninstall not run |
+| [waarp-preview.json](waarp-preview.json) | Project-hosted Scoop manifest for the Windows 1.0.0 preview | Real bucket upgrade from 0.4.1-rc.5, retained encrypted profile and clean uninstall on Windows Server 2025. [Scoop job](https://github.com/INNVoices/waarp/actions/runs/47442454782/job/145423405751) |
+| [WinGet portable manifest](winget/INNVoices.Waarp.Preview/1.0.0) | Project-hosted WinGet candidate for the same public preview | Both manifests validated. The newer local install replaced the previous portable under one registration and the recovered profile survived uninstall. [WinGet job](https://github.com/INNVoices/waarp/actions/runs/47442938748/job/145425092499) |
 
-These checks do not establish an on-device Obtainium installation or a tested Scoop package. Neither file claims inclusion in an external app catalog or official Scoop bucket.
+The Obtainium entry has been checked against its source and GitHub release metadata. Windows testing covers the project-hosted candidates. External catalog inclusion is tracked separately.
 
 ## Obtainium configuration
 
@@ -67,27 +68,19 @@ GitHub Markdown may not retain a custom-protocol link. The README should link to
 - [APK filename and ABI filtering](https://github.com/ImranR98/Obtainium/blob/v1.7.4/lib/services/apk_filter_service.dart)
 - [Official deep-link documentation](https://wiki.obtainium.imranr.dev/deep_links/)
 
-## Scoop manifest candidate
+## Windows preview installation
 
-`waarp-preview.json` pins the public Windows 1.0.0 portable EXE from `preview-2026-11-22-r2` and its independently measured SHA-256. It has no automatic update rule: later binaries should be reviewed and tested before changing this candidate. The manifest does not move user configuration or claim portable data persistence.
+[Windows package manager instructions](winget/README.md) cover the project-hosted Scoop URL and local WinGet manifests. The Windows x64 EXE is the unsigned `1.0.0` public preview from `preview-2026-11-22-r2`. The pinned SHA-256 binds the package to that release. Future release manifests require an explicit version, asset and digest update.
 
-The `Apache-2.0` field describes the Windows application source. The bundled engine and dependencies retain their own notices; see [third-party notices](../../THIRD_PARTY_NOTICES.md).
+The Scoop test installed the original 0.4.1-rc.5 package with its Start menu shortcut, upgraded through a private two-revision bucket and uninstalled 1.0.0. The WinGet test installed the corresponding two versions using local portable manifests, checked their registered per-user identity and uninstalled the newer version. On both Windows Server 2025 runners, the app recovered the same synthetic profile and settings under `%APPDATA%/Waarp/waarp.json`. The VPN stayed off. Uninstall preserved the encrypted store byte for byte. [Scoop evidence](https://github.com/INNVoices/waarp/actions/runs/47442454782/job/145423405751) · [WinGet evidence](https://github.com/INNVoices/waarp/actions/runs/47442938748/job/145425092499)
 
-Before recommending the manifest as an installation channel, validate it on a disposable Windows environment with Scoop:
-
-```powershell
-scoop install .\waarp-preview.json
-```
-
-Check the shortcut, launch, existing configuration, tunnel elevation, upgrade behavior and uninstall behavior. Do not run a competing full-route VPN during a tunnel test. Record which exact binary and environment were exercised.
-
-For an external Scoop bucket submission, follow the [current contribution process](https://github.com/ScoopInstaller/.github/blob/main/.github/CONTRIBUTING.md), including the initial package proposal, maintainer review, the appropriate bucket for a preview and the required manifest/autoupdate checks. The file in this directory is not an accepted package.
+The Windows application code uses Apache-2.0. Bundled components retain their own [third-party notices](../../THIRD_PARTY_NOTICES.md). The [Scoop Versions request form](https://github.com/ScoopInstaller/Versions/blob/master/.github/ISSUE_TEMPLATE/package-request.yml) requires an existing corresponding package in an original bucket. The [Extras form](https://github.com/ScoopInstaller/Extras/blob/master/.github/ISSUE_TEMPLATE/package-request.yml) requires a stable version. The project hosts its own preview manifest.
 
 ## Download evidence
 
 The installation guide and manifest use version-specific URLs and the `digest` fields from the [1.0.0 preview release API response](https://api.github.com/repos/INNVoices/waarp/releases/tags/preview-2026-11-22-r2). The [release record](../RELEASES.md#published-preview-2026-11-22-r2) binds the publication to its source, checks and exact assets.
 
-All 12 public assets were downloaded anonymously in full on 22 November 2026 at 18:51:59 UTC; measured sizes/SHA-256 matched GitHub metadata, and both checksum manifests matched all four binaries. This verifies the published bytes. It does not replace publisher signing, a security audit or a Scoop/Obtainium device test.
+All 12 public assets were downloaded anonymously in full on 22 November 2026 at 18:51:59 UTC; measured sizes/SHA-256 matched GitHub metadata, and both checksum manifests matched all four binaries. That publication check verified the downloaded bytes. The later Windows package-manager runs are linked above.
 
 ## Search discovery
 

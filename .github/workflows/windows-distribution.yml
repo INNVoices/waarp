@@ -2,12 +2,15 @@ name: Windows distribution acceptance
 on:
   workflow_dispatch:
   pull_request:
-    paths:
+    paths: &distribution_paths
       - '.github/workflows/windows-distribution.yml'
       - 'scripts/distribution/**'
       - 'docs/distribution/waarp-preview.json'
       - 'docs/distribution/scoop/**'
       - 'docs/distribution/winget/**'
+  push:
+    branches: [main]
+    paths: *distribution_paths
 permissions:
   contents: read
 jobs:

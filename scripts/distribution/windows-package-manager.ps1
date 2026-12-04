@@ -101,7 +101,7 @@ function Invoke-ScoopLifecycle {
     Invoke-Scoop @('install', $publicUrl)
     $installed = Get-ScoopExecutable $published
     Test-Binary $installed $published
-    $origin = Get-Content -Raw (Join-Path (Split-Path $installed) 'install.json') | ConvertFrom-Json
+    $origin = Get-Content -Raw (Join-Path (Split-Path $installed) 'scoop-install.json') | ConvertFrom-Json
     if ($origin.url -ne $publicUrl -or $origin.bucket) { throw 'Scoop did not retain the project manifest URL as its update source.' }
     Invoke-Scoop @('update', 'waarp-preview')
     if ((Get-FileHash (Get-ScoopExecutable $published)).Hash -ne $published.architecture.'64bit'.hash) { throw 'Unexpected current release after checking the project URL for updates.' }
@@ -169,7 +169,7 @@ function Invoke-WinGetLifecycle {
     Test-Binary $second $new
     Test-Profile restore $second
     $before = (Get-FileHash $store).Hash
-    $report.localManifestReplacement = @{ original = $old.version; current = $new.version; sameRegistration = $true }
+    $report.localManifestReplacement = @{ original = $old.version; current = $new.version; sameRegistration = $true; productCode = $productCode }
     Invoke-Checked $script:winget @('uninstall', '--product-code', $productCode, '--silent', '--disable-interactivity')
     if (Test-Path -LiteralPath "HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/$productCode") { throw 'WinGet left the portable registered.' }
     if ((Test-Path -LiteralPath $second) -or (Test-Path (Join-Path $env:LOCALAPPDATA 'Microsoft/WinGet/Links/waarp-preview.exe'))) { throw 'WinGet left the app or its alias installed.' }
