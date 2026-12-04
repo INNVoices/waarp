@@ -2,7 +2,6 @@
 PackageIdentifier: INNVoices.Waarp.Preview
 PackageVersion: 1.0.0
 InstallerType: portable
-Scope: user
 Commands:
 - waarp-preview
 Installers:

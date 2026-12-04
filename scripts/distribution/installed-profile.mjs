@@ -52,9 +52,15 @@ try {
   const renderer = relative(temp, fileURLToPath(page.url()))
   assert(!isAbsolute(renderer) && !renderer.startsWith('..') && /[\\/]resources[\\/]app\.asar[\\/]out[\\/]renderer[\\/]index\.html$/i.test(renderer), 'Renderer must be extracted by this launch')
   await page.locator('.shell').waitFor({ timeout: 25000 })
-  await page.waitForFunction(async () => ['ready', 'failed'].includes((await window.api.snapshot()).status.startup), undefined, { timeout: 45000 })
   const snap = () => page.evaluate(() => window.api.snapshot())
+  // The product publishes a recovery transition asynchronously after opening its UI.
+  // Poll awaited snapshots, and keep the terminal result for the strict state check.
+  const recoveryDeadline = Date.now() + 45_000
   let state = await snap()
+  while (state.status.startup === 'recovering' && Date.now() < recoveryDeadline) {
+    await delay(250)
+    state = await snap()
+  }
   const expectedId = phase === 'restore' ? JSON.parse(readFileSync(receipt('seed'), 'utf8')).profileId : undefined
   assertState(state, expectedId)
   if (phase === 'seed') {
