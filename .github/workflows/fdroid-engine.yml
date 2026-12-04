@@ -25,6 +25,13 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Prepare disk space for the cold three-ABI native build
+        run: |
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL /usr/local/swift
+          mkdir -p "$RUNNER_TEMP/waarp-native-tmp"
+          echo "TMPDIR=$RUNNER_TEMP/waarp-native-tmp" >> "$GITHUB_ENV"
+          df -h . "$RUNNER_TEMP"
       - name: Resolve successful source workflow and immutable artifact names
         id: source
         env:
