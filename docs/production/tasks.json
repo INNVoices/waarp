@@ -1566,7 +1566,7 @@
         "docs/INSTALL.md",
         "docs/RELEASES.md"
       ],
-      "scope": "собрать небольшой валидируемый manifest с platform, channel, tag, binary version, source commit, package ID/ABI, asset name/URL, size bytes, SHA-256, signing mode и ссылкой на evidence. Значение неизвестного поля — `null` с причиной, а не догадка. Внести только публичные `draft:false` releases. Разделить Windows r6 и Android r5; не выбирать `/releases/latest` для поиска APK в смешанном репозитории. Для будущего production использовать exact accepted assets из REL, не заново собранные похожие файлы. Указать дату проверки и явную связь каждой кнопки загрузки с записью manifest. Проверка целостности по SHA не называется проверкой издателя.",
+      "scope": "собрать небольшой валидируемый manifest с platform, channel, tag, binary version, source commit, package ID/ABI, asset name/URL, size bytes, SHA-256, signing mode и ссылкой на evidence. Значение неизвестного поля — `null` с причиной, а не догадка. Внести только публичные `draft:false` releases. Привязать четыре текущих бинарника к общему тегу `preview-2026-11-22-r2`. Для исторических Windows r6 и Android r5 сохранить их отдельные теги. При выборе APK учитывать платформу и prerelease-канал. Для будущего production использовать exact accepted assets из REL, не заново собранные похожие файлы. Указать дату проверки и явную связь каждой кнопки загрузки с записью manifest. Проверка целостности по SHA не называется проверкой издателя.",
       "acceptance": "каждый публичный download/Obtainium/Scoop/WinGet pointer соответствует записи; версия извлечённого бинарного файла и метаданные совпадают; отсутствуют draft URLs, production label на debug APK и ложное равенство `main` версии бинарника; сохранены разные лицензии и dependency notices. Переход на production меняет только подтверждённую платформу/канал и не теряет preview-историю.",
       "verification": "JSON schema/required-field validation, release API snapshot и сверка digest/size; скачать нужный файл один раз в рабочую папку и вычислить SHA-256, если идентичный проверенный файл ещё не доступен; проверить UI-ссылки после deployment. Сохранить UTC receipt и хеш manifest. При несовпадении не обновлять public pointer.",
       "spec": "docs/production/07-distribution-and-growth.md#dist-001",
@@ -1664,7 +1664,7 @@
         "docs/distribution/README.md",
         "docs/INSTALL.md"
       ],
-      "scope": "сохранить debug identity `local.waarp.android.debug`, фильтр APK/ABI, prerelease и fallback на старший релиз с подходящим Android asset; проверить, что Windows-only r6 пропускается и выбирается r5. На реальном Android с указанной версией Obtainium импортировать JSON/URI и manual fallback, проверить выбранный APK, package, signing certificate и пользовательское подтверждение установки. Для production после REL добавить отдельную конфигурацию с `local.waarp.android`, точным фильтром release APK и тем же retained certificate. Не разрешать silent package-id change и не заменять debug config production-ссылкой. Проверка update требует реальных совместимых версий, а не изменения номера в metadata.",
+      "scope": "сохранить debug identity `local.waarp.android.debug`, фильтр APK/ABI и поиск более раннего релиза с подходящим APK. В списке на 5 декабря выбирается `preview-2026-11-22-r2`. В историческом ноябрьском списке фильтр пропускал Windows-only r6 и выбирал r5. Переход r5 → r2 поверх установленного приложения несовместим по сертификату. На реальном Android с указанной версией Obtainium импортировать JSON/URI и manual fallback, проверить выбранный APK, package, signing certificate и пользовательское подтверждение установки. Для production после REL добавить отдельную конфигурацию с `local.waarp.android`, точным фильтром release APK и тем же retained certificate. Не разрешать silent package-id change и не заменять debug config production-ссылкой. Проверка update требует реальных совместимых версий, а не изменения номера в metadata.",
       "acceptance": "сохранён device receipt для import, architecture selection, install, refresh/no-update и, когда есть соответствующий релиз, update; не происходит downgrade, выбора Windows asset, APK другой ABI или смены signing identity. Не проверенный update остаётся явно не проверенным. Инструкция содержит fallback и не обещает установку без подтверждения.",
       "verification": "повторить сценарий на поддерживаемой ABI/Android версии, сверить package/certificate/хеш файла до установки и после; проанализировать текущую upstream семантику [Obtainium docs](https://wiki.obtainium.imranr.dev/) и [source](https://github.com/ImranR98/Obtainium). Собственный import не требует размещения в центральном каталоге. Его [APP_CRITERIA](https://github.com/ImranR98/apps.obtainium.imranr.dev/blob/main/APP_CRITERIA.md) и [CONTRIBUTING](https://github.com/ImranR98/apps.obtainium.imranr.dev/blob/main/CONTRIBUTING.md) сейчас требуют не менее 35 stars и 4 месяцев истории источника: при 0 stars и создании repo 05.10.2026 туда не подавать и не подменять GitHub источником без счётчика.",
       "spec": "docs/production/07-distribution-and-growth.md#dist-004",
@@ -1858,7 +1858,7 @@
       "title": "Maintain submitted-intake receipts",
       "corpus": "07",
       "priority": "P2",
-      "status": "ready",
+      "status": "in_progress",
       "lane": "distribution-growth",
       "platforms": [
         "Windows",
@@ -1870,12 +1870,17 @@
       "work_paths": [
         "docs/production/07-distribution-and-growth.md"
       ],
-      "scope": "один раз после появления нового выпуска Android/Kotlin Weekly проверить фактическое включение; прочитать ответ в lgg issue12 и опубликованную карточку OpenSourceDex. Записывать отдельно submitted, awaiting_review, published, declined, blocked_access и failed_validation. К статусу published нужен прямой URL с реальным присутствием Waarp. Follow-up только на конкретный вопрос или при предусмотренном редакцией процессе; старый выпуск, тишина и отсутствие в поиске не равны отказу.",
-      "acceptance": "нет повторной nomination, пустого bump, повторного 403/502 или повторной It’s FOSS формы без требуемого поля. Подтверждённые публикации имеют URL/дату и точный текст/краткую выжимку; обещанный или заявленный охват редакции не приписан проекту. Оповещение об изменённых страницах IndexNow отправляется только после реального deploy и не считается индексацией.",
+      "scope": "вести датированный журнал заявок и прямых публикаций. После появления нового выпуска Android/Kotlin Weekly проверить фактическое включение. Для FindOpenSources проверить запрошенное исправление на существующей карточке, для OpenSourceDex и принятых форм — поступивший ответ или опубликованную страницу. Записывать отдельно submitted, awaiting_review, published, declined, blocked_access и failed_validation. К статусу published нужен прямой URL с реальным присутствием Waarp. Follow-up только на конкретный вопрос или при предусмотренном редакцией процессе; старый выпуск, тишина и отсутствие в поиске не равны отказу.",
+      "acceptance": "новое наблюдение связано с первоначальной заявкой. Для уже принятого предложения сохраняется подтверждение получения, для ошибки доступа — конкретный ответ сервера. Дублирующие заявки не создаются. Подтверждённые публикации имеют URL/дату и точный текст/краткую выжимку; обещанный или заявленный охват редакции не приписан проекту. Оповещение об изменённых страницах IndexNow отправляется только после реального deploy и не считается индексацией.",
       "verification": "прямой read первичного issue/страницы/выпуска; сравнить с исходным receipt. При доступном только search excerpt явно записать предел проверки. Сохранять дату, а не строить бесконечный polling в текущем сеансе.",
       "spec": "docs/production/07-distribution-and-growth.md#grow-005",
       "issue": "https://github.com/INNVoices/waarp/issues/39",
-      "evidence": []
+      "evidence": [
+        "docs/production/07-distribution-and-growth.md#публикации-и-заявки",
+        "https://github.com/lgg/awesome-vpn/issues/12#issuecomment-7315578268",
+        "https://findopensources.com/software/choose-a-connection-for-each-app",
+        "https://opensourcealternative.dev/submit/sent/"
+      ]
     },
     {
       "id": "GROW-006",
@@ -1916,7 +1921,7 @@
       "title": "Timestamped measurement without false attribution",
       "corpus": "07",
       "priority": "P1",
-      "status": "ready",
+      "status": "in_progress",
       "lane": "distribution-growth",
       "platforms": [
         "Windows",
@@ -1933,7 +1938,11 @@
       "verification": "сверить исходный API response/Traffic export и вычисленную дельту; помечать внутренние QA downloads, где они известны, не пытаться угадывать остальные. Источники: [GitHub Traffic](https://docs.github.com/en/repositories/viewing-activity-and-data-for-your-repository/viewing-traffic-to-a-repository), [Traffic REST API](https://docs.github.com/en/rest/metrics/traffic), [release assets API](https://docs.github.com/en/rest/releases/assets). Первый review после адресной публикации отвечает на три вопроса: пришёл ли наблюдаемый интерес, смогли ли реальные тестировщики выполнить guide, какие подтверждённые сбои нужно исправить прежде следующей публикации.",
       "spec": "docs/production/07-distribution-and-growth.md#grow-007",
       "issue": "https://github.com/INNVoices/waarp/issues/39",
-      "evidence": []
+      "evidence": [
+        "docs/production/07-distribution-and-growth.md#исходные-показатели-до-проверки-загрузок",
+        "https://api.github.com/repos/INNVoices/waarp/releases/454660754",
+        "https://api.github.com/repos/INNVoices/waarp"
+      ]
     },
     {
       "id": "OPS-001",

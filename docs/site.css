@@ -85,9 +85,8 @@ figcaption { margin-top: 13px; color: var(--muted); font-size: .76rem; line-heig
 .footer-links { font-size: .84rem; gap: 12px 22px; }
 .license-note { margin-top: 23px; font-size: .75rem; max-width: 880px; }
 @media (max-width: 760px) {
-  .header-inner { min-height: 78px; gap: 16px; }
+  .header-inner { min-height: 78px; gap: 8px 16px; flex-wrap: wrap; }
   .header-links { gap: 10px 16px; }
-  .header-links > .docs-link { display: none; }
   .features, .steps { grid-template-columns: 1fr; gap: 24px; }
   .android-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .phone-figure { justify-self: center; max-width: 260px; }
@@ -97,7 +96,7 @@ figcaption { margin-top: 13px; color: var(--muted); font-size: .76rem; line-heig
 }
 @media (max-width: 420px) {
   .container { width: calc(100% - 32px); }
-  .header-links { gap: 8px; }
+  .header-inner, .header-links { gap: 4px 8px; }
   .brand { font-size: 1.7rem; }
   .header-links > a { font-size: .8rem; }
   .language a { min-width: 35px; padding-inline: 7px; }

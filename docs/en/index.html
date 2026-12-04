@@ -65,7 +65,7 @@
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="../" aria-label="Waarp">waarp</a>
+      <a class="brand" href="./" aria-label="Waarp">waarp</a>
       <nav class="header-links" aria-label="Navigation">
         <a class="docs-link" href="https://github.com/INNVoices/waarp/blob/main/docs/README.md">Documentation</a>
         <a href="https://github.com/INNVoices/waarp">GitHub <span aria-hidden="true">↗</span></a>
@@ -80,17 +80,17 @@
     <div class="container">
       <section class="hero" aria-labelledby="hero-title">
         <p class="eyebrow">Windows + Android · open source <span class="status">Preview builds</span></p>
-        <h1 id="hero-title">Choose a connection for each app</h1>
-        <p class="lead">Route a browser through your personal VPN, give a website its own route and keep other traffic direct. Waarp brings your connections and routing rules into one interface.</p>
+        <h1 id="hero-title">Waarp — a route for each app</h1>
+        <p class="lead">Route a browser through your personal VPN, give a website its own route and keep other traffic direct.</p>
+        <p class="release-note">If you already have the Android r5 preview, keep the app and its data. Install the new APK on a device without r5.</p>
         <div class="downloads">
           <a class="download" href="https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/Waarp-1.0.0-portable.exe">
-            <span><strong>Download for Windows</strong><small>Windows 10/11 · x64 · 1.0.0</small></span><span class="arrow" aria-hidden="true">↓</span>
+            <span><strong>Download for Windows</strong><small>Windows 10/11 · x64 · 1.0.0 · unsigned</small></span><span class="arrow" aria-hidden="true">↓</span>
           </a>
           <a class="download secondary" href="https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/waarp-android-1.0.0-arm64-v8a-debug.apk">
-            <span><strong>Download Android APK</strong><small>Android 10+ · ARM64 · 1.0.0</small></span><span class="arrow" aria-hidden="true">↓</span>
+            <span><strong>Download Android APK</strong><small>Android 10+ · ARM64 · 1.0.0 · debug-signed</small></span><span class="arrow" aria-hidden="true">↓</span>
           </a>
         </div>
-        <p class="release-note">Both downloads are the 1.0.0 preview from one release: Windows is unsigned and Android is debug-signed. See the release record for the exact source, checks and limitations.</p>
         <p class="download-help"><a href="https://github.com/INNVoices/waarp/blob/main/docs/INSTALL.md">Installation, other architectures and SHA-256 verification <span aria-hidden="true">→</span></a></p>
       </section>
       <figure class="gallery">
@@ -107,6 +107,7 @@
           <article class="feature"><p class="feature-number" aria-hidden="true">02</p><h3>Your saved connections</h3><p>Import supported profiles and choose a connection from your library. An optional public catalog helps you discover third-party nodes.</p></article>
           <article class="feature"><p class="feature-number" aria-hidden="true">03</p><h3>Connection diagnostics</h3><p>On Windows, inspect DNS, TCP, TLS and HTTP checks for a target address. See measured responses and identify where a connection breaks.</p></article>
         </div>
+        <p class="section-intro">Awesome VPN lists Waarp alongside other clients for <a href="https://github.com/lgg/awesome-vpn/blob/464e6e8f0f54062e9e856f0adc7b66b561b24b5e/CLIENTS.md#L35">Windows</a> and <a href="https://github.com/lgg/awesome-vpn/blob/464e6e8f0f54062e9e856f0adc7b66b561b24b5e/CLIENTS.md#L67">Android</a>.</p>
       </section>
     </div>
     <section class="android-section section" aria-labelledby="android-title">
@@ -133,7 +134,7 @@
       <ol class="steps">
         <li><strong>Choose your build</strong><p>Download the file for your platform and verify its SHA-256 using the <a href="https://github.com/INNVoices/waarp/blob/main/docs/INSTALL.md">installation guide</a>.</p></li>
         <li><strong>Add a connection</strong><p>Import a profile from your server or provider. Windows needs elevation to start the tunnel; Android asks for the system VPN permission.</p></li>
-        <li><strong>Set a rule</strong><p>Choose an application and a connection, save the route, then check the result in diagnostics.</p></li>
+        <li><strong>Set a rule</strong><p>Choose an application and a connection, save the route, then check the result in diagnostics. <a href="https://github.com/INNVoices/waarp/blob/main/docs/guides/first-routes.en.md">Follow the first-route walkthrough</a>.</p></li>
       </ol>
       <div class="project-note"><p><strong>Before you connect.</strong> Public nodes are operated by third parties; availability and terms vary. Windows has no independent firewall kill switch: if the engine exits, the system may resume its normal route. <a href="https://github.com/INNVoices/waarp/blob/main/docs/RELIABILITY.md">Reliability and limitations</a>.</p><p>Building from the current source? The <a href="https://github.com/INNVoices/waarp/blob/main/README.md">repository guide</a> describes the build process and features on main. For downloaded preview builds, use the <a href="https://github.com/INNVoices/waarp/blob/main/docs/RELEASES.md">release notes</a>.</p></div>
     </section>
