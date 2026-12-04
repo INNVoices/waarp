@@ -85,6 +85,15 @@ jobs:
         with:
           distribution: temurin
           java-version: '17.0.21+9'
+      - name: Restore the standard read-only Gradle dependency cache
+        uses: gradle/actions/setup-gradle@48b5f213c81028ace310571dc5ec0fbbca0b2947
+        with:
+          cache-read-only: true
+      - name: Limit concurrent Maven requests and disable build-output reuse
+        run: |
+          gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$gradle_home"
+          printf '\norg.gradle.workers.max=2\norg.gradle.caching=false\norg.gradle.configuration-cache=false\n' >> "$gradle_home/gradle.properties"
       - name: Provision the pinned SDK and NDK
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' 'build-tools;35.0.0' 'platform-tools' 'ndk;28.2.13676358'
