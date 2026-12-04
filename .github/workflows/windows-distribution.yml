@@ -1,0 +1,39 @@
+name: Windows distribution acceptance
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/windows-distribution.yml'
+      - 'scripts/distribution/**'
+      - 'docs/distribution/waarp-preview.json'
+      - 'docs/distribution/scoop/**'
+      - 'docs/distribution/winget/**'
+permissions:
+  contents: read
+jobs:
+  package-manager:
+    name: ${{ matrix.manager }} public preview lifecycle
+    runs-on: windows-2025
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        manager: [Scoop, WinGet]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install the locked test dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install, launch, upgrade and remove the published portable
+        shell: pwsh
+        run: ./scripts/distribution/windows-package-manager.ps1 -Manager ${{ matrix.manager }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-distribution-${{ matrix.manager }}
+          path: out/distribution/*.json
+          if-no-files-found: warn

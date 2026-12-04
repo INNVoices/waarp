@@ -1,0 +1,14 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.1.28.0.schema.json
+PackageIdentifier: INNVoices.Waarp.Preview
+PackageVersion: 1.0.0
+PackageLocale: en-US
+Publisher: INNVoices
+PackageName: Waarp Preview
+PackageUrl: https://innvoices.github.io/waarp/en/
+License: Apache-2.0
+LicenseUrl: https://github.com/INNVoices/waarp/blob/preview-2026-11-22-r2/LICENSE
+ShortDescription: Route individual Windows applications or domains through a personal VPN, proxy or direct connection.
+Description: The Windows 10/11 x64 public preview is an unsigned portable application. Starting its tunnel requires administrator permission. The Windows application code is Apache-2.0 and bundled components retain their own licenses.
+ReleaseNotesUrl: https://github.com/INNVoices/waarp/releases/tag/preview-2026-11-22-r2
+ManifestType: defaultLocale
+ManifestVersion: 1.28.0

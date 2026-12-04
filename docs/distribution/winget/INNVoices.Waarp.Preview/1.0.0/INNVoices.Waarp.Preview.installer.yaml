@@ -1,0 +1,13 @@
+# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.1.28.0.schema.json
+PackageIdentifier: INNVoices.Waarp.Preview
+PackageVersion: 1.0.0
+InstallerType: portable
+Scope: user
+Commands:
+- waarp-preview
+Installers:
+- Architecture: x64
+  InstallerUrl: https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/Waarp-1.0.0-portable.exe
+  InstallerSha256: 7BF6D41FEC29DA36BA8A23544A0653607D8B1A1A611BFE8EB43DF0163F7B92C9
+ManifestType: installer
+ManifestVersion: 1.28.0
