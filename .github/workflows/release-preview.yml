@@ -340,6 +340,9 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
+      - name: Install the pinned tools for checking published Android APK identities
+        if: needs.prepare.outputs.android_enabled == 'true'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;35.0.0"'
       - name: Verify uploaded bytes, source identity and complete installable asset set
         env:
           GH_TOKEN: ${{ github.token }}
