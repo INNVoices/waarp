@@ -93,6 +93,21 @@ function Invoke-ScoopLifecycle {
     Invoke-Scoop @('uninstall', 'waarp-preview')
     if ((Test-Path $script:shortcut) -or (Test-Path "$env:SCOOP/apps/waarp-preview")) { throw 'Scoop left the app or its shortcut installed.' }
     if ((Get-FileHash $store).Hash -ne $before) { throw 'Scoop uninstall changed the profile store.' }
+
+    # Exercise the user-facing raw manifest without the private test bucket.
+    Invoke-Scoop @('bucket', 'rm', 'waarp-local')
+    $publicUrl = 'https://raw.githubusercontent.com/INNVoices/waarp/main/docs/distribution/waarp-preview.json'
+    $published = Invoke-RestMethod -Uri $publicUrl
+    Invoke-Scoop @('install', $publicUrl)
+    $installed = Get-ScoopExecutable $published
+    Test-Binary $installed $published
+    $origin = Get-Content -Raw (Join-Path (Split-Path $installed) 'install.json') | ConvertFrom-Json
+    if ($origin.url -ne $publicUrl -or $origin.bucket) { throw 'Scoop did not retain the project manifest URL as its update source.' }
+    Invoke-Scoop @('update', 'waarp-preview')
+    if ((Get-FileHash (Get-ScoopExecutable $published)).Hash -ne $published.architecture.'64bit'.hash) { throw 'Unexpected current release after checking the project URL for updates.' }
+    Invoke-Scoop @('uninstall', 'waarp-preview')
+    if ((Test-Path $script:shortcut) -or (Test-Path "$env:SCOOP/apps/waarp-preview") -or (Get-FileHash $store).Hash -ne $before) { throw 'Scoop project URL uninstall failed its payload or profile check.' }
+    $report.directUrl = @{ source = $publicUrl; version = $published.version; installed = $true; checkedCurrentVersion = $true; uninstalled = $true }
 }
 function Get-WinGetExecutable {
     $base = Join-Path $env:LOCALAPPDATA 'Microsoft/WinGet/Packages'
@@ -101,6 +116,14 @@ function Get-WinGetExecutable {
     $files = @(Get-ChildItem $dirs[0].FullName -Filter '*.exe' -File)
     if ($files.Count -ne 1) { throw 'Expected one managed portable executable.' }
     return $files[0].FullName
+}
+function Get-WinGetRegistration($Package) {
+    $keys = @(Get-ItemProperty 'HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/*' |
+        Where-Object { $_.WinGetPackageIdentifier -eq $wingetId })
+    if ($keys.Count -ne 1 -or $keys[0].DisplayVersion -ne $Package.version) {
+        throw "Expected one registered user-scope portable at $($Package.version)."
+    }
+    return $keys[0].PSChildName
 }
 function Invoke-WinGetLifecycle {
     # Use Microsoft's supported PowerShell bootstrap on the hosted Server 2025
@@ -134,14 +157,21 @@ function Invoke-WinGetLifecycle {
     $report.stages += 'validate'
     Invoke-Checked $script:winget @('install', '--manifest', $previous, '--scope', 'user', '--silent', '--disable-interactivity')
     $first = Get-WinGetExecutable
+    $productCode = Get-WinGetRegistration $old
     Test-Binary $first $old
     Test-Profile seed $first
-    Invoke-Checked $script:winget @('upgrade', '--manifest', $wingetDir, '--scope', 'user', '--silent', '--disable-interactivity')
+    # Local manifests have no catalog identity for 'upgrade --manifest'. WinGet
+    # can replace a portable via 'install' when its ID and source still match.
+    Invoke-Checked $script:winget @('install', '--manifest', $wingetDir, '--scope', 'user', '--silent', '--disable-interactivity')
     $second = Get-WinGetExecutable
+    if ((Get-WinGetRegistration $new) -ne $productCode) { throw 'WinGet changed the registered portable identity.' }
+    if ($first -ne $second -and (Test-Path $first)) { throw 'The previous portable remained installed.' }
     Test-Binary $second $new
     Test-Profile restore $second
     $before = (Get-FileHash $store).Hash
-    Invoke-Checked $script:winget @('uninstall', '--manifest', $wingetDir, '--silent', '--disable-interactivity')
+    $report.localManifestReplacement = @{ original = $old.version; current = $new.version; sameRegistration = $true }
+    Invoke-Checked $script:winget @('uninstall', '--product-code', $productCode, '--silent', '--disable-interactivity')
+    if (Test-Path -LiteralPath "HKCU:/Software/Microsoft/Windows/CurrentVersion/Uninstall/$productCode") { throw 'WinGet left the portable registered.' }
     if ((Test-Path -LiteralPath $second) -or (Test-Path (Join-Path $env:LOCALAPPDATA 'Microsoft/WinGet/Links/waarp-preview.exe'))) { throw 'WinGet left the app or its alias installed.' }
     if ((Get-FileHash $store).Hash -ne $before) { throw 'WinGet uninstall changed the profile store.' }
 }
