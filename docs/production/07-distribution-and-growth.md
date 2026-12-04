@@ -4,15 +4,24 @@
 
 ## Положение на 5 декабря 2026 года, МСК
 
-Обе публичные страницы загрузки отдают HTTP 200 и ведут на Windows EXE и ARM64 APK выпуска `preview-2026-11-22-r2`. В инструкции есть ещё два Android ABI. Публичный тег указывает на `b3498c2bceab4c38c922bded7e6fc518f30833e7`, а проверенный `main` — на `ab615b095964ea97c8259e70590407b89edae81d`. Между ними один коммит с документацией и метаданными распространения. [Страницы RU](https://innvoices.github.io/waarp/) и [EN](https://innvoices.github.io/waarp/en/) · [инструкция](../INSTALL.md) · [разница между тегом и main](https://github.com/INNVoices/waarp/compare/b3498c2bceab4c38c922bded7e6fc518f30833e7...ab615b095964ea97c8259e70590407b89edae81d).
+В начале проверки обе публичные страницы загрузки отдают HTTP 200 и ведут на Windows EXE и ARM64 APK выпуска `preview-2026-11-22-r2`. В инструкции есть ещё два Android ABI. Публичный тег указывает на `b3498c2bceab4c38c922bded7e6fc518f30833e7`, а проверенный `main` — на `ab615b095964ea97c8259e70590407b89edae81d`. Между ними один коммит с документацией и метаданными распространения. [Страницы RU](https://innvoices.github.io/waarp/) и [EN](https://innvoices.github.io/waarp/en/) · [инструкция](../INSTALL.md) · [разница между тегом и main](https://github.com/INNVoices/waarp/compare/b3498c2bceab4c38c922bded7e6fc518f30833e7...ab615b095964ea97c8259e70590407b89edae81d).
 
 | Поставка | Что проверено | Граница проверки |
 | --- | --- | --- |
 | Публичный preview 1.0.0 | Все 12 файлов заново скачаны без авторизации. Получено 620 767 546 байт. Размеры и SHA-256 всех файлов совпали с GitHub API, обе ведомости сумм совпали с EXE и тремя APK. [Релиз и файлы](https://github.com/INNVoices/waarp/releases/tag/preview-2026-11-22-r2) | Декабрьский замер проверяет выдачу опубликованных файлов. Результаты запусков относятся к CI этого тега. |
-| Windows | Portable EXE 127 991 914 байт. Из него извлечены x64 `Waarp.exe` и `resources/app.asar`. Размер ASAR 62 643 715 байт и SHA-256 совпали с отчётом CI. В CI реальный EXE прошёл 3 запуска, сохранил профиль и настройки. Отдельная проверка выполнила 50 из 50 native cycles. [Windows job](https://github.com/INNVoices/waarp/actions/runs/45055812375/job/137310953324) | EXE без подписи издателя. Замена проверена тем же файлом. Обновление между версиями, UAC и поведение на физическом устройстве при смене сети остаются открытыми. |
+| Windows | Portable EXE 127 991 914 байт. Из него извлечены x64 `Waarp.exe` и `resources/app.asar`. Размер ASAR 62 643 715 байт и SHA-256 совпали с отчётом CI. В CI реальный EXE прошёл 3 запуска, сохранил профиль и настройки. Отдельная проверка выполнила 50 из 50 native cycles. [Windows job](https://github.com/INNVoices/waarp/actions/runs/45055812375/job/137310953324) | EXE без подписи издателя. Первая проверка замены использовала тот же EXE. Проверка перехода между версиями через Scoop и WinGet приведена ниже. UAC и смена сети на физическом устройстве остаются открытыми. |
 | Android | ARM64, ARM32 и x86_64. У трёх скачанных APK `apksigner verify` и `zipalign -c -P 16 4` прошли. Встроенные manifests указывают `local.waarp.android.debug`, `1.0.0-debug`, code 7, minSdk 29. CI на API 35 прошёл 204/204 JVM, 5/5 route и 4/4 gallery. [Android job](https://github.com/INNVoices/waarp/actions/runs/45055812375/job/137310953369) | Это три альтернативных debug APK. У всех сертификат отличается от r5. Для первой установки подходит устройство без r5, владельцу r5 следует сохранить старое приложение и данные. |
 
 В полной Android-матрице того же исходного коммита шесть jobs прошли. Optimized API 36 остановился до сценария приложения при проверке tracefs (`eventsEnabled='X'` вместо `0`), поэтому двухчасовой soak пропущен. Проверки физической установки, миграции и production-подписи по-прежнему относятся к отдельной приёмке. [Полная матрица](https://github.com/INNVoices/waarp/actions/runs/45055812356) · [сертификаты r5/r2 и ограничения выпуска](../RELEASES.md#android-r5-update-compatibility).
+
+### Проверка обновлений на опубликованных файлах 5 декабря
+
+| Канал | Действие и результат | Что остаётся проверить |
+| --- | --- | --- |
+| Android preview | На API 35 x86_64 изменили настройку локальной сети в r5. После повторной установки r5 настройка сохранилась. Установка r2 поверх него вернула `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. При повторном открытии сохранились байты r5 и прежнее значение настройки. [Журнал Android](https://github.com/INNVoices/waarp/actions/runs/47443459157/job/145426846064) | Для обновления r5 с сохранением внутренних данных нужен APK с совместимой подписью. У production другой идентификатор приложения. |
+| Scoop | На Windows Server 2025 Scoop установил прежний публичный portable, обновил его с `0.4.1-rc.5` до `1.0.0` в тестовом bucket и удалил его. Обе версии открыли один профиль. После удаления зашифрованный файл настроек сохранился побайтно. Отдельно прошла установка напрямую по публичному URL проекта и проверка доступной версии. [Журнал Scoop](https://github.com/INNVoices/waarp/actions/runs/47443455277/job/145426832227) | Манифест распространяет сам проект. Для центрального bucket действуют собственные правила приёма. |
+| WinGet | Обе версии прошли `winget validate`. Установка нового локального манифеста обновила существующую пользовательскую регистрацию. Оба EXE открыли один профиль. После удаления WinGet убрал регистрацию и команду, сохранив зашифрованные настройки. [Журнал WinGet](https://github.com/INNVoices/waarp/actions/runs/47443455277/job/145426831786) | При создании заявки в Microsoft GitHub вернул HTTP 403 из-за прав интеграции. Номера заявки нет. Обновление по идентификатору из каталога остаётся открытым. [Ответ при подаче](https://github.com/INNVoices/waarp/issues/39#issuecomment-7426993079). |
+| F-Droid | Встроенный Cronet прослежен до исходников Chromium. Для ARM64, ARM32 и x86_64 зафиксированы версии и хеши архивов. [Исходники и ход воспроизведения](https://github.com/INNVoices/waarp/blob/f6a5fcba8c79d16bb761840ef36219e1318a3d76/docs/distribution/fdroid/README.md) · [Независимые сборки](https://github.com/INNVoices/waarp/actions/runs/47442853856) | Проверка полного APK в окружении F-Droid и соответствие требованиям каталога остаются отдельными этапами. |
 
 ### Публикации и заявки
 
@@ -98,7 +107,7 @@ Login-only площадки остаются отдельной очередью
 
 ### DIST-002
 
-**Название:** Проверить кандидат Scoop на реальном Windows. **Priority:** P2. **Status:** `blocked` — нет выполненной install/update/uninstall приёмки manifest. **Owner:** Windows distribution agent. **Dependencies:** DIST-001, REL-007.
+**Название:** Проверить кандидат Scoop на реальном Windows. **Priority:** P2. **Status:** `in_progress` — жизненный цикл preview проверен на Windows. Для upstream остаются требования bucket и проверка выбора будущих версий. **Owner:** Windows distribution agent. **Dependencies:** DIST-001, REL-007.
 
 **Conditional dependencies:** REL-008.
 
@@ -114,7 +123,7 @@ Login-only площадки остаются отдельной очередью
 
 ### DIST-003
 
-**Название:** Подготовить проверенный WinGet package. **Priority:** P2. **Status:** `blocked` — тип/жизненный цикл установленного продукта ещё не подтверждены WinGet test. **Owner:** Windows distribution agent. **Dependencies:** DIST-001, REL-007, REL-008.
+**Название:** Подготовить проверенный WinGet package. **Priority:** P2. **Status:** `in_progress` — portable и жизненный цикл локальных манифестов подтверждены на Windows. Публикация и обновление из центрального источника остаются открытыми. **Owner:** Windows distribution agent. **Dependencies:** DIST-001, REL-007, REL-008.
 
 **Dependency notes:** DIST-001, REL-007, REL-008; результаты DIST-002 можно переиспользовать, но они не заменяют WinGet test.
 
@@ -144,7 +153,7 @@ Login-only площадки остаются отдельной очередью
 
 ### DIST-005
 
-**Название:** Установить реальную готовность F-Droid. **Priority:** P2. **Status:** `blocked` — источник/recipe native dependencies и maturity ещё не приняты. **Owner:** supply-chain agent + Android distribution reviewer. **Dependencies:** BLD-003, BLD-005, REL-004.
+**Название:** Установить реальную готовность F-Droid. **Priority:** P2. **Status:** `blocked` — исходники Cronet найдены. Остаются проверка полного Android APK в окружении F-Droid и критерий истории активной разработки. **Owner:** supply-chain agent + Android distribution reviewer. **Dependencies:** BLD-003, BLD-005, REL-004.
 
 **Conditional dependencies:** REL-005, REL-006.
 

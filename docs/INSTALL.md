@@ -23,6 +23,10 @@ Choose ARM64 for most current Android phones. Use ARM32 or x86_64 only if it mat
 
 This release contains both Windows and Android downloads. If a future release contains only one platform, use the explicit download links above or Obtainium’s matching-APK fallback rather than choosing solely by list position.
 
+### Windows package managers
+
+Scoop can install the public Windows preview directly from the project manifest. With WinGet, download the three local manifest files for version 1.0.0. Both methods install the same unsigned x64 portable EXE. [Scoop and WinGet installation and removal commands](distribution/winget/README.md).
+
 ## Windows: first run
 
 1. Download the portable EXE and [check its SHA-256](#verify-a-download).
@@ -137,3 +141,13 @@ Use [Support](../SUPPORT.md) for a reproducible issue report. Include the platfo
 Если у вас уже установлен Android preview r5, сохраните приложение и его данные. Новая версия подписана другим сертификатом и требует устройства без r5. На Windows запуск туннеля потребует прав администратора, на Android — системного разрешения VPN.
 
 После установки пройдите [пример первого маршрута на русском](guides/first-routes.md). Для загрузок через Obtainium есть [настройка и готовый файл импорта](#obtainium).
+
+### Scoop и WinGet
+
+Чтобы установить Windows preview через Scoop, выполните в PowerShell команду ниже. Она использует манифест проекта и проверяет SHA-256 загружаемого EXE.
+
+```powershell
+scoop install https://raw.githubusercontent.com/INNVoices/waarp/main/docs/distribution/waarp-preview.json
+```
+
+Для WinGet доступны три локальных файла манифеста версии 1.0.0. Оба способа устанавливают один и тот же неподписанный portable EXE для x64. [Файлы WinGet](distribution/winget/INNVoices.Waarp.Preview/1.0.0) · [команды для установки и удаления](distribution/winget/README.md).
