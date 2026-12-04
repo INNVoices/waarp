@@ -120,6 +120,9 @@ jobs:
           PYMETA
           "$fdroid" readmeta -W error
           "$fdroid" lint local.waarp.android
+          # fdroidserver derives SOURCE_DATE_EPOCH from the checked-out build repo.
+          "$fdroid" scanner -e -v local.waarp.android:7 2>&1 | tee "$GITHUB_WORKSPACE/out/fdroid/fdroid-source-scan.log"
+          test "$(git -C build/local.waarp.android rev-parse HEAD)" = "$GITHUB_SHA"
           "$fdroid" build --stop --test --scan-binary --no-tarball --verbose local.waarp.android:7 2>&1 | tee "$GITHUB_WORKSPACE/out/fdroid/fdroid-build.log"
           apk=tmp/local.waarp.android_7.apk
           test -s "$apk"
