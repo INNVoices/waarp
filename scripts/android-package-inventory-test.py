@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import struct
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -23,6 +24,26 @@ class InventoryTests(unittest.TestCase):
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.apk = self.root / "fixture.apk"
+
+    def test_cronet_notice_integrity(self):
+        directory = VERIFY.ROOT / "android/app/src/main/assets/licenses/cronet-chromium"
+        contents = {p.name: p.read_bytes() for p in directory.iterdir()}
+        engine = json.loads(contents["sources.json"])["engineAarSha256"]
+
+        def check(files, pin=engine):
+            with zipfile.ZipFile(self.apk, "w") as archive:
+                for name, data in files.items():
+                    archive.writestr("assets/licenses/cronet-chromium/" + name, data)
+            with zipfile.ZipFile(self.apk) as archive:
+                VERIFY.verify_cronet_notices(archive, pin)
+
+        check(contents)
+        with self.assertRaisesRegex(ValueError, "selected engine AAR"):
+            check(contents, "0" * 64)
+        with self.assertRaisesRegex(ValueError, "lacks Chromium notice"):
+            check({key: value for key, value in contents.items() if key != "protobuf-LICENSE"})
+        with self.assertRaisesRegex(ValueError, "Chromium notice bytes differ"):
+            check({**contents, "perfetto-LICENSE": b"!" + contents["perfetto-LICENSE"][1:]})
 
     def test_exact_compressed_uncompressed_and_container_accounting(self):
         entries = {
@@ -91,13 +112,18 @@ class InventoryTests(unittest.TestCase):
         elf[:6] = b"\x7fELF\x01\x01"
         struct.pack_into("<HHIIIIIHHHHHH", elf, 16, 3, 40, 1, 0, 52, 0, 0, 52, 32, 1, 0, 0, 0)
         struct.pack_into("<IIIIIIII", elf, 52, 1, 0, 0, 0, len(elf), len(elf), 5, 4096)
-        pin = {"version": "fixture", "sourceCommit": "c" * 40, "sha256": "d" * 64, "goVersion": "fixture",
+        notice_dir = Path("android/app/src/main/assets/licenses/cronet-chromium")
+        shutil.copytree(VERIFY.ROOT / notice_dir, self.root / notice_dir)
+        aar_hash = json.loads((self.root / notice_dir / "sources.json").read_text())["engineAarSha256"]
+        pin = {"version": "fixture", "sourceCommit": "c" * 40, "sha256": aar_hash, "goVersion": "fixture",
                "nativeDependencyCount": 0, "packagedAbis": ["armeabi-v7a"],
                "nativeLibraries": {"armeabi-v7a": {"sha256": hashlib.sha256(elf).hexdigest(), "bytes": len(elf)}}}
         pin_path = self.root / "android/app/src/main/res/raw/engine_integrity.json"
         pin_path.parent.mkdir(parents=True)
         pin_path.write_text(json.dumps(pin))
         with zipfile.ZipFile(self.apk, "w") as archive:
+            for path in (self.root / notice_dir).iterdir():
+                archive.write(path, f"assets/licenses/cronet-chromium/{path.name}")
             archive.writestr("AndroidManifest.xml", "fixture SDK seam")
             archive.writestr("classes.dex", "fixture")
             archive.writestr("lib/armeabi-v7a/libbox.so", elf)

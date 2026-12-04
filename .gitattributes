@@ -1,0 +1,2 @@
+# Preserve upstream Android Cronet license bytes on Windows checkouts.
+android/app/src/main/assets/licenses/cronet-chromium/* text eol=lf
