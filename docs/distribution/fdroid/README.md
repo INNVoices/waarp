@@ -24,7 +24,7 @@ The reference AAR has SHA-256 `1edc7454a993ad72de084e294c16a87797a1a8d1a51a7ee2b
 | armeabi-v7a | android_arm | arm | 85,777,100 | `045bdf499bbc704a722122e29155782a18bf9f1fd135f379d69d9fe099e850ce` |
 | x86_64 | android_amd64 | x64 | 67,098,472 | `28f68f9538572e42b7870568420a855da6d2dc07648b170314fa67a85a95b904` |
 
-From the Waarp checkout, stage the **reference inputs only** using the published Go modules. Python 3.11+ and Go are required. A mirror or an existing cache can supply the same ZIPs.
+From the Waarp checkout, stage the **reference inputs only** using the published Go modules. Python 3.10+ and Go are required. A mirror or an existing cache can supply the same ZIPs.
 
 ```sh
 python3 scripts/android-core-restore.py
@@ -51,6 +51,8 @@ test "$(git -C cronet-build/naiveproxy rev-parse HEAD)" = 7c64cae24cd7bae18d9c60
 python3 docs/distribution/fdroid/compare-cronet.py \
   --module-cache "$(go env GOMODCACHE)" --gn-out cronet-build/naiveproxy/src/out
 ```
+
+The [source comparison workflow](../../../.github/workflows/fdroid-cronet.yml) runs the three builds on separate Linux workers. It starts through manual dispatch or a push to the dedicated `verify/fdroid-cronet-source` branch. Each worker retains its build log, generated Go module, raw static archive and comparison report, including when the bytes differ.
 
 The comparator reports each candidate's SHA-256 and returns nonzero for a missing or different archive. Matching bytes establish agreement with the reference archive; retain the independent source-build log to establish how the candidate was produced. A difference calls for investigation before updating any release pin.
 

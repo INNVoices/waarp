@@ -21,7 +21,10 @@ go_buildinfo = runpy.run_path(str(ROOT / "scripts/android-native-notices.py"))["
 
 
 def sha256(stream):
-    return hashlib.file_digest(stream, "sha256").hexdigest()
+    digest = hashlib.sha256()
+    while chunk := stream.read(1024 * 1024):
+        digest.update(chunk)
+    return digest.hexdigest()
 
 
 def reference(archive_path, module, version, expected_h1):
@@ -47,7 +50,7 @@ def reference(archive_path, module, version, expected_h1):
     return native
 
 
-def audit(aar, cache, gn_out):
+def audit(aar, cache, gn_out, selected_abi=None):
     pin = json.loads((ROOT / "android/app/src/main/res/raw/engine_integrity.json").read_text())
     if set(pin["packagedAbis"]) != set(ABIS):
         raise ValueError("Update the ABI mapping to cover the current engine")
@@ -57,6 +60,8 @@ def audit(aar, cache, gn_out):
     results = {}
     with zipfile.ZipFile(aar) as archive:
         for abi, (arch, cpu) in ABIS.items():
+            if selected_abi is not None and abi != selected_abi:
+                continue
             _, info = go_buildinfo(archive.read(f"jni/{abi}/libbox.so"))
             module = MODULE + arch
             deps = [line.split("\t") for line in info.splitlines() if line.startswith("dep\t" + MODULE)]
@@ -80,9 +85,10 @@ def main():
     parser.add_argument("--module-cache", type=Path, required=True, help="Go module cache (go env GOMODCACHE)")
     parser.add_argument("--aar", type=Path, default=ROOT / "android/app/libs/libbox.aar")
     parser.add_argument("--gn-out", type=Path, help="compare all three naiveproxy/src/out build outputs")
+    parser.add_argument("--abi", choices=tuple(ABIS), help="limit a matrix worker to its one built ABI")
     args = parser.parse_args()
     try:
-        report = audit(args.aar, args.module_cache, args.gn_out)
+        report = audit(args.aar, args.module_cache, args.gn_out, args.abi)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile) as error:
         parser.exit(1, f"Cronet audit failed: {error}\n")
     print(json.dumps(report, indent=2))
