@@ -1,17 +1,17 @@
 # Waarp documentation
 
-**Start here:** [English](../README.md) · [Русский](../README.ru.md) · [Downloads & releases](RELEASES.md) · [Roadmap](../ROADMAP.md) · [Support](../SUPPORT.md)
+**Start here:** [Download for Windows or Android](https://innvoices.github.io/waarp/en/) · [Скачать на русском](https://innvoices.github.io/waarp/) · [Install and choose a first route](INSTALL.md) · [Release checks](RELEASES.md) · [Support](../SUPPORT.md)
 
 [Version 1.0.0, components and acceptance](V1.md) · [Project page source](index.html)
 
 | Area | Document |
 | --- | --- |
 | Production roadmap, 60 tasks and agent entry | [Task map and eight specification corpora](production/README.md) · [Parent tracker](https://github.com/INNVoices/waarp/issues/32) |
-| First personal route: application, Direct comparison, then domain (Russian) | [Practical preview walkthrough](guides/first-routes.md) |
-| Current Windows server picker, pagination and live checks | [Windows 0.4.1-rc.3](SERVER-SELECTION-2026-11-18.md) |
+| First personal route: one app, a Direct comparison, then one domain | [English walkthrough](guides/first-routes.en.md) · [Инструкция на русском](guides/first-routes.md) |
+| Windows server picker, pagination and live checks (historical walkthrough) | [Windows 0.4.1-rc.3](SERVER-SELECTION-2026-11-18.md) |
 | Android capabilities, build, signing and acceptance | [ANDROID.md](ANDROID.md) |
 | Android Chameleon / Sticky entry feasibility (concept only) | [Chameleon research, 2026-11-18](ANDROID-CHAMELEON-2026-11-18.md) |
-| Local map, per-card checks and contribution guide (published r5 preview) | [Using connection tools](CONNECTION-TOOLS.md) · [Contributing profiles](CONNECTION-PROFILES.md) · [Map data](ATLAS-DATA.md) |
+| Local map, per-card checks and contribution guide | [Using connection tools](CONNECTION-TOOLS.md) · [Contributing profiles](CONNECTION-PROFILES.md) · [Map data](ATLAS-DATA.md) |
 | Atlas, contextual checks and continuity (current preview accepted; wider plan tracked separately) | [Plan](planning/WAARP-NEXT-2026-11-18/README.md) · [Results and remaining work](planning/WAARP-NEXT-2026-11-18/09-ACCEPTANCE.md) · [Actual screenshots](screenshots/preview-r5/README.md) |
 | Routing safety and failure behavior | [RELIABILITY.md](RELIABILITY.md) |
 | Public node sources, mirrors and trust model | [SOURCES.md](SOURCES.md) · [2026-11-18 pool update](PUBLIC-POOL-2026-11-18.md) |

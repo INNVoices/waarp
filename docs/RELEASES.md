@@ -17,6 +17,7 @@ The current downloads are the **1.0.0 preview** for Windows and Android, publish
 | Windows version | `1.0.0`, portable x64, unsigned |
 | Android versions | Source `1.0.0`; APK `1.0.0-debug`; version code `7`; package `local.waarp.android.debug` |
 | Public byte verification | All **12 assets** downloaded anonymously in full; measured byte sizes/SHA-256 matched GitHub metadata; both checksum manifests matched all four binaries. Completed `2026-11-22 18:51:59 UTC` |
+| Repeat check on 5 December (Moscow time) | All 12 public attachments, **620,767,546 bytes**, downloaded again. Both checksum manifests matched. Android Build Tools verified the signatures and ZIP alignment of all three APKs. The unsigned portable contains the x64 client and the same app.asar measured in the release lifecycle test. [Download and binary inspection results](production/evidence/2026-12-05-public-downloads.json) |
 
 | Device | Download | Bytes | SHA-256 |
 | --- | --- | --- | --- |

@@ -1,10 +1,12 @@
 # Install Waarp
 
-After installation, follow the [first-route walkthrough in Russian](guides/first-routes.md): one personal profile, one application, a Direct comparison and then a separate domain rule. It explains the preview installation and route checks, with historical UI references identified separately.
+After installation, follow the [first-route walkthrough](guides/first-routes.en.md) to route one application through a personal profile, compare it with Direct and try a domain rule. [Русская инструкция](guides/first-routes.md).
 
 Choose a published build for your device. You do not need Node.js, a compiler or a GitHub account to download it.
 
 ## Downloads
+
+If you already have the Android r5 preview, keep it and its data. The new APK requires a device without r5 because the signing certificate changed. [Android update details](#updating-and-signatures).
 
 **Published preview builds, verified 2026-11-22 18:51:59 UTC:** Windows `1.0.0` and Android `1.0.0-debug`, version code `7`, from `preview-2026-11-22-r2`. These are prereleases from one exact source commit; the production Android package is not part of this download set.
 
@@ -128,4 +130,8 @@ Use [Support](../SUPPORT.md) for a reproducible issue report. Include the platfo
 
 ### Коротко по-русски
 
-Скачай файл для своей системы из таблицы: **preview 1.0.0 для Windows и Android**. Windows EXE без цифровой подписи; Android APK имеют debug-подпись и устанавливаются отдельно от production-приложения. Перед запуском сравни SHA-256. Для включения туннеля Windows потребует права администратора, Android — системное разрешение VPN. Новые APK подписаны другим сертификатом и не обновляют Android r5 поверх существующей установки. Для первой установки нужно устройство без r5; прежнее приложение и данные сохрани. Для Obtainium готовый JSON и ручные настройки находятся [выше](#obtainium).
+Скачайте файл для своей системы из [таблицы загрузок](#downloads). Для Windows 10/11 x64 выберите portable EXE. Для большинства телефонов с Android 10 и новее подходит ARM64. Windows EXE без цифровой подписи. Android APK подписаны отладочным ключом и устанавливаются отдельно от production-приложения. Сверьте скачанный файл с [контрольной суммой SHA-256](#verify-a-download).
+
+Если у вас уже установлен Android preview r5, сохраните приложение и его данные. Новая версия подписана другим сертификатом и требует устройства без r5. На Windows запуск туннеля потребует прав администратора, на Android — системного разрешения VPN.
+
+После установки пройдите [пример первого маршрута на русском](guides/first-routes.md). Для загрузок через Obtainium есть [настройка и готовый файл импорта](#obtainium).

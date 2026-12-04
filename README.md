@@ -3,11 +3,15 @@
 <p align="center"><strong>Windows 10/11 x64 · Android 10+ · Public preview builds</strong><br>
 English · <a href="README.ru.md">Русский</a> · <a href="https://innvoices.github.io/waarp/en/">Project page</a> · <a href="docs/INSTALL.md">Install</a> · <a href="docs/README.md">Documentation</a></p>
 
-# Choose a connection for each app
+# Waarp — per-app VPN and proxy routing
 
 Waarp is an open-source VPN and proxy routing client for Windows and Android. Route a browser through a personal connection, send a domain through another and keep other traffic direct.
 
+Windows application code uses [Apache-2.0](LICENSE). Android application code uses [GPL-3.0-or-later](android/LICENSE). Engine and dependency notices ship with each client.
+
 ## Download and install
+
+**Already using the Android r5 preview?** Keep the existing app and its data. The new APK uses a different signing certificate and requires a device without r5. [Android update details](docs/INSTALL.md#updating-and-signatures).
 
 | Platform | Download | Verify |
 | --- | --- | --- |
@@ -20,7 +24,7 @@ For Android downloads through Obtainium, see the [import and update instructions
 
 These **1.0.0 preview** builds come from one exact source commit in [preview-2026-11-22-r2](https://github.com/INNVoices/waarp/releases/tag/preview-2026-11-22-r2). Windows is unsigned; Android APKs are debug-signed. They are prereleases with the checks and limitations recorded in [release status and evidence](docs/RELEASES.md#published-preview-2026-11-22-r2). Later changes on `main` do not change these files.
 
-Follow the **[installation and first-route guide](docs/INSTALL.md)** and compare your download with the checksum list from the same release. Windows needs elevation to start the tunnel. Android asks for the system VPN permission; its debug APKs install separately as `local.waarp.android.debug` and cannot update a production installation. Production updates require the original signing identity. The three Android APKs use a different certificate from the older r5 debug preview and cannot update it in place. They are for a fresh installation on a device without r5; existing r5 users should keep their installation and data. [Certificate comparison](docs/RELEASES.md#android-r5-update-compatibility).
+Follow the **[installation and first-route guide](docs/INSTALL.md)** and compare your download with the checksum list from the same release. Windows needs elevation to start the tunnel. Android asks for the system VPN permission; its debug APKs install separately as `local.waarp.android.debug` and cannot update a production installation. Production updates require the original signing identity.
 
 ## What you can route
 
@@ -30,6 +34,8 @@ Both clients support saved profiles, groups and an optional catalog of third-par
 | --- | --- |
 | Assign routes to processes, services and domains. Inspect the active path, traffic counters and connection diagnostics. | Set per-app and domain rules, import profiles and change routes from the native Kotlin client. |
 | [Desktop routing](docs/SERVER-SELECTION-2026-11-18.md) · [Diagnostics and maps](docs/CONNECTION-TOOLS.md) | [Android guide](docs/ANDROID.md) · [Build and signing](docs/ANDROID.md#build-and-install) |
+
+Awesome VPN lists Waarp alongside other clients for [Windows](https://github.com/lgg/awesome-vpn/blob/464e6e8f0f54062e9e856f0adc7b66b561b24b5e/CLIENTS.md#L35) and [Android](https://github.com/lgg/awesome-vpn/blob/464e6e8f0f54062e9e856f0adc7b66b561b24b5e/CLIENTS.md#L67).
 
 [![Windows server catalog in the historical r6 preview](docs/screenshots/preview-r6/desktop-public-real-1240.png)](docs/screenshots/preview-r6/README.md)
 
@@ -52,5 +58,3 @@ Both clients follow the system language preferences and fall back to Russian. An
 ## Project
 
 [Contributing](CONTRIBUTING.md) · [Support](SUPPORT.md) · [Roadmap](ROADMAP.md) · [Screenshots](docs/screenshots/README.md) · [All releases](https://github.com/INNVoices/waarp/releases) · [Third-party credits](THIRD_PARTY_NOTICES.md)
-
-Desktop application code uses [Apache-2.0](LICENSE). Android application code uses [GPL-3.0-or-later](android/LICENSE). Engine and dependency notices ship with each client.

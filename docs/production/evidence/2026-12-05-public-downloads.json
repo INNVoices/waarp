@@ -1,0 +1,221 @@
+{
+  "release": "preview-2026-11-22-r2",
+  "releaseId": 454660754,
+  "source": "b3498c2bceab4c38c922bded7e6fc518f30833e7",
+  "completedUtc": "2026-12-04T21:43:27.190271+00:00",
+  "method": "Unauthenticated HTTPS GET through each actual browser_download_url; streamed complete file, SHA-256 and byte count. No GitHub credential supplied.",
+  "totalBytes": 620767546,
+  "assets": [
+    {
+      "name": "android-artifacts.json",
+      "bytes": 1671,
+      "sha256": "51d482397fbc383a2e9ff486435609fbd83a35496d7f1a2c45093a697010f925",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "package-integrity-windows.json",
+      "bytes": 469177,
+      "sha256": "95b616911521559b0752d00d97395afbed6e879f0741caf7fb23bbd7882684f7",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "package-inventory.txt",
+      "bytes": 2923,
+      "sha256": "55d168120c2dcbec8c647b37ee8b00511f28efdc16d43b95100b2fef09897cfd",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "portable-lifecycle.json",
+      "bytes": 12213,
+      "sha256": "4ab0b78d9d605b900dfd9913fb36dc595d25d842565ac36d9d1a5ab1551a0a9b",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "public-catalog-windows.json",
+      "bytes": 3611,
+      "sha256": "fe1b2fb8439b79d4c5225d0f00abcdf94caad58a35141ff22416ba2e59b7a0f6",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "SHA256SUMS-android-debug.txt",
+      "bytes": 317,
+      "sha256": "04c55fee452f158bc5c5c0e5b5fdb3e4082fa841d9f4f271106cab63121d7c30",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "SHA256SUMS-windows.txt",
+      "bytes": 91,
+      "sha256": "b9e54335da1c2f05ceb3f5d1331ea130d5873a01b52604ff0d52d441674ca325",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "sing-box-lx-1.14.2-lx.11-src.tar.gz",
+      "bytes": 8889848,
+      "sha256": "cfe0234e422a61d5ace36798e76b2466e6773565745c493925fd14aafbfb615c",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "Waarp-1.0.0-portable.exe",
+      "bytes": 127991914,
+      "sha256": "7bf6d41fec29da36ba8a23544a0653607d8b1a1a611bfe8eb43df0163f7b92c9",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "waarp-android-1.0.0-arm64-v8a-debug.apk",
+      "bytes": 163224064,
+      "sha256": "b935b8c65c78789c36bfd20e10ba91cb112f83be85b2507991713e7af0680196",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "waarp-android-1.0.0-armeabi-v7a-debug.apk",
+      "bytes": 151782462,
+      "sha256": "6e4f2119efd1a86dacd8e2b90a2eb3638efd434b359caf98410c84a99a0ae677",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    },
+    {
+      "name": "waarp-android-1.0.0-x86_64-debug.apk",
+      "bytes": 168389255,
+      "sha256": "6b88cd976e26547501d3d6da3217d7f8ef5a5b76a85a5ce5e7d5f3278a138178",
+      "status": 200,
+      "matchesApiSize": true,
+      "matchesApiSha256": true
+    }
+  ],
+  "checksumManifests": {
+    "SHA256SUMS-android-debug.txt": [
+      {
+        "file": "waarp-android-1.0.0-arm64-v8a-debug.apk",
+        "sha256": "b935b8c65c78789c36bfd20e10ba91cb112f83be85b2507991713e7af0680196",
+        "matches": true
+      },
+      {
+        "file": "waarp-android-1.0.0-armeabi-v7a-debug.apk",
+        "sha256": "6e4f2119efd1a86dacd8e2b90a2eb3638efd434b359caf98410c84a99a0ae677",
+        "matches": true
+      },
+      {
+        "file": "waarp-android-1.0.0-x86_64-debug.apk",
+        "sha256": "6b88cd976e26547501d3d6da3217d7f8ef5a5b76a85a5ce5e7d5f3278a138178",
+        "matches": true
+      }
+    ],
+    "SHA256SUMS-windows.txt": [
+      {
+        "file": "Waarp-1.0.0-portable.exe",
+        "sha256": "7bf6d41fec29da36ba8a23544a0653607d8b1a1a611bfe8eb43df0163f7b92c9",
+        "matches": true
+      }
+    ]
+  },
+  "android": {
+    "scope": "Fresh full public downloads. Google Android SDK Build Tools 35.0.0 repository checksum verified. Each actual APK passed apksigner verify --verbose --print-certs and zipalign -c -P 16 4; embedded package/SDK/launcher from aapt2 dump badging; native ABIs inspected in ZIP. No installation or launch on this host.",
+    "results": [
+      {
+        "file": "waarp-android-1.0.0-armeabi-v7a-debug.apk",
+        "packageId": "local.waarp.android.debug",
+        "versionName": "1.0.0-debug",
+        "versionCode": 7,
+        "minSdk": 29,
+        "targetSdk": 36,
+        "debuggable": true,
+        "launchableActivity": "local.waarp.android.MainActivity",
+        "nativeAbis": [
+          "armeabi-v7a"
+        ],
+        "signers": 1,
+        "signatureV2": true,
+        "signatureV3OrV31": false,
+        "signerSHA256": "74a139ad12cc17d68ec355b16dbe97497adde5ad557d11681ead44bc494ff202",
+        "fullApksignerVerifyExit": 0,
+        "zipalign4And16kExit": 0
+      },
+      {
+        "file": "waarp-android-1.0.0-x86_64-debug.apk",
+        "packageId": "local.waarp.android.debug",
+        "versionName": "1.0.0-debug",
+        "versionCode": 7,
+        "minSdk": 29,
+        "targetSdk": 36,
+        "debuggable": true,
+        "launchableActivity": "local.waarp.android.MainActivity",
+        "nativeAbis": [
+          "x86_64"
+        ],
+        "signers": 1,
+        "signatureV2": true,
+        "signatureV3OrV31": false,
+        "signerSHA256": "74a139ad12cc17d68ec355b16dbe97497adde5ad557d11681ead44bc494ff202",
+        "fullApksignerVerifyExit": 0,
+        "zipalign4And16kExit": 0
+      },
+      {
+        "file": "waarp-android-1.0.0-arm64-v8a-debug.apk",
+        "packageId": "local.waarp.android.debug",
+        "versionName": "1.0.0-debug",
+        "versionCode": 7,
+        "minSdk": 29,
+        "targetSdk": 36,
+        "debuggable": true,
+        "launchableActivity": "local.waarp.android.MainActivity",
+        "nativeAbis": [
+          "arm64-v8a"
+        ],
+        "signers": 1,
+        "signatureV2": true,
+        "signatureV3OrV31": false,
+        "signerSHA256": "74a139ad12cc17d68ec355b16dbe97497adde5ad557d11681ead44bc494ff202",
+        "fullApksignerVerifyExit": 0,
+        "zipalign4And16kExit": 0
+      }
+    ]
+  },
+  "windows": {
+    "scope": "Read-only extraction of embedded 7z from fully downloaded public portable EXE using libarchive. Confirmed package arch and app.asar against published actual lifecycle receipt. No Windows process started in this session.",
+    "wrapper": {
+      "machine": "0x14c",
+      "magic": "0x10b",
+      "securityDirectoryOffset": 0,
+      "securityDirectorySize": 0
+    },
+    "entries": {
+      "resources/app.asar": {
+        "bytes": 62643715,
+        "sha256": "467e081aa3a7ebf25d3a463491440b134c6003d16275114ffa531d82f312d978"
+      },
+      "Waarp.exe": {
+        "bytes": 246411776,
+        "sha256": "5122fc5283a93865230f7267ce6c732817d050cb28cb5cc6663d7b19df345591",
+        "pe": {
+          "machine": "0x8664",
+          "magic": "0x20b",
+          "securityDirectoryOffset": 0,
+          "securityDirectorySize": 0
+        }
+      }
+    },
+    "asarMatchesPublishedLifecycle": true,
+    "releaseRun": "45055812375"
+  }
+}
