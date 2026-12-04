@@ -195,7 +195,7 @@ PR #46, #47, #48 и #49 слиты; их integration baseline [`653e4de189b224f5
 **Title:** Добавить явный путь публикации одобренных production-файлов
 
 - **Priority:** P1; включение production-канала заблокировано незакрытыми P0.
-- **Status:** `blocked`. Текущий `stable.yml` выпускает source/developer комплект с Android debug APK; это обозначенный существующий канал, а не production signing pipeline.
+- **Status:** `blocked`. При создании тега `stable.yml` сохраняет проверенные developer-файлы в CI artifact. Публичная выдача одобренного production-комплекта остаётся открытой задачей.
 - **Dependencies:** REL-005, REL-006, REL-007, NET-001, NET-002, NET-004.
 - **Files:** `.github/workflows/stable.yml`, `release/stable.md`, `docs/RELEASES.md`, `docs/INSTALL.md`, `docs/ANDROID_RELEASE_EVIDENCE.md`; публичные download metadata согласовать с distribution-агентом.
 - **Change:** подготовить минимальный отдельный publication contract, потребляющий уже проверенный signed bundle без пересборки/переподписания. Явно связать tag/source, asset hashes, evidence report, платформы и поддержку обновления. Закрывать issue [#25](https://github.com/INNVoices/waarp/issues/25) по его фактическим acceptance, не только по наличию checker.

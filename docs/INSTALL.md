@@ -55,6 +55,8 @@ Update an existing installation only with a build using the same package identit
 
 If Android reports a signature conflict, keep the existing installation and its data while checking the source of the old and new APKs. Do not replace a production signing key or uninstall an app solely to force the update. See the [Android signing instructions](ANDROID.md#build-and-install).
 
+To try r2 while keeping r5, leave r5 on its device and install r2 on a second compatible device. Import the original profile file or connection link you already control, then recreate the routes and settings you need. The r5 share action exports a diagnostic report. Its encrypted profile store is device-bound and excluded from Android backup and device transfer.
+
 ## Obtainium
 
 [Obtainium](https://obtainium.imranr.dev/) can track and download the Android previews from the official GitHub releases. It is an optional Android app, not an account or service required by Waarp.

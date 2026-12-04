@@ -77,7 +77,7 @@ The full optimized Android matrix and encrypted soak, actual-device follow-up an
 
 The source and this preview use version **1.0.0** for both clients; Android uses version code **7**. A version number alone does not establish stable or production approval. Use the exact tag/source and artifact metadata above when reproducing this release.
 
-See the [component and code acceptance record](V1.md), [build instructions](ANDROID.md#build-and-install) and [source release notes](../release/stable.md). The [release workflow](../.github/workflows/stable.yml) prepares and verifies packages, but the existence of source code or a workflow does not establish a published or production-approved release. The [release approval policy](#release-approval-policy) and the evidence for each build remain separate.
+See the [component and code acceptance record](V1.md), [build instructions](ANDROID.md#build-and-install) and [source release notes](../release/stable.md). A matching version tag runs the [developer build](../.github/workflows/stable.yml) and retains the unsigned Windows portable, three debug APKs and their checksums as a CI artifact. The public downloads continue to point to the approved preview. For Android production, the release operator verifies the exact-source acceptance bundle, signs its three unsigned APKs with the retained key, then runs the [signed evidence check](ANDROID_RELEASE_EVIDENCE.md#run-and-interpret-the-result) with `--require-signed`. Publishing those exact files alongside an approved Windows binary requires the separate [release approval](#release-approval-policy).
 
 ## Historical previews · Windows r6 and Android r5
 

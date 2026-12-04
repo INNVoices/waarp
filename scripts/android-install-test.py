@@ -7,7 +7,7 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 
 spec = importlib.util.spec_from_file_location("android_install", Path(__file__).with_name("android-install.py"))
 installer = importlib.util.module_from_spec(spec)
@@ -60,6 +60,43 @@ class InstallFailureTests(unittest.TestCase):
             self.assertEqual(installer.install(PREFIX, COMMAND, Path("unused.json")), "Success")
             run.assert_called_once_with(PREFIX + COMMAND)
             collect.assert_not_called()
+
+    def test_rejected_update_keeps_the_original_error_and_does_not_retry(self):
+        for code, hint in (("INSTALL_FAILED_UPDATE_INCOMPATIBLE", "update identity"),
+                           ("INSTALL_FAILED_VERSION_DOWNGRADE", "older version")):
+            with self.subTest(code=code):
+                error = RuntimeError("adb: failed to install fixture.apk: Failure [" + code + "]")
+                with patch.object(installer, "run", side_effect=error) as run, patch("builtins.print") as output:
+                    with self.assertRaises(RuntimeError) as caught:
+                        installer.install(PREFIX, COMMAND)
+                self.assertIs(caught.exception, error)
+                run.assert_called_once_with(PREFIX + COMMAND)
+                self.assertIn(hint, output.call_args.args[0])
+                self.assertIn("its data", output.call_args.args[0])
+
+    def test_cli_checks_selected_apk_metadata_before_install_or_launch(self):
+        entry = {"file": "example.apk", "variant": "debug", "abi": "x86_64", "packageId": "local.waarp.android.debug",
+                 "versionCode": 7, "versionName": "1.0.0-debug"}
+        report = {"abi": entry["abi"], "applicationId": entry["packageId"],
+                  "versionCode": entry["versionCode"], "versionName": entry["versionName"]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            output = root / "out/android"
+            output.mkdir(parents=True)
+            (output / "artifacts.json").write_text(json.dumps({"artifacts": [entry]}))
+            for field, bad in (("abi", "arm64-v8a"), ("applicationId", "foreign.package"),
+                               ("versionCode", 6), ("versionName", "earlier")):
+                verifier = Mock()
+                verifier.verify.return_value = {**report, field: bad}
+                with self.subTest(field=field), patch.object(installer, "ROOT", root), \
+                        patch("sys.argv", ["android-install", "--launch"]), patch.object(installer.shutil, "which", return_value="adb"), \
+                        patch.object(installer.importlib.util, "spec_from_file_location", return_value=Mock()), \
+                        patch.object(installer.importlib.util, "module_from_spec", return_value=verifier), \
+                        patch.object(installer, "run", side_effect=["List of devices attached\nemulator-5554 device", "x86_64"]) as run:
+                    with self.assertRaisesRegex(ValueError, "metadata does not match"):
+                        installer.main()
+                    self.assertEqual(run.call_count, 2)
+                    verifier.verify.assert_called_once_with(output / entry["file"], "debug")
 
     def test_no_opt_in_keeps_original_failure_without_diagnostics(self):
         error = RuntimeError("package: Broken pipe (32)")
