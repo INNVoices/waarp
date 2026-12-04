@@ -59,27 +59,52 @@ def adb(*args, check=True):
     return run("adb", "-s", "emulator-5554", *args, check=check)
 
 
+def rectangle(attrs):
+    bounds = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", attrs["bounds"])
+    require(bounds, "Unexpected control bounds")
+    return tuple(map(int, bounds.groups()))
+
+
+def switch_for_label(nodes, title):
+    # Compose may expose the Text label and the Switch state as siblings.
+    labels = [node for node in nodes if title in (node.get("content-desc"), node.get("text"))]
+    switches = [node for node in nodes if node.get("checkable") == "true"]
+    for label in labels:
+        if label in switches:
+            return label
+        _, top, _, bottom = rectangle(label)
+        candidates = [node for node in switches if rectangle(node)[1] <= (top + bottom) // 2 <= rectangle(node)[3]]
+        if len(candidates) == 1:
+            return candidates[0]
+    return None
+
+
 def screen_control(description, checked=None):
     deadline = time.monotonic() + 40
     path = "/data/local/tmp/waarp-public-upgrade-ui.xml"
+    nodes = []
     while time.monotonic() < deadline:
         dump = adb("shell", "uiautomator", "dump", path, check=False)
         if dump.returncode == 0 and "dumped to" in dump.stdout.lower():
             root = ElementTree.fromstring(adb("exec-out", "cat", path).stdout)
-            for node in root.iter("node"):
-                attrs = node.attrib
-                if attrs.get("package") == PACKAGE and attrs.get("content-desc") == description and (
-                    checked is None or (attrs.get("checkable") == "true" and attrs.get("checked") == checked)
-                ):
-                    return attrs
+            nodes = [element.attrib for element in root.iter("node") if element.get("package") == PACKAGE]
+            if checked is None:
+                control = next((node for node in nodes if node.get("content-desc") == description), None)
+            else:
+                control = switch_for_label(nodes, description)
+            if control is not None and (checked is None or control.get("checked") == checked):
+                return control
         time.sleep(0.5)
+    # This scenario accepts an empty emulator and opens only r5 with a synthetic setting.
+    # Retain visible first-party UI evidence so a menu, dialog or state mismatch is distinguishable.
+    for node in nodes[:60]:
+        print({key: node[key][:120] for key in ("text", "content-desc", "class", "checkable", "checked", "bounds")
+               if node.get(key)}, flush=True)
     raise RuntimeError(f"Expected public UI control did not appear: {description} (checked={checked})")
 
 
 def tap(attrs):
-    bounds = re.fullmatch(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", attrs["bounds"])
-    require(bounds, "Unexpected control bounds")
-    left, top, right, bottom = map(int, bounds.groups())
+    left, top, right, bottom = rectangle(attrs)
     adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
 
 
