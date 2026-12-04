@@ -268,7 +268,8 @@
       "spec": "docs/production/01-production-release.md#rel-005",
       "issue": "https://github.com/INNVoices/waarp/issues/33",
       "evidence": [
-        "https://github.com/INNVoices/waarp/issues/25"
+        "https://github.com/INNVoices/waarp/issues/25",
+        "https://github.com/INNVoices/waarp/pull/58"
       ]
     },
     {
@@ -299,7 +300,8 @@
       "spec": "docs/production/01-production-release.md#rel-006",
       "issue": "https://github.com/INNVoices/waarp/issues/33",
       "evidence": [
-        "https://github.com/INNVoices/waarp/issues/25"
+        "https://github.com/INNVoices/waarp/issues/25",
+        "https://github.com/INNVoices/waarp/actions/runs/47443459157/job/145426846064"
       ]
     },
     {
@@ -344,7 +346,10 @@
         "https://github.com/INNVoices/waarp/actions/runs/45055812375",
         "https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/portable-lifecycle.json",
         "https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/package-integrity-windows.json",
-        "docs/RELEASES.md#published-preview-2026-11-22-r2"
+        "docs/RELEASES.md#published-preview-2026-11-22-r2",
+        "https://github.com/INNVoices/waarp/actions/runs/47443455277/job/145426832227",
+        "https://github.com/INNVoices/waarp/actions/runs/47443455277/job/145426831786",
+        "https://github.com/INNVoices/waarp/actions/runs/47442045609/job/145421994716"
       ],
       "evidence_note": "PR #43 уже слит (702112bcb0b93ab1c53f99d66970b544ecf37ce8): три portable запуска за 46.570 s на merge 061106b9. Новый PR #47 / tested merge 8e305059 прошёл три запуска за 49.745 s и все девять SVG; encrypted profile, settings и master OFF сохранены, normal exit/owned cleanup успешны. PR #47 слит как 210a219030a1bd4021f711cd25dff497e8efcd7c. Эти measurements относятся к его PR candidate; record нового preview ведётся отдельно. Не проверены UAC, different-version upgrade/rollback, standard-user ACLs, физические sleep/network/other VPN; отдельный native test прошёл 50/50, OFF portable lifecycle не заменяет routing acceptance. Published r2 source b3498c2bceab4c38c922bded7e6fc518f30833e7 / release run 45055812375: реальный EXE 127 991 914 B, SHA 7bf6d41fec29da36ba8a23544a0653607d8b1a1a611bfe8eb43df0163f7b92c9 полностью скачан и проверен; 3/3 portable launches за 52.078 s, 9/9 SVG, normal exits и сохранение профиля/settings/master OFF, без оставшихся owned processes. Отдельно native 50/50 за 303.942 s. Replacement использует тот же candidate; UAC/different-version upgrade/rollback/physical gaps остаются."
     },
@@ -382,7 +387,9 @@
       "spec": "docs/production/01-production-release.md#rel-008",
       "issue": "https://github.com/INNVoices/waarp/issues/33",
       "evidence": [
-        "https://github.com/INNVoices/waarp/issues/25"
+        "https://github.com/INNVoices/waarp/issues/25",
+        "https://github.com/INNVoices/waarp/pull/58",
+        "https://github.com/INNVoices/waarp/pull/57"
       ]
     },
     {
@@ -1489,7 +1496,7 @@
       "title": "Связать зависимости, лицензии, advisories и воспроизводимость с candidate SHA",
       "corpus": "06",
       "priority": "P1",
-      "status": "ready",
+      "status": "in_progress",
       "lane": "build",
       "platforms": [
         "Windows",
@@ -1513,7 +1520,12 @@
       "verification": "существующие dependency security jobs + source/integrity verifiers; точечный regression после обновления. Обязательные проверки не выключать, lockfile не удалять. Подпись и production identity проходят REL-005, не генерируются заново в build-cleanup задаче.",
       "spec": "docs/production/06-build-and-supply-chain.md#bld-005",
       "issue": "https://github.com/INNVoices/waarp/issues/38",
-      "evidence": []
+      "evidence": [
+        "https://github.com/INNVoices/waarp/actions/runs/47441532997/job/145420232819",
+        "https://github.com/INNVoices/waarp/actions/runs/47441532997/job/145420232861",
+        "https://github.com/INNVoices/waarp/pull/56",
+        "https://github.com/INNVoices/waarp/pull/60"
+      ]
     },
     {
       "id": "BLD-006",
@@ -1578,7 +1590,7 @@
       "title": "Scoop: Windows install/update/uninstall",
       "corpus": "07",
       "priority": "P2",
-      "status": "blocked",
+      "status": "in_progress",
       "lane": "distribution-growth",
       "platforms": [
         "Windows",
@@ -1592,7 +1604,7 @@
         "REL-008"
       ],
       "external_blockers": [
-        "No actual Windows manifest lifecycle validation."
+        "Project-hosted preview works. Upstream bucket eligibility and future automatic version selection remain open."
       ],
       "work_paths": [
         "docs/distribution/waarp-preview.json",
@@ -1604,14 +1616,17 @@
       "verification": "стандартные schema/bucket checks Scoop; реальный `scoop install <local-manifest-path>` и lifecycle с синтетическими профилями без чужих секретов. Для чужого bucket сначала проверить дубликаты, открыть обоснованный issue и дождаться решения maintainer, затем узкий PR и `/verify`, как требует [официальный contribution process](https://github.com/ScoopInstaller/.github/blob/main/.github/CONTRIBUTING.md). Если внешняя интеграция даёт 403, сохранить готовый diff и остановить отправку.",
       "spec": "docs/production/07-distribution-and-growth.md#dist-002",
       "issue": "https://github.com/INNVoices/waarp/issues/39",
-      "evidence": []
+      "evidence": [
+        "https://github.com/INNVoices/waarp/actions/runs/47443455277/job/145426832227",
+        "https://github.com/INNVoices/waarp/pull/59"
+      ]
     },
     {
       "id": "DIST-003",
       "title": "WinGet: validated multi-file package",
       "corpus": "07",
       "priority": "P2",
-      "status": "blocked",
+      "status": "in_progress",
       "lane": "distribution-growth",
       "platforms": [
         "Windows",
@@ -1624,7 +1639,7 @@
       ],
       "conditional_dependencies": [],
       "external_blockers": [
-        "Installer type, unattended installation and lifecycle not verified with WinGet."
+        "A central catalog entry is required to test catalog resolution and upgrades by package ID."
       ],
       "work_paths": [
         "docs/distribution/winget/"
@@ -1634,7 +1649,10 @@
       "verification": "`winget validate --manifest <folder>`; `winget install --manifest <folder>` на disposable Windows с разрешёнными LocalManifestFiles либо официальный SandboxTest; реальные exit codes/installed identity/файлы. Приложить отчёт и следовать [FirstContribution](https://github.com/microsoft/winget-pkgs/blob/master/doc/FirstContribution.md), [Policies](https://github.com/microsoft/winget-pkgs/blob/master/doc/Policies.md), [manifest reference](https://learn.microsoft.com/en-us/windows/package-manager/package/manifest). Не обещать приём после одного local pass.",
       "spec": "docs/production/07-distribution-and-growth.md#dist-003",
       "issue": "https://github.com/INNVoices/waarp/issues/39",
-      "evidence": []
+      "evidence": [
+        "https://github.com/INNVoices/waarp/actions/runs/47443455277/job/145426831786",
+        "https://github.com/INNVoices/waarp/pull/59"
+      ]
     },
     {
       "id": "DIST-004",
@@ -1692,7 +1710,7 @@
         "REL-006"
       ],
       "external_blockers": [
-        "Full source closure, independent rebuild acceptance and maturity eligibility are not yet established; a pinned native recipe already exists."
+        "Full APK acceptance in an F-Droid build environment and active-development maturity remain open."
       ],
       "work_paths": [
         "docs/distribution/fdroid/",
@@ -1703,7 +1721,11 @@
       "verification": "сохранить полный clean-build log, lock inputs/hashes, APK/package/certificate report и список остающихся вопросов. Основные [Inclusion Policy](https://f-droid.org/docs/Inclusion_Policy/) требуют FLOSS/build transparency и обычно три месяца активной разработки; [Reproducible Builds](https://f-droid.org/docs/Reproducible_Builds/) определяет отдельный путь для подписи разработчика. Дата создания repo сама по себе не доказывает ни полную историю разработки, ни наличие пользователей. До выполнения gates поддерживать официальные прямые APK/Obtainium.",
       "spec": "docs/production/07-distribution-and-growth.md#dist-005",
       "issue": "https://github.com/INNVoices/waarp/issues/39",
-      "evidence": []
+      "evidence": [
+        "docs/distribution/fdroid/README.md",
+        "https://github.com/INNVoices/waarp/actions/runs/47442853856",
+        "https://github.com/INNVoices/waarp/pull/60"
+      ]
     },
     {
       "id": "DIST-006",
