@@ -1651,7 +1651,8 @@
       "issue": "https://github.com/INNVoices/waarp/issues/39",
       "evidence": [
         "https://github.com/INNVoices/waarp/actions/runs/47443455277/job/145426831786",
-        "https://github.com/INNVoices/waarp/pull/59"
+        "https://github.com/INNVoices/waarp/pull/59",
+        "https://github.com/INNVoices/waarp/issues/39#issuecomment-7426993079"
       ]
     },
     {
@@ -1722,7 +1723,7 @@
       "spec": "docs/production/07-distribution-and-growth.md#dist-005",
       "issue": "https://github.com/INNVoices/waarp/issues/39",
       "evidence": [
-        "docs/distribution/fdroid/README.md",
+        "https://github.com/INNVoices/waarp/blob/f6a5fcba8c79d16bb761840ef36219e1318a3d76/docs/distribution/fdroid/README.md",
         "https://github.com/INNVoices/waarp/actions/runs/47442853856",
         "https://github.com/INNVoices/waarp/pull/60"
       ]
