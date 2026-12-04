@@ -23,6 +23,10 @@ Choose ARM64 for most current Android phones. Use ARM32 or x86_64 only if it mat
 
 This release contains both Windows and Android downloads. If a future release contains only one platform, use the explicit download links above or Obtainium’s matching-APK fallback rather than choosing solely by list position.
 
+### Windows package managers
+
+Scoop can install the public Windows preview directly from the project manifest. With WinGet, download the three local manifest files for version 1.0.0. Both methods install the same unsigned x64 portable EXE. [Scoop and WinGet installation and removal commands](distribution/winget/README.md).
+
 ## Windows: first run
 
 1. Download the portable EXE and [check its SHA-256](#verify-a-download).
@@ -54,6 +58,8 @@ These APKs install as **`local.waarp.android.debug`**. They are a separate previ
 Update an existing installation only with a build using the same package identity and signing certificate. The debug preview cannot update a production-signed installation. A locally built debug APK may also use a different debug certificate from the published one. The certificates of all three published 1.0.0 APKs differ from the corresponding r5 APKs, and neither set includes a signing-key rotation lineage. **This release cannot update r5 in place.** It supports a fresh installation on a device without r5; a data-preserving migration from r5 has not been tested. [Measured certificate comparison](RELEASES.md#android-r5-update-compatibility).
 
 If Android reports a signature conflict, keep the existing installation and its data while checking the source of the old and new APKs. Do not replace a production signing key or uninstall an app solely to force the update. See the [Android signing instructions](ANDROID.md#build-and-install).
+
+To try r2 while keeping r5, leave r5 on its device and install r2 on a second compatible device. Import the original profile file or connection link you already control, then recreate the routes and settings you need. The r5 share action exports a diagnostic report. Its encrypted profile store is device-bound and excluded from Android backup and device transfer.
 
 ## Obtainium
 
@@ -135,3 +141,13 @@ Use [Support](../SUPPORT.md) for a reproducible issue report. Include the platfo
 Если у вас уже установлен Android preview r5, сохраните приложение и его данные. Новая версия подписана другим сертификатом и требует устройства без r5. На Windows запуск туннеля потребует прав администратора, на Android — системного разрешения VPN.
 
 После установки пройдите [пример первого маршрута на русском](guides/first-routes.md). Для загрузок через Obtainium есть [настройка и готовый файл импорта](#obtainium).
+
+### Scoop и WinGet
+
+Чтобы установить Windows preview через Scoop, выполните в PowerShell команду ниже. Она использует манифест проекта и проверяет SHA-256 загружаемого EXE.
+
+```powershell
+scoop install https://raw.githubusercontent.com/INNVoices/waarp/main/docs/distribution/waarp-preview.json
+```
+
+Для WinGet доступны три локальных файла манифеста версии 1.0.0. Оба способа устанавливают один и тот же неподписанный portable EXE для x64. [Файлы WinGet](distribution/winget/INNVoices.Waarp.Preview/1.0.0) · [команды для установки и удаления](distribution/winget/README.md).

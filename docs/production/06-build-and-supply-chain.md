@@ -163,7 +163,7 @@ Original validation ZIP **14721747440**, 34 172 bytes, проверен лока
 
 - **title:** Связать зависимости, лицензии, advisories и воспроизводимость с candidate SHA.
 - **priority:** P1; повысить до P0 при подтверждённой блокирующей поставку находке.
-- **status:** `ready`.
+- **status:** `in_progress`. 5 декабря полный npm audit прошёл после обновления `tar` до 8.1.2. Проверены упаковка Electron и установка заголовков node-gyp с правильной и ошибочной контрольными суммами. Android native-зависимости учитываются отдельно. [Проверка зависимостей](https://github.com/INNVoices/waarp/actions/runs/47441532997/job/145420232819) · [Windows CI](https://github.com/INNVoices/waarp/actions/runs/47441532997/job/145420232861) · [разбор Cronet](https://github.com/INNVoices/waarp/blob/f6a5fcba8c79d16bb761840ef36219e1318a3d76/docs/distribution/fdroid/README.md).
 - **Dependencies:** нет.
 - **files:** `package-lock.json`, `android/native-source.json`, `engine/integrity.json`, Android integrity manifest, `.github/workflows/ci.yml`, `.github/workflows/android.yml`, `THIRD_PARTY_NOTICES.md`, `licenses/`, `docs/RELEASES.md`.
 - **change:** сверить существующие pinned tools, source recipes, native tests, lockfile и notices. Приложить machine-readable dependency inventory к candidate, разделив shipped runtime/build-only/native. Проверять актуальный advisory и точный range, не переносить старый finding из dated audit на новый lockfile без проверки. Обновления — минимальные, с причиной и changelog.

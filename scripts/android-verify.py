@@ -195,6 +195,23 @@ def inventory_report(validation: dict) -> dict:
             "inventory": validation["inventory"]}
 
 
+def verify_cronet_notices(archive: zipfile.ZipFile, engine_sha256: str) -> None:
+    prefix = "assets/licenses/cronet-chromium/"
+    source = ROOT / "android/app/src/main" / prefix / "sources.json"
+    expected = json.loads(source.read_text(encoding="utf-8"))
+    require(expected["engineAarSha256"] == engine_sha256, "Chromium notices require review for the selected engine AAR.")
+    files = expected["files"]
+    require(set(files) == {"perfetto-LICENSE", "compiler-rt-LICENSE.TXT", "protobuf-LICENSE"},
+            "Incomplete source inventory for the three audited Chromium components.")
+    for filename in ("sources.json", *files):
+        require(prefix + filename in archive.namelist(), f"APK lacks Chromium notice asset: {filename}")
+    require(json.loads(archive.read(prefix + "sources.json")) == expected, "APK Chromium notice sources differ from the checked-in inventory.")
+    for filename, entry in files.items():
+        info = archive.getinfo(prefix + filename)
+        require(info.file_size == entry["bytes"], f"Chromium notice size differs: {filename}")
+        require(hashlib.sha256(archive.read(info)).hexdigest() == entry["sha256"], f"Chromium notice bytes differ: {filename}")
+
+
 def verify(path: Path, expected: str) -> dict:
     pin = json.loads((ROOT / "android/app/src/main/res/raw/engine_integrity.json").read_text())
     source_build = pin.get("sourceBuild")
@@ -217,6 +234,7 @@ def verify(path: Path, expected: str) -> dict:
                        "MapLibre-Native.txt", "MapLibre-Android-Dependencies.txt", "MapLibre-Core-Dependencies.txt",
                        "MapLibre-Gestures.txt", "MapLibre-Java.txt"):
             require(f"assets/licenses/{notice}" in names, f"APK lacks its license notice: {notice}")
+        verify_cronet_notices(archive, pin["sha256"])
         notice_index_path = "assets/licenses/native-notices/index.json"
         require(notice_index_path in names, "APK lacks its complete native dependency license inventory.")
         notice_index = json.loads(archive.read(notice_index_path))

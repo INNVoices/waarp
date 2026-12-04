@@ -1,0 +1,30 @@
+{
+  "engineAarSha256": "1edc7454a993ad72de084e294c16a87797a1a8d1a51a7ee2b71fec6802245eaf",
+  "cronetBuildSource": "https://github.com/SagerNet/cronet-go/tree/73349ff2a5870631807ce5f69944f55e2f52e1b1",
+  "naiveProxySource": "https://github.com/SagerNet/naiveproxy/tree/7c64cae24cd7bae18d9c603fdddc73b623c04462",
+  "chromiumVersion": "154.0.8037.49",
+  "chromiumSource": "https://chromium.googlesource.com/chromium/src/+/ba187acfd59909f7d8d4fe0b5e9faa3a71ff0e92",
+  "files": {
+    "perfetto-LICENSE": {
+      "component": "perfetto",
+      "source": "https://chromium.googlesource.com/external/github.com/google/perfetto.git/+/5dbeaad4ceb91470a835426b52e0cb43a3e5ef10/LICENSE",
+      "declaration": "https://github.com/google/perfetto/blob/5dbeaad4ceb91470a835426b52e0cb43a3e5ef10/README.chromium",
+      "bytes": 14990,
+      "sha256": "9a682a56cffc9524dfa9b0b1c0dca9cb81a19e96d5bd0793aaf02c08a95ee7ca"
+    },
+    "compiler-rt-LICENSE.TXT": {
+      "component": "compiler-rt",
+      "source": "https://chromium.googlesource.com/external/github.com/llvm/llvm-project/compiler-rt.git/+/949185fe89d2c78514ddaa6b8874de9415036491/LICENSE.TXT",
+      "declaration": "https://chromium.googlesource.com/chromium/src/+/ba187acfd59909f7d8d4fe0b5e9faa3a71ff0e92/third_party/compiler-rt/README.chromium",
+      "bytes": 16708,
+      "sha256": "1a8f1058753f1ba890de984e48f0242a3a5c29a6a8f2ed9fd813f36985387e8d"
+    },
+    "protobuf-LICENSE": {
+      "component": "protobuf",
+      "source": "https://chromium.googlesource.com/chromium/src/+/ba187acfd59909f7d8d4fe0b5e9faa3a71ff0e92/third_party/protobuf/LICENSE",
+      "declaration": "https://chromium.googlesource.com/chromium/src/+/ba187acfd59909f7d8d4fe0b5e9faa3a71ff0e92/third_party/protobuf/README.chromium",
+      "bytes": 1732,
+      "sha256": "6e5e117324afd944dcf67f36cf329843bc1a92229a8cd9bb573d7a83130fea7d"
+    }
+  }
+}

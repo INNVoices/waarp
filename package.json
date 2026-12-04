@@ -23,12 +23,14 @@
   ],
   "main": "out/main/index.js",
   "scripts": {
+    "postinstall": "node scripts/prepare-node-gyp-tar.mjs",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node scripts/test.mjs",
     "dist": "npm run engine:verify && npm run build && electron-builder --win --publish never",
+    "dist:publisher": "npm run engine:verify && npm run build && electron-builder --win portable --x64 --publish never --config scripts/windows-publisher.cjs && npm run package:verify && powershell -NoProfile -File scripts/verify-windows-publisher.ps1",
     "pack": "npm run engine:verify && npm run build && electron-builder --win dir",
     "check": "node scripts/check-modules.mjs && node scripts/check-raw-ui.mjs && node scripts/check-icons.mjs && node scripts/check-strings.mjs",
     "test:live": "node scripts/test-live.mjs",
@@ -164,6 +166,8 @@
     }
   },
   "overrides": {
+    "app-builder-lib": { "tar": "8.1.2" },
+    "node-gyp@12.4.0": { "tar": "8.1.2" },
     "minimatch@>=7 <11.0.10": "11.0.10",
     "undici@6": "6.29.1",
     "undici@7": "7.30.2",

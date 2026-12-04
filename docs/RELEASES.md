@@ -26,6 +26,8 @@ The current downloads are the **1.0.0 preview** for Windows and Android, publish
 | Android 10+ · ARM32 | [1.0.0 armeabi-v7a APK](https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/waarp-android-1.0.0-armeabi-v7a-debug.apk) | 151,782,462 | `6e4f2119efd1a86dacd8e2b90a2eb3638efd434b359caf98410c84a99a0ae677` |
 | Android 10+ · x86_64 | [1.0.0 x86_64 APK](https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/waarp-android-1.0.0-x86_64-debug.apk) | 168,389,255 | `6b88cd976e26547501d3d6da3217d7f8ef5a5b76a85a5ce5e7d5f3278a138178` |
 
+The published r2 Android APKs omit the full compiler-rt, Perfetto and Protocol Buffers license texts. The three original texts and their Chromium source references are available together in the [supplemental Android notices](https://github.com/INNVoices/waarp/tree/cf36188c2539c6aad11346831b1017600570d2da/android/app/src/main/assets/licenses/cronet-chromium). The checksums above identify the original r2 downloads.
+
 The release contains these four binaries and eight records/source files:
 
 | Asset | Purpose |
@@ -67,7 +69,9 @@ Windows keeps the existing application/data identity and manual update path. Tur
 | r5 · `0.5.0-rc.5-debug`, code 6 | `6513debecda587bf78fc416ea896ceb3c95fe8a5e0657f2e808f9a1857958200` |
 | r2 · `1.0.0-debug`, code 7 | `74a139ad12cc17d68ec355b16dbe97497adde5ad557d11681ead44bc494ff202` |
 
-The comparison covered `arm64-v8a`, `armeabi-v7a` and `x86_64` separately. Old r5 asset IDs are `763637913`, `763637918`, `763637908`; new r2 IDs are `780072430`, `780072429`, `780072427`, respectively. For each old APK, one **65,557 B HTTP range** contained its full 4,096 B signing block. New signing blocks were read from the complete public APKs already verified by SHA-256. The certificate/public key matched and the RSA PKCS#1 v1.5 / SHA-256 signature over exact signed-data bytes passed for all six APKs. Old APK content digests were not recomputed; this comparison did not install either version or test a data migration. [AOSP v2 format](https://source.android.com/docs/security/features/apksigning/v2) · [v3 rotation format](https://source.android.com/docs/security/features/apksigning/v3).
+The November certificate comparison covered `arm64-v8a`, `armeabi-v7a` and `x86_64` separately. Old r5 asset IDs are `763637913`, `763637918`, `763637908`; new r2 IDs are `780072430`, `780072429`, `780072427`, respectively. For each old APK, one **65,557 B HTTP range** contained its full 4,096 B signing block. New signing blocks were read from the complete public APKs already verified by SHA-256. The certificate/public key matched and the RSA PKCS#1 v1.5 / SHA-256 signature over exact signed-data bytes passed for all six APKs. Old APK content digests were not recomputed; this comparison did not install either version or test a data migration. [AOSP v2 format](https://source.android.com/docs/security/features/apksigning/v2) · [v3 rotation format](https://source.android.com/docs/security/features/apksigning/v3).
+
+On 5 December (Moscow time), a clean Android API 35 x86_64 emulator installed the complete published r5 APK and turned off **Локальная сеть напрямую** (direct LAN access) in Settings. Reinstalling the same r5 APK preserved that change after relaunch. Android then rejected the published r2 APK with `INSTALL_FAILED_UPDATE_INCOMPATIBLE`. The installed base APK still matched the r5 SHA-256, and the relaunched app still showed direct LAN access off. [Emulator job and receipt](https://github.com/INNVoices/waarp/actions/runs/47442848665/job/145424771031).
 
 Use the new APK for a **fresh installation on a device without r5**. Existing r5 users should keep their installation and data; do not uninstall solely to force a signature-conflicting update. A data-preserving migration has not been validated. Obtainium can select the new APK by ABI, but Android still enforces its certificate check. The production package `local.waarp.android` and its retained signing identity are unchanged.
 
@@ -77,7 +81,7 @@ The full optimized Android matrix and encrypted soak, actual-device follow-up an
 
 The source and this preview use version **1.0.0** for both clients; Android uses version code **7**. A version number alone does not establish stable or production approval. Use the exact tag/source and artifact metadata above when reproducing this release.
 
-See the [component and code acceptance record](V1.md), [build instructions](ANDROID.md#build-and-install) and [source release notes](../release/stable.md). The [release workflow](../.github/workflows/stable.yml) prepares and verifies packages, but the existence of source code or a workflow does not establish a published or production-approved release. The [release approval policy](#release-approval-policy) and the evidence for each build remain separate.
+See the [component and code acceptance record](V1.md), [build instructions](ANDROID.md#build-and-install) and [source release notes](../release/stable.md). A matching version tag runs the [developer build](../.github/workflows/stable.yml) and retains the unsigned Windows portable, three debug APKs and their checksums as a CI artifact. The public downloads continue to point to the approved preview. For Android production, the release operator verifies the exact-source acceptance bundle, signs its three unsigned APKs with the retained key, then runs the [signed evidence check](ANDROID_RELEASE_EVIDENCE.md#run-and-interpret-the-result) with `--require-signed`. Publishing those exact files alongside an approved Windows binary requires the separate [release approval](#release-approval-policy).
 
 ## Historical previews · Windows r6 and Android r5
 

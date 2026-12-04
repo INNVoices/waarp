@@ -120,6 +120,13 @@ def install(prefix, arguments, failure_report=None):
                 collect_install_failure(prefix, failure_report, arguments, error)
             except (Exception, KeyboardInterrupt) as diagnostic_error:
                 print(f"Install failure diagnostics unavailable: {type(diagnostic_error).__name__}", file=sys.stderr)
+        if isinstance(error, RuntimeError):
+            message = str(error)
+            if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in message:
+                print("Android rejected the update identity. Keep the existing installation and its data. "
+                      "Use a compatible signed update or install the new build on another device.", file=sys.stderr)
+            elif "INSTALL_FAILED_VERSION_DOWNGRADE" in message:
+                print("Android rejected the older version. Keep the installed version and its data.", file=sys.stderr)
         raise
 
 
@@ -159,12 +166,16 @@ def main():
     verifier = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(verifier)
     apk = output / selected["file"]
-    verifier.verify(apk, options.variant)
+    verified = verifier.verify(apk, options.variant)
+    for field, actual in (("packageId", "applicationId"), ("versionName", "versionName"),
+                          ("versionCode", "versionCode"), ("abi", "abi")):
+        if selected.get(field) != verified[actual]:
+            raise ValueError(f"Artifact metadata does not match the verified APK: {field}. Install cancelled.")
     print(install(prefix, ["install", "-r", str(apk)], options.failure_report))
     if options.with_tests:
         print(install(prefix, ["install", "-r", "-t", str(output / metadata["instrumentation"])], options.failure_report))
     if options.launch:
-        print(run(prefix + ["shell", "am", "start", "-n", f"{selected['packageId']}/local.waarp.android.MainActivity"]))
+        print(run(prefix + ["shell", "am", "start", "-n", f"{verified['applicationId']}/local.waarp.android.MainActivity"]))
     print(f"Installed {apk.name} on {serial}.")
 
 
