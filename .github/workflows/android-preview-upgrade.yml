@@ -4,7 +4,7 @@ on:
   pull_request:
     paths:
       - '.github/workflows/android-preview-upgrade.yml'
-      - 'scripts/android-preview-upgrade.py'
+      - '.github/acceptance/android-preview-upgrade.py'
       - 'scripts/android-install.py'
 permissions:
   contents: read
@@ -27,7 +27,7 @@ jobs:
       - name: Verify exact APKs, package versions and signing identities
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'build-tools;35.0.0'
-          python3 scripts/android-preview-upgrade.py verify "$RUNNER_TEMP/public-apks" --build-tools "$ANDROID_HOME/build-tools/35.0.0"
+          python3 .github/acceptance/android-preview-upgrade.py verify "$RUNNER_TEMP/public-apks" --build-tools "$ANDROID_HOME/build-tools/35.0.0"
       - name: Prepare a disposable emulator
         run: |
           test "$RUNNER_ENVIRONMENT" = github-hosted
@@ -49,4 +49,4 @@ jobs:
           disable-animations: true
           emulator-boot-timeout: 600
           emulator-options: -no-window -gpu software -noaudio -no-boot-anim -camera-back none -no-snapshot
-          script: python3 scripts/android-preview-upgrade.py check-device "$RUNNER_TEMP/public-apks"
+          script: python3 .github/acceptance/android-preview-upgrade.py check-device "$RUNNER_TEMP/public-apks"
