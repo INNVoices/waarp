@@ -43,6 +43,13 @@ included license/notice files. Non-local module archives were verified against
 the Go h1 checksums embedded in libbox. The four local replacements use the
 pinned source tree's exact gitlink commits, recorded in that index.
 The upstream notices and their applicable licenses also apply to this engine.
+
+Android Cronet includes compiled sources from Chromium 154.0.8037.49.
+cronet-chromium/sources.json identifies the pinned source tree and three
+component notices. Perfetto's LICENSE includes the project and third-party
+terms. compiler-rt's LICENSE.TXT includes the LLVM exceptions and legacy
+license texts. The C++ Protocol Buffers 35.1 LICENSE is separate from the
+Go protobuf module notice. The original texts are in cronet-chromium/.
 Waarp is an independent client; its name does not imply upstream endorsement.
 
 Go runtime and standard library:
