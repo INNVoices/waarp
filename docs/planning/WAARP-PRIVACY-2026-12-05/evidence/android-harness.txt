@@ -1,0 +1,14 @@
+Pinned checkout 18b44c9cdf9acbc6a1b6ef933b3bceb0f8803233
+Python unittest fixtures; no device attached
+android-avd-create-pinned-test.py: 8 pass
+android-avd-receipt-test.py: 18 pass
+android-core-restore-test.py: 1 pass
+android-crash-evidence-test.py: 12 pass
+android-emulator-prepare-test.py: 38 pass
+android-foreground-proof-test.py: 43 pass
+android-ftrace-prepare-test.py: 54 pass
+android-install-test.py: 12 pass
+android-instrument-test.py: 10 pass
+android-package-inventory-test.py: 7 pass
+android-release-readiness-test.py: 35 pass
+Total 238 pass

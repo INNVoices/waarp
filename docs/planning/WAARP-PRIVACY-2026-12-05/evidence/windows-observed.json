@@ -1,0 +1,157 @@
+{
+  "environment": "linux",
+  "node": "v24.22.3",
+  "passed": 17,
+  "evidence": [
+    {
+      "label": "active-slots regional, selected app",
+      "observed": [
+        "direct",
+        "local"
+      ]
+    },
+    {
+      "label": "active-slots regional, missing selected profile",
+      "observed": [
+        "direct",
+        "local"
+      ]
+    },
+    {
+      "label": "active-slots same app, non-regional",
+      "observed": [
+        "p-personal",
+        "dns-personal"
+      ]
+    },
+    {
+      "label": "active-slots regional exception switched off",
+      "observed": [
+        "p-personal",
+        "dns-personal"
+      ]
+    },
+    {
+      "label": "active-slots missing profile, non-regional",
+      "observed": [
+        "reject",
+        "reject"
+      ]
+    },
+    {
+      "label": "active-slots unaffected control process, non-regional",
+      "observed": [
+        "direct",
+        "local"
+      ]
+    },
+    {
+      "label": "active-slots regional, IPv6 route on public address",
+      "observed": [
+        "direct",
+        "local"
+      ]
+    },
+    {
+      "label": "static-compiler regional, selected app",
+      "observed": [
+        "direct",
+        "local"
+      ]
+    },
+    {
+      "label": "static-compiler regional, missing selected profile",
+      "observed": [
+        "direct",
+        "local"
+      ]
+    },
+    {
+      "label": "static-compiler same app, non-regional",
+      "observed": [
+        "p-personal",
+        "local"
+      ]
+    },
+    {
+      "label": "static-compiler regional exception switched off",
+      "observed": [
+        "p-personal",
+        "local"
+      ]
+    },
+    {
+      "label": "static-compiler missing profile, non-regional",
+      "observed": [
+        "reject",
+        "local"
+      ]
+    },
+    {
+      "label": "static-compiler unaffected control process, non-regional",
+      "observed": [
+        "direct",
+        "local"
+      ]
+    },
+    {
+      "label": "static-compiler regional, IPv6 route on public address",
+      "observed": [
+        "direct",
+        "local"
+      ]
+    },
+    {
+      "label": "persisted schemas: missing flag, explicit false, legacy record",
+      "observed": [
+        true,
+        false,
+        true
+      ]
+    },
+    {
+      "label": "new settings defaults",
+      "observed": [
+        "direct",
+        true,
+        true,
+        false
+      ]
+    },
+    {
+      "label": "manual diagnostic destination passed to adapters incl HTTP fallback",
+      "observed": [
+        [
+          [
+            "system DNS",
+            "private-target.example"
+          ],
+          [
+            "external DoH adapter",
+            "private-target.example"
+          ],
+          [
+            "tcp",
+            "192.0.2.9",
+            443
+          ],
+          [
+            "tls",
+            "192.0.2.9",
+            "private-target.example",
+            443
+          ],
+          [
+            "HEAD",
+            "https://private-target.example/document?synthetic=1"
+          ],
+          [
+            "GET",
+            "https://private-target.example/document?synthetic=1"
+          ]
+        ],
+        "ok"
+      ]
+    }
+  ]
+}

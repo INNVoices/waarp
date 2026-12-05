@@ -4,7 +4,7 @@
   "snapshot_date": "2026-11-22",
   "baseline_commit": "b3498c2bceab4c38c922bded7e6fc518f30833e7",
   "parent_issue": "https://github.com/INNVoices/waarp/issues/32",
-  "note": "Snapshot reconciled on 2026-11-22 at main b3498c2bceab4c38c922bded7e6fc518f30833e7 after merged PR46–51. Preview-2026-11-22-r2 was published at 18:50:34 UTC (release 454660754), release run 45055812375/1 and general main CI 45055812462/1 succeeded. All 12 public assets were anonymously downloaded in full and byte/SHA-256 verified at 18:51:59 UTC. Separate full Android main 45055812356/1 finished 6 success / 1 pre-app tracefs refusal / 1 skipped; 7,200 s soak not run. The older 9c preview 45052558924/1 remains an unpublished failed draft. Historical evidence retains original source/run scope; preview publication does not close production gates.",
+  "note": "Snapshot reconciled on 2026-11-22 at main b3498c2bceab4c38c922bded7e6fc518f30833e7 after merged PR46–51. Preview-2026-11-22-r2 was published at 18:50:34 UTC (release 454660754), release run 45055812375/1 and general main CI 45055812462/1 succeeded. All 12 public assets were anonymously downloaded in full and byte/SHA-256 verified at 18:51:59 UTC. Separate full Android main 45055812356/1 finished 6 success / 1 pre-app tracefs refusal / 1 skipped; 7,200 s soak not run. The older 9c preview 45052558924/1 remains an unpublished failed draft. Historical evidence retains original source/run scope; preview publication does not close production gates. The independent 2026-12-05 DSEC corpus was audited against 18b44c9cdf9acbc6a1b6ef933b3bceb0f8803233. Earlier corpus statuses retain their own dated baseline.",
   "corpora": [
     {
       "id": "01",
@@ -86,6 +86,16 @@
       ],
       "spec": "docs/production/08-agent-execution.md",
       "issue": "https://github.com/INNVoices/waarp/issues/40"
+    },
+    {
+      "id": "09",
+      "title": "Безопасность устройства и сети",
+      "lane": "device-network-security",
+      "prefixes": [
+        "DSEC"
+      ],
+      "spec": "docs/production/09-device-network-security.md",
+      "issue": "https://github.com/INNVoices/waarp/issues/34"
     }
   ],
   "tasks": [
@@ -2075,6 +2085,313 @@
       "spec": "docs/production/08-agent-execution.md#ops-003",
       "issue": "https://github.com/INNVoices/waarp/issues/40",
       "evidence": []
+    },
+    {
+      "id": "DSEC-001",
+      "title": "Определить защищённый маршрут на обеих платформах и провести миграцию",
+      "corpus": "09",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "device-network-security",
+      "platforms": [
+        "Windows",
+        "Android"
+      ],
+      "depends_on": [],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "src/main/awg.ts",
+        "src/main/store-core.ts",
+        "android/app/src/main/java/local/waarp/android/data/RoutingCompiler.kt",
+        "android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt",
+        "test/routing-dns-priority.check.ts"
+      ],
+      "scope": "Первый импорт личного VPN-профиля, отсутствие валидного профиля, старое значение без признака явного выбора, несколько личных профилей и отдельный разрешённый Direct. Исправить порядок региональных и локальных исключений, DNS и назначения приложения в обычной и динамической конфигурации. Ревью с NET-001 по общим таблицам; синхронизировать смысл с его владельцем.",
+      "acceptance": "Защищённое приложение не оказывается в Direct через зону страны, имя домена, LAN или отозванный/пропавший профиль. Пользовательский Block и явное узкое исключение сохраняют документированный приоритет. Не сбросить соседние настройки при обновлении.",
+      "verification": "Повторить матрицы Windows и Android из evidence, перевести ожидаемое старое поведение под новый контракт, сверить маршрутизацию и DNS по A01–A05; отдельный UDP/IPv6 тест на контролируемой сети.",
+      "spec": "docs/production/09-device-network-security.md#dsec-001",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
+    },
+    {
+      "id": "DSEC-002",
+      "title": "Развести диагностику целевого адреса и проверку физической сети",
+      "corpus": "09",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "device-network-security",
+      "platforms": [
+        "Windows",
+        "Android"
+      ],
+      "depends_on": [],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "src/main/diagnosis.ts",
+        "src/main/diagnosis-target.ts",
+        "android/app/src/main/java/local/waarp/android/data/NetworkTools.kt",
+        "android/app/src/main/java/local/waarp/android/MobileViewModel.kt"
+      ],
+      "scope": "Проследить обе кнопки, ручной и автоматический запуск, повтор после ошибки, внешние DoH и системный DNS. Проба адреса пользователя наследует защищённый путь; для базовой связности физического интерфейса использовать локальное состояние или существующую разрешённую контрольную точку без введённой цели. Дополнительный публичный сервер не нужен.",
+      "acceptance": "Ни адрес сайта, ни имя DNS не уходят физическим путём из диагностики защищённого приложения. Если надёжный путь отсутствует, вернуть «проверка недоступна» и причину. Экспорт не содержит ключей и исходной связки адресов.",
+      "verification": "A05/A08/A15 на синтетическом домене. Проверить HEAD и GET, сбой и retry; для приёмки подтвердить маршруты пакетов/DNS и отсутствие обращений на прямом контроле.",
+      "spec": "docs/production/09-device-network-security.md#dsec-002",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
+    },
+    {
+      "id": "DSEC-003",
+      "title": "Подготовить мировой каталог проверенных наблюдений и формат правил",
+      "corpus": "09",
+      "priority": "P0",
+      "status": "ready",
+      "lane": "device-network-security",
+      "platforms": [
+        "Windows",
+        "Android"
+      ],
+      "depends_on": [],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05",
+        "src/shared",
+        "android/app/src/main/java/local/waarp/android/data"
+      ],
+      "scope": "Отделить исследования, предупреждения о совместимости и записи, допустимые к автоматическому применению. Общий формат, точная идентичность приложения и версии, срок, основания и тестовые свидетельства. Первая поставка с релизом и без серверного запроса об установленных приложениях.",
+      "acceptance": "Один и тот же каталог одинаково разбирается на двух платформах. Неизвестные версии, истёкшие правила, несовпавшая подпись и смена региона не включают блокировку. Не выдавать весь исследовательский корпус за список удаления.",
+      "verification": "Положительные и отрицательные фикстуры для независимых рынков и разных действий. Проверить закрытые поля схемы, офлайн-загрузку, целостность и отсутствие сетевых вызовов. См. B01/B03/B06.",
+      "spec": "docs/production/09-device-network-security.md#dsec-003",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
+    },
+    {
+      "id": "DSEC-004",
+      "title": "Привязать регион и одну настройку к первому запуску и рекомендациям",
+      "corpus": "09",
+      "priority": "P1",
+      "status": "planned",
+      "lane": "device-network-security",
+      "platforms": [
+        "Windows",
+        "Android"
+      ],
+      "depends_on": [
+        "DSEC-003"
+      ],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "src/renderer/src/ui/atlas.tsx",
+        "src/renderer/src/pages",
+        "src/shared/strings",
+        "android/app/src/main/java/local/waarp/android/ui/AtlasMap.kt",
+        "android/app/src/main/java/local/waarp/android/ui"
+      ],
+      "scope": "Разделить «Мой регион», страну выхода и общий переключатель. Только локальная сверка доступных программе установок. При совпадении показать одно объяснение с выбором отдельных приложений, рекомендацией удаления и продолжением без удаления. Видимость пакетов и неполная доступность явно учтены.",
+      "acceptance": "Без совпадений и после отказа диалог не повторяется при каждом запуске. Нет скрытого удаления, фонового запроса определения страны или обязательного рабочего профиля. Флаг выключения переживает обновление. Удаление/отключение подтверждает ОС.",
+      "verification": "B01/B02/B03/B05, A16. Проверить пустой регион, поездку, восстановление, клавиатуру, локализации и RTL. Личные данные не включаются в снимки и журнал.",
+      "spec": "docs/production/09-device-network-security.md#dsec-004",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
+    },
+    {
+      "id": "DSEC-005",
+      "title": "Обеспечить остановку защищённого трафика на Windows при сбое",
+      "corpus": "09",
+      "priority": "P0",
+      "status": "planned",
+      "lane": "device-network-security",
+      "platforms": [
+        "Windows"
+      ],
+      "depends_on": [
+        "DSEC-001"
+      ],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "src/main/engine.ts",
+        "src/main/awg.ts",
+        "src/main/runtime-journal.ts",
+        "scripts",
+        "test/route-native.check.ts"
+      ],
+      "scope": "Выбрать минимальное работающее системное ограничение для защищённого владельца при перезапуске процесса и до появления TUN; оценить WFP и существующие механизмы на чистой поддерживаемой Windows. Отметить границы helper/child и системных процессов. Не изменять чужие адаптеры и маршруты.",
+      "acceptance": "До подтверждения защиты новые и ранее открытые сессии не продолжаются напрямую; при потере enforcement UI сразу понижает гарантию, восстановление выполняет атомарный переход. Проверить обычный и повышенный контексты, clean uninstall и ручной стоп.",
+      "verification": "A06/A07/A09/A18 на одноразовой Windows VM с контролем обеих сторон. Идентифицировать короткое окно сбоя, сон, перезапуск службы и конфликт с чужим VPN. Логи без частных адресов.",
+      "spec": "docs/production/09-device-network-security.md#dsec-005",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
+    },
+    {
+      "id": "DSEC-006",
+      "title": "Определить и проверить границы Android при смене сети и остановке VPN",
+      "corpus": "09",
+      "priority": "P0",
+      "status": "planned",
+      "lane": "device-network-security",
+      "platforms": [
+        "Android"
+      ],
+      "depends_on": [
+        "DSEC-001"
+      ],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "android/app/src/main/java/local/waarp/android/service",
+        "android/app/src/main/java/local/waarp/android/core",
+        "android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt"
+      ],
+      "scope": "Различить активный VpnService, always-on, системную блокировку трафика вне VPN и промежутки до старта. Сохранить фоновые UID, существующие пользовательские исключения, поведение Android на Android 10+ и при смене Wi-Fi/сотовой сети.",
+      "acceptance": "Запуск и потеря системного VPN, отзыв разрешения и перезагрузка имеют явно измеренную гарантию. Не показывать полный охват, когда ОС его не обеспечивает. Сохранять соседний разрешённый Direct только в совместимом системном режиме.",
+      "verification": "A06/A07/A09/A17 на эмуляторе и физическом устройстве с двумя сетями; контролируемая пара наблюдателей и тест состояния между onLost/восстановлением. Дополняет NET-006.",
+      "spec": "docs/production/09-device-network-security.md#dsec-006",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
+    },
+    {
+      "id": "DSEC-007",
+      "title": "Реализовать и проверить добровольное защищённое пространство Android",
+      "corpus": "09",
+      "priority": "P1",
+      "status": "planned",
+      "lane": "device-network-security",
+      "platforms": [
+        "Android"
+      ],
+      "depends_on": [
+        "DSEC-003",
+        "DSEC-004"
+      ],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "android/app/src/main/AndroidManifest.xml",
+        "android/app/src/main/java/local/waarp/android/ui",
+        "android/app/src/main/java/local/waarp/android/service"
+      ],
+      "scope": "Системный рабочий профиль с подтверждением владельца. Проверить provisioning, отдельную сессию VPN, повторный вход, разрешения ранее выданные внутри контейнера, переходы между профилями, личную копию, контролируемый способ установки копии и отказ при занятом профиле.",
+      "acceptance": "При отказе остаётся сетевая защита доступного трафика. UI описывает реальный экземпляр; человеку не предлагается удалить личную копию до проверки аккаунта. Отключение настройки не стирает копию или данные и не возвращает запрещённые самим пользователем разрешения.",
+      "verification": "B04–B05/B07 и A17, два профиля на совместимом устройстве; открыть с иконки, уведомления, ссылки, после перезапуска. Проверить звонки, контакты, приглашение выбрать одно фото и восстановление состояния.",
+      "spec": "docs/production/09-device-network-security.md#dsec-007",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
+    },
+    {
+      "id": "DSEC-008",
+      "title": "Применять только адресные сетевые ограничения с проверкой основных функций",
+      "corpus": "09",
+      "priority": "P1",
+      "status": "planned",
+      "lane": "device-network-security",
+      "platforms": [
+        "Windows",
+        "Android"
+      ],
+      "depends_on": [
+        "DSEC-001",
+        "DSEC-003"
+      ],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "src/main/awg.ts",
+        "src/main/engine.ts",
+        "android/app/src/main/java/local/waarp/android/data/RoutingCompiler.kt",
+        "android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt"
+      ],
+      "scope": "Связать точную идентичность приложения с отдельно проверенным назначением. Не смешивать маршрутизацию, фильтрацию и подтверждение приёмки. Не использовать глобальную блокировку IP общего CDN, расшифровку TLS и подозрение по одному факту использования VPN.",
+      "acceptance": "Раздельный сборщик не получает контрольный запрос; функциональный сервер и другой процесс по тому же адресу работают. Неопределимый общий TLS/QUIC-сервис не блокируется. Отзыв правила и возврат проверенной версии сохраняют базовую сетевую защиту.",
+      "verification": "B06/B07, A03/A09/A12/A13; на собственных серверах сохранить DNS/владельца, состояние до и после фильтра, положительные и отрицательные результаты.",
+      "spec": "docs/production/09-device-network-security.md#dsec-008",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
+    },
+    {
+      "id": "DSEC-009",
+      "title": "Проверить приватные параметры открытого клиента по всему жизненному циклу",
+      "corpus": "09",
+      "priority": "P1",
+      "status": "ready",
+      "lane": "device-network-security",
+      "platforms": [
+        "Windows",
+        "Android"
+      ],
+      "depends_on": [],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "src/main/store.ts",
+        "src/main/engine.ts",
+        "src/main/runtime-journal.ts",
+        "android/app/src/main/java/local/waarp/android/data/ProfileStore.kt",
+        "docs/planning/WAARP-PRIVACY-2026-12-05"
+      ],
+      "scope": "Совместно с NET-004 проверить упаковку, импорт, работу, аварийное восстановление и экспорт для двух независимых синтетических профилей. Проверить Windows ACL до первой записи run.json, отсутствие сохранения открытых ключевых материалов вне нужной области, миграцию, нештатное хранилище и Android Keystore. Если протокол поддерживает PSK, использовать существующую реализацию.",
+      "acceptance": "Публичные Git и пакеты не содержат личных тестовых секретов; копирование опубликованной сборки не восстанавливает секрет второй установки. Недоступность хранилища не ведёт к незаметной записи открытого секрета. Нет общей тайны проекта, новой криптографии или центрального сервиса.",
+      "verification": "A11/A15 и B08/B09. Поиск контрольных маркеров в пакетах, временных файлах, логах и экспорте, захват ошибок до/после старта; проверить миграцию и удаление собственных следов. Отдельная фикстура подписи не заменяет эти испытания.",
+      "spec": "docs/production/09-device-network-security.md#dsec-009",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
+    },
+    {
+      "id": "DSEC-010",
+      "title": "Провести межплатформенную приёмку и выпустить подтверждённую матрицу гарантий",
+      "corpus": "09",
+      "priority": "P1",
+      "status": "planned",
+      "lane": "device-network-security",
+      "platforms": [
+        "Windows",
+        "Android"
+      ],
+      "depends_on": [
+        "DSEC-002",
+        "DSEC-004",
+        "DSEC-005",
+        "DSEC-006",
+        "DSEC-007",
+        "DSEC-008",
+        "DSEC-009"
+      ],
+      "conditional_dependencies": [],
+      "external_blockers": [],
+      "work_paths": [
+        "docs/production/evidence",
+        "docs/RELEASES.md",
+        "docs/planning/WAARP-PRIVACY-2026-12-05"
+      ],
+      "scope": "На сборках с известными хешами собрать матрицу A01–A18 и B01–B10 на собственных площадках. Отдельно зафиксировать production route, локальные разрешения, доступность для человека, мнения наблюдателей и измеримость распознавания. Не смешивать preview с подтверждённым обновлением.",
+      "acceptance": "Протокол для каждой заявленной комбинации содержит фактическую ОС, образ/сборку, сеть и класс наблюдателя, две контрольные стороны и результат. Если выполнить измерение нельзя, статус соответствующей гарантии открыт, маркетинговая формулировка ограничена.",
+      "verification": "Повторить описанные негативные сценарии; проверить хотя бы две юрисдикции на подходящих приложениях и штатный отказ. Опубликовать обезличенные результаты. Официальная поставка использует только штатный процесс подписания и обновления.",
+      "spec": "docs/production/09-device-network-security.md#dsec-010",
+      "issue": "https://github.com/INNVoices/waarp/issues/34",
+      "evidence": [
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+      ]
     }
   ]
 }

@@ -6,7 +6,8 @@
 
 | Area | Document |
 | --- | --- |
-| Production roadmap, 60 tasks and agent entry | [Task map and eight specification corpora](production/README.md) · [Parent tracker](https://github.com/INNVoices/waarp/issues/32) |
+| Production roadmap, 70 tasks and agent entry | [Task map and nine specification corpora](production/README.md) · [Parent tracker](https://github.com/INNVoices/waarp/issues/32) |
+| Worldwide app and network privacy, Android isolation, open-source design and audit | [Consolidated specification and evidence](planning/WAARP-PRIVACY-2026-12-05/README.md) · [Implementation cards](production/09-device-network-security.md) |
 | First personal route: one app, a Direct comparison, then one domain | [English walkthrough](guides/first-routes.en.md) · [Инструкция на русском](guides/first-routes.md) |
 | Windows server picker, pagination and live checks (historical walkthrough) | [Windows 0.4.1-rc.3](SERVER-SELECTION-2026-11-18.md) |
 | Android capabilities, build, signing and acceptance | [ANDROID.md](ANDROID.md) |
