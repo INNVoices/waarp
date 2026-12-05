@@ -250,8 +250,6 @@ object MobileLiveRouting {
             set("dns-$i", dnsBuckets.getValue(server))
             dnsRules += dnsRule(server, "dns-$i")
         }
-        // Regional DNS is a fallback after every explicit application/destination DNS bucket.
-        dnsRules += obj("rule_set" to listOf("ru-direct"), "server" to "local")
         for ((i, server) in serverKeys.withIndex()) {
             gate("system-dns-$i", systemServer == server, dns = true)
             dnsRules += dnsRule(server, "system-dns-$i").put("user_id", jsonArray(listOf(1051)))
@@ -260,6 +258,8 @@ object MobileLiveRouting {
                 if (server == "reject") put("action", "reject") else put("server", server)
             }
         }
+        // netd's shared DNS owner must retain the selected protected path before regional fallback.
+        dnsRules += obj("rule_set" to listOf("ru-direct"), "server" to "local")
         for ((i, server) in serverKeys.withIndex()) {
             if (server.startsWith("dns-rt-")) continue
             gate("rest-dns-$i", restServer == server, dns = true)
