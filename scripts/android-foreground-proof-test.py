@@ -45,7 +45,8 @@ def capture(phase):
             "actions": [{"name": name, "startedElapsedMs": 1100 + index * 100,
                          "finishedElapsedMs": 1150 + index * 100, "completed": True}
                         for index, name in enumerate(PROOF.ACTIONS[phase])],
-            "trace": {"attempted": True, "startAttempted": False, "available": False, "started": False,\n                      "instanceName": "waarp_ci_0000000000000001",
+            "trace": {"attempted": True, "startAttempted": False, "available": False, "started": False,
+                      "instanceName": "waarp_ci_0000000000000001",
                       "maxDurationMs": 180000, "bufferBytes": 16 * 1024 * 1024,
                       "remotePath": f"/data/misc/perfetto-traces/waarp-soak-{phase}-1234-1000.perfetto-trace",
                       "error": "Observed unsupported trace category on the fixture image"}}
