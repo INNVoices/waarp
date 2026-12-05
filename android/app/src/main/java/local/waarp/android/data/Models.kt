@@ -109,9 +109,14 @@ data class AppData(val profiles: List<TunnelProfile> = emptyList(), val groups: 
     companion object {
         fun fromJson(j: JSONObject): AppData {
             require(j.getInt("schema") == 1) { localized("Models.5af232a5d843", "Неизвестная версия хранилища") }
-            return AppData(j.getJSONArray("profiles").objects().map(TunnelProfile::fromJson),
-                j.getJSONArray("groups").objects().map(TunnelGroup::fromJson),
-                j.getJSONArray("routes").objects().map(TrafficRoute::fromJson), AppSettings.fromJson(j.getJSONObject("settings")), j.optLong("revision")).checked()
+            val profiles = j.getJSONArray("profiles").objects().map(TunnelProfile::fromJson)
+            val storedSettings = AppSettings.fromJson(j.getJSONObject("settings"))
+            val migratedSettings = if (!storedSettings.defaultViaExplicit && storedSettings.defaultVia == DIRECT) {
+                profiles.firstOrNull { it.source == "personal" && !it.revoked && !it.subscriptionMissing }
+                    ?.let { storedSettings.copy(defaultVia = it.id) } ?: storedSettings
+            } else storedSettings
+            return AppData(profiles, j.getJSONArray("groups").objects().map(TunnelGroup::fromJson),
+                j.getJSONArray("routes").objects().map(TrafficRoute::fromJson), migratedSettings, j.optLong("revision")).checked()
         }
     }
 }
