@@ -459,10 +459,17 @@
         "src/main/awg.ts",
         "src/shared/types.ts",
         "src/shared/routing-edit.ts",
+        "src/main/store-core.ts",
+        "src/main/index.ts",
         "test/routing-dns-priority.check.ts",
         "test/route-switch-matrix.check.ts",
+        "test/settings.check.ts",
         "android/app/src/main/java/local/waarp/android/data/RoutingCompiler.kt",
-        "android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt"
+        "android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt",
+        "android/app/src/main/java/local/waarp/android/data/Models.kt",
+        "android/app/src/main/java/local/waarp/android/MobileViewModel.kt",
+        "android/app/src/test/java/local/waarp/android/data/RoutingCompilerTest.kt",
+        "android/app/src/test/java/local/waarp/android/data/MobileLiveRoutingTest.kt"
       ],
       "scope": "описать максимум 12–16 канонических случаев: app против domain, overlap/order одного kind, suffix против exact/IP/CIDR, Direct/Block, отсутствующий/revoked профиль, fallback, default route, shared/system DNS, IPv6 при неподдерживающем endpoint, LAN/self bypass и disabled route. Для каждого записать expected route/DNS/block и намеренные различия платформ. Сначала сопоставить уже имеющиеся assertions; добавить consumers только там, где это действительно предотвращает рассинхронизацию.",
       "acceptance": "оба компилятора дают ожидаемый смысл при разных JSON shapes/native versions. Не требовать byte equality несопоставимых config; не использовать только самописный evaluator как доказательство реального ядра. Противоречие классифицировано: deliberate platform difference, importer gap, real regression или unsupported. Для найденной ошибки есть минимальный воспроизводимый fixture, правка существующего owner и отрицательный случай. Зафиксирован порядок app/domain rules, а визуальное перемещение между kinds не обещает изменения этого порядка.",
@@ -472,32 +479,7 @@
       "evidence": [
         "docs/production/evidence/2026-12-05-net001-dsec001-matrix.md"
       ],
-      "depends_on": [
-        "NET-001"
-      ],
-      "conditional_dependencies": [],
-      "external_blockers": [],
-      "work_paths": [
-        "src/main/engine.ts",
-        "src/main/live-routing.ts",
-        "src/main/live-outbound.ts",
-        "test/slots.check.ts",
-        "test/live-outbound-races.check.ts",
-        "test/route-lifecycle.check.ts",
-        "android/app/src/main/java/local/waarp/android/data/MobileRepository.kt",
-        "android/app/src/main/java/local/waarp/android/core/LibboxRuntime.kt",
-        "android/app/src/main/java/local/waarp/android/core/LiveRoutingFiles.kt",
-        "android/app/src/main/java/local/waarp/android/core/RoutingWitness.kt",
-        "android/app/src/main/java/local/waarp/android/core/VpnControlLane.kt",
-        "android/app/src/androidTest/java/local/waarp/android/core/VpnLifecycleInstrumentedTest.kt"
-      ],
-      "scope": "построить небольшую таблицу уже проверенных переходов: Direct→личный→другой путь, последний/неактивный route delete, перекрывающий reorder, group selection, отказ одной rule-file записи/ACK, failure persistence после native ACK и поздний OFF/revoke. Один непокрытый переход — один узкий PR. Reuse текущий per-file witness и transaction owner; не добавлять параллельную apply state machine.",
-      "acceptance": "на совместимом live apply PID/core/TUN identity сохраняются; новый контролируемый поток идёт ожидаемым путём. Соседний поток не закрывается из-за изменения другой карточки. На ошибке подтверждён rollback либо guard остаётся на затронутом наборе; UI не сообщает сохранённый выбор как applied. Failed/late DELETE не считается закрытым соединением. Правка не оживляет OFF/revoked и не перезапускает runtime для маскировки неполного ACK. Если native capability не поддерживает soft drain, это явно `UNSUPPORTED/NOT_VERIFIED`; не обещать безразрывность текущих TCP/UDP сессий по успеху selector API.",
-      "verification": "offline injection только отсутствующей стадии отказа; затем один controlled native TCP+UDP сценарий затронутой платформы с собственными fixtures, real peer counters и before/after identity. Linux assertions не считаются Windows TUN; x86 emulator не считается physical mobile handover. Текущие Android инфраструктурные блокеры решаются REL, durations/лимиты не растут ради pass.",
-      "spec": "docs/production/02-routing-and-security.md#net-002",
-      "issue": "https://github.com/INNVoices/waarp/issues/34",
-      "evidence": [],
-      "evidence_note": "Bounded task ready for implementation/reconciliation; existing implementation must be marked ALREADY_DONE where covered."
+      "evidence_note": "Semantic matrix reconciled with DSEC-001 in PR #70. Current-head Windows and Android pinned validation is still running; physical-network evidence is separate."
     },
     {
       "id": "NET-003",
