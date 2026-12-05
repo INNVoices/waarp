@@ -432,3 +432,14 @@ def validate_postflight(postflight_report, preparation_report):
     return {"passed": True, "applicable": True, "instanceName": proof["instanceName"],
             "state": record["state"], "serviceState": record["serviceState"],
             "commandsSha256": hashlib.sha256(json.dumps(record["commands"], sort_keys=True).encode()).hexdigest()}
+
+
+if __name__ == "__main__":
+    import argparse
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--serial", default="emulator-5554")
+    parser.add_argument("--report", type=Path, default=Path("out/android/ftrace-preparation.json"))
+    parser.add_argument("--page-size", type=int, default=16384)
+    parser.add_argument("--disposable-emulator", action="store_true")
+    options = parser.parse_args()
+    prepare(["adb", "-s", options.serial], options.report, options.page_size, options.disposable_emulator)
