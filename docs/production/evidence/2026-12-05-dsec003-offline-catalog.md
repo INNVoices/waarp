@@ -16,4 +16,4 @@ Both loaders read the bundled local asset and compare its exact SHA-256 against 
 
 ## Verification status
 
-Added common fixture and mirrored Windows offline / Android JVM regression tests for positive and negative matches, expiry, unknown version/owner, wrong signature, wrong destination, closed fields, hash mismatch and a shipped catalog with no rules. No region enters matching. Full Windows and Android CI, package receipts and physical B01/B03/B06 tests remain pending. DSEC-003 is not done. No change to routing or release status.
+Added common fixture and mirrored Windows offline / Android JVM regression tests for positive and negative matches, expiry, unknown version/owner, wrong signature, wrong destination, closed fields, hash mismatch and a shipped catalog with no rules. No region enters matching. Both package verifiers now compare actual bundled bytes with the reviewed source and record their SHA-256; Android also rejects an accidentally packaged synthetic fixture, with ZIP regression coverage. Full Windows and Android CI, package receipts and physical B01/B03/B06 tests remain pending. DSEC-003 is not done. No change to routing or release status.

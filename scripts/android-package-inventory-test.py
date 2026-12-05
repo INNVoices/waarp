@@ -45,6 +45,24 @@ class InventoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Chromium notice bytes differ"):
             check({**contents, "perfetto-LICENSE": b"!" + contents["perfetto-LICENSE"][1:]})
 
+    def test_device_security_catalog_asset_integrity(self):
+        source = (VERIFY.ROOT / "src/shared/device-security/catalog.tsv").read_bytes()
+        def check(files):
+            with zipfile.ZipFile(self.apk, "w") as archive:
+                for name, data in files.items():
+                    archive.writestr(name, data)
+            with zipfile.ZipFile(self.apk) as archive:
+                return VERIFY.verify_security_catalog(archive)
+
+        name = "assets/device-security/catalog.tsv"
+        self.assertEqual(hashlib.sha256(source).hexdigest(), check({name: source}))
+        with self.assertRaisesRegex(ValueError, "unique device security catalog"):
+            check({})
+        with self.assertRaisesRegex(ValueError, "catalog bytes differ"):
+            check({name: b"!" + source[1:]})
+        with self.assertRaisesRegex(ValueError, "fixture must not ship"):
+            check({name: source, "assets/device-security/catalog-fixture.tsv": b"fixture"})
+
     def test_exact_compressed_uncompressed_and_container_accounting(self):
         entries = {
             "classes.dex": b"dex" * 100,
@@ -112,6 +130,9 @@ class InventoryTests(unittest.TestCase):
         elf[:6] = b"\x7fELF\x01\x01"
         struct.pack_into("<HHIIIIIHHHHHH", elf, 16, 3, 40, 1, 0, 52, 0, 0, 52, 32, 1, 0, 0, 0)
         struct.pack_into("<IIIIIIII", elf, 52, 1, 0, 0, 0, len(elf), len(elf), 5, 4096)
+        catalog_path = Path("src/shared/device-security/catalog.tsv")
+        (self.root / catalog_path).parent.mkdir(parents=True)
+        shutil.copyfile(VERIFY.ROOT / catalog_path, self.root / catalog_path)
         notice_dir = Path("android/app/src/main/assets/licenses/cronet-chromium")
         shutil.copytree(VERIFY.ROOT / notice_dir, self.root / notice_dir)
         aar_hash = json.loads((self.root / notice_dir / "sources.json").read_text())["engineAarSha256"]
@@ -124,6 +145,7 @@ class InventoryTests(unittest.TestCase):
         with zipfile.ZipFile(self.apk, "w") as archive:
             for path in (self.root / notice_dir).iterdir():
                 archive.write(path, f"assets/licenses/cronet-chromium/{path.name}")
+            archive.write(self.root / catalog_path, "assets/device-security/catalog.tsv")
             archive.writestr("AndroidManifest.xml", "fixture SDK seam")
             archive.writestr("classes.dex", "fixture")
             archive.writestr("lib/armeabi-v7a/libbox.so", elf)
