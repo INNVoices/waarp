@@ -2100,7 +2100,7 @@
       "depends_on": [],
       "conditional_dependencies": [],
       "external_blockers": [],
-            "work_paths": [
+      "work_paths": [
         "src/main/awg.ts",
         "src/main/store-core.ts",
         "src/main/index.ts",
