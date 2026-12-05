@@ -68,6 +68,20 @@ class RoutingCompilerTest {
         assertEquals("p-site", rules[site].getString("outbound"))
     }
 
+    @Test fun overlappingSameKindDomainsKeepDeclaredCardOrderForTrafficAndDns() {
+        val data = AppData(profiles = listOf(proxy("broad"), proxy("narrow")), routes = listOf(
+            route("broad", "broad", match = "example.test"), route("narrow", "narrow", match = "sub.example.test")))
+        val node = config(data)
+        val traffic = routeRules(node)
+        val dns = dnsRules(node)
+        val broadTraffic = traffic.indexOfFirst { it.stringList("domain_suffix").contains("example.test") }
+        val narrowTraffic = traffic.indexOfFirst { it.stringList("domain_suffix").contains("sub.example.test") }
+        val broadDns = dns.indexOfFirst { it.stringList("domain_suffix").contains("example.test") }
+        val narrowDns = dns.indexOfFirst { it.stringList("domain_suffix").contains("sub.example.test") }
+        assertTrue(broadTraffic >= 0 && broadTraffic < narrowTraffic)
+        assertTrue(broadDns >= 0 && broadDns < narrowDns)
+    }
+
     @Test fun explicitRegionalDirectUsesTheSameDomainSetAsDesktop() {
         val data = config(AppData(settings = AppSettings(ruDirect = true, ruDirectExplicit = true)))
         val rule = routeRules(data).first { it.stringList("domain_suffix").contains("ru") }
