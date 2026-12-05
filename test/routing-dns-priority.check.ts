@@ -67,7 +67,7 @@ for (const slots of [false, true]) {
   const lan = rules.findIndex(r => slots ? r.rule_set?.[0] === 'lan-direct' : r.ip_is_private)
   const region = rules.findIndex(r => slots ? r.rule_set?.[0] === 'bypass-ru' : r.domain_suffix?.includes('ru'))
   assert(appIndex >= 0 && appIndex < lan && appIndex < region)
-  if (slots) assert(JSON.parse(runtime.files['lan-direct']).rules.some(r => r.ip_is_private))
+  if (slots) assert(JSON.parse(runtime.files['lan-direct']).rules.some((r: any) => r.ip_is_private))
   else assert(rules[lan].ip_is_private)
   assert(!('route_exclude_address' in runtime.cfg.inbounds.find(i => i.type === 'tun')!))
 }
