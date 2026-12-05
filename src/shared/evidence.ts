@@ -15,6 +15,10 @@ export interface DirectObs {
   /** both resolvers answered with no address in common; CDNs and geo balancing do this too, so it is a note, not a verdict */
   dnsDiffer?: boolean
 }
+/** No explicit target DNS or system socket was opened. Skipped is not a failed Direct observation. */
+export function skippedDirectObservation(): DirectObs {
+  return { dnsSystem: { result: 'skipped' }, dnsDoh: { result: 'skipped' }, tcp: { result: 'skipped' }, tls: { result: 'skipped' }, http: { result: 'skipped' } }
+}
 /** per path: ms, or null when the path did not answer */
 export type PathObs = Record<string, number | null>
 
@@ -46,6 +50,8 @@ const onlyTimeouts = (d: DirectObs): boolean =>
   ![d.dnsSystem.result, d.tcp.result, d.tls.result, d.http.result].some(r => r === 'fail')
 
 export function classify(d: DirectObs, paths: PathObs): Finding {
+  if ([d.dnsSystem, d.dnsDoh, d.tcp, d.tls, d.http].every(layer => layer.result === 'skipped'))
+    return { kind: 'unclear', why: Object.keys(paths).length ? 'mixed' : 'no_paths' }
   if (directWorks(d)) return { kind: 'direct_ok' }
   // Do not learn a restriction or recommend a new route from an unfollowed redirect.
   if (d.http.result === 'ok' && d.http.status !== undefined && d.http.status >= 300 && d.http.status < 400) return { kind: 'unclear', why: 'mixed' }

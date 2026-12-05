@@ -560,10 +560,9 @@ class MobileViewModel(application: Application, private val savedState: SavedSta
                 diagnostic = DiagnosticUi(uri.toString(), running = true, contextId = request?.contextId,
                     routeName = draft?.name, connectionUse = use, networkLabel = network.networkLabel())
                 changed()
-                // The route helper measures only explicitly available saved paths. The existing global
-                // diagnostic retains its explicitly requested physical-network layered comparison.
+                // Physical connectivity is local link state only; the entered target goes solely to native profile probes.
                 if (request == null) {
-                    val layers = network.diagnose(uri.toString())
+                    val layers = network.physicalStatus()
                     check(current()) { localized("MobileViewModel.e061d9bdfa6b", "Сеть изменилась во время проверки; повторите измерение") }
                     diagnostic = diagnostic?.copy(layers = layers); changed()
                 }

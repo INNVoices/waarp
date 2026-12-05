@@ -229,7 +229,7 @@ function Probe({ snap, live, route, auto = false, runtime }: { snap: Snapshot; l
         <div className="dg">
           <div className="dg-col">
             <b className="dg-h">{s('quality.system')}</b>
-            <span className="hint">{s('quality.system.hint')}</span>
+            <span className="hint">{s(res.targetPhysicalSkipped ? 'diag.physical.skipped' : 'quality.system.hint')}</span>
             {layers.map(([k, o]) => (
               <div key={k} className={'dg-row ' + o.result}>
                 <span className="m">{s('dg.l.' + k)}</span>

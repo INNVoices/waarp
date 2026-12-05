@@ -54,10 +54,10 @@ import { confirmedRoutes, moodOf } from '../shared/effective'
 import { bridgeStatus, companionEditsOk, companionPatchSafe, createPending, ensureIntent, listCompanion, parseTarget, routeFor, routeOf, safeVia, sameTarget } from '../shared/companion'
 import { companionSafetyMessage } from './companion-view'
 import { AUTO_BUDGET, AUTO_ID, autoMembers, checkSample } from '../shared/groups'
-import { classify } from '../shared/evidence'
-import { parseProbe, probeLayers } from './layered'
-import { activeIds, diagnosisSet, learn, type NetMemory } from '../shared/netmemory'
-import { loadMem, saveMem } from './netmem-store'
+import { classify, skippedDirectObservation } from '../shared/evidence'
+import { parseProbe } from './layered'
+import { activeIds, diagnosisSet, type NetMemory } from '../shared/netmemory'
+import { loadMem } from './netmem-store'
 import { networkFingerprint } from './netid'
 import { DiagnosisRequests, diagnosisCurrent, diagnosisPaths, diagnosisProof, diagnosisRequestScope, diagnosisSettings, type DiagnosisProof } from './diagnosis'
 import { diagnosisTarget } from './diagnosis-target'
@@ -1022,7 +1022,10 @@ function ipc() {
           for (let i = 0; i < 2 && current(); i++) out.push(await viaPaths())
           return out
         }
-        const [direct, observations] = await Promise.all([probeLayers(parsed.url, undefined, undefined, ac.signal), rounds()])
+        // Never submit the target to the system-socket or physical DoH comparison.
+        // Only native profile tags admitted above may measure it.
+        const direct = skippedDirectObservation()
+        const observations = await rounds()
         if (!current()) return null
         const samples = summarizeChecks(observations)
         const paths = Object.fromEntries(Object.entries(summarizedPaths(samples)).filter(([id]) => id !== 'direct'))
@@ -1031,14 +1034,13 @@ function ipc() {
         const latestNet = await networkFingerprint(netMem.salt, ac.signal)
         const stale = !current() || latestNet !== net || checked.some(p => signatures.get(p.id) !== profileSig(store.profiles.find(x => x.id === p.id) ?? p) || !store.profiles.some(x => x.id === p.id && !x.revoked))
         const at = Date.now()
-        // The layer trace uses system sockets. With our TUN up it cannot independently prove Direct restrictions.
-        if (net && !stale && engine.status.phase === 'off' && !master.open) { netMem.data = learn(netMem.data, net, host, finding, autoMembers(store.profiles), at); saveNetMem() }
+        // A protected-path response without a Direct observation must not teach a physical-network restriction.
         const stable = Object.fromEntries(Object.entries(paths).filter(([id]) => samples[id]?.attempted >= 2 && samples[id].responded === samples[id].attempted))
         const allowed = assessment ? (assessment.recommendedVia ? { [assessment.recommendedVia]: stable[assessment.recommendedVia] } : {}) : stable
         const proof = !stale && (assessment ? !!assessment.recommendedVia : finding.kind === 'restricted_direct' || finding.kind === 'path_only')
           ? diagnosisProof(host, allowed, checked, net, at, context, route) : undefined
         if (run === diagnoseRun) lastDiagnosis = proof
-        return { target: parsed.shown, host, direct, paths, finding, at, stale, token: proof?.token, samples, scope, assessment, currentVia: effective, systemPath: true }
+        return { target: parsed.shown, host, direct, paths, finding, at, stale, token: proof?.token, samples, scope, assessment, currentVia: effective, targetPhysicalSkipped: true }
       } finally {
         clearTimeout(timer)
         stopOwned()
@@ -1829,9 +1831,6 @@ function loadNetMem(dir: string): void {
   Object.assign(netMem, loadMem(netMem.file, Date.now()))
 }
 /** private or nothing: if the file cannot be made private it is removed and memory stays RAM-only for this run */
-function saveNetMem(): void {
-  if (netMem.disk) netMem.disk = saveMem(netMem.file, netMem.salt, netMem.data, Date.now())
-}
 
 function withRoutes<T extends Status>(s: T): T {
   return { ...s, routes: confirmedRoutes(store.settings, store.profiles, s, engine.acknowledgedSettings, engine.routingGuarded) }

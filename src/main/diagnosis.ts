@@ -21,16 +21,17 @@ export function diagnosisRouteSignature(route: Route): string {
   return routeEvidenceSignature(route)
 }
 
-/** Compare a card's actual path first. Public paths are measured only when the
- * card already uses that loaded outbound; they never enter the alternative pool. */
+/** Compare a card's actual protected path first. User targets must not be sent via Direct.
+ * Public paths are measured only when the card already uses that loaded outbound. */
 export function diagnosisPaths(profiles: readonly Profile[], current: string | undefined,
   candidates: readonly string[], limit: number, loaded?: readonly string[]): string[] {
   const usable = profiles.filter(p => !p.revoked && !('subMissing' in p && p.subMissing))
   const own = new Set(autoMembers(usable))
   const selected = usable.find(p => p.id === current)
-  const primary = current === 'direct' || (current && (own.has(current) ||
-    selected?.source === 'public' && loaded?.includes(current))) ? current : undefined
-  return [...new Set([...(primary ? [primary] : []), ...candidates.filter(id => own.has(id))])].slice(0, limit)
+  const primary = current && current !== 'direct' && (own.has(current) ||
+    selected?.source === 'public' && loaded?.includes(current)) ? current : undefined
+  return [...new Set([...(primary ? [primary] : []), ...candidates.filter(id => id !== 'direct' && own.has(id))])]
+    .filter(id => !loaded || loaded.includes(id)).slice(0, limit)
 }
 
 /** Main-owned identity before the asynchronous physical-network read. Never log this key. */

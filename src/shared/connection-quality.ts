@@ -56,6 +56,8 @@ export interface DiagnosisResult {
   currentVia?: string
   /** Layered system sockets can follow an existing OS VPN; they are not proof of a native Direct outbound. */
   systemPath?: true
+  /** Explicit system-socket target observations are intentionally withheld. */
+  targetPhysicalSkipped?: true
 }
 
 const timing = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0

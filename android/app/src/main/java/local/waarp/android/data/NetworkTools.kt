@@ -27,18 +27,13 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
-import org.json.JSONObject
 import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import java.net.InetAddress
-import java.net.InetSocketAddress
 import java.net.Proxy
 import java.net.URI
-import java.net.URLEncoder
 import java.net.UnknownHostException
 import java.util.concurrent.TimeUnit
-import javax.net.ssl.SSLSocket
-import javax.net.ssl.SSLSocketFactory
 import kotlin.coroutines.coroutineContext
 
 data class CatalogResult(val profiles: List<TunnelProfile>, val sources: List<CatalogSourceUi>)
@@ -222,71 +217,26 @@ class NetworkTools(context: Context) {
         return uri
     }
 
-    suspend fun diagnose(raw: String): List<DiagnosticLayerUi> = withContext(Dispatchers.IO) {
-        val uri = target(raw); val network = physicalNetwork()
-        val result = mutableListOf<DiagnosticLayerUi>()
-        if (network == null) return@withContext listOf(DiagnosticLayerUi(localized("NetworkTools.c6a6a6bbcca5", "Сеть Android"), ObservationResult.FAILED, localized("NetworkTools.6fd721a640b1", "Нет физического подключения")))
-        val caps = connectivity.getNetworkCapabilities(network)
-        result.add(DiagnosticLayerUi(localized("NetworkTools.c6a6a6bbcca5", "Сеть Android"), ObservationResult.OK,
-            when { caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi‑Fi"; caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> localized("NetworkTools.1f633a429117", "Мобильная сеть"); else -> localized("NetworkTools.7caef1558a62", "Физическая сеть") }))
-        suspend fun observe(label: String, block: suspend () -> String): Boolean {
-            coroutineContext.ensureActive()
-            return try { result.add(DiagnosticLayerUi(label, ObservationResult.OK, block())); true }
-            catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) {
-                result.add(DiagnosticLayerUi(label, ObservationResult.FAILED, safeError(error))); false
-            }
+    /** Local link state only. The caller cannot supply a target, DNS name or URL. */
+    fun physicalStatus(): List<DiagnosticLayerUi> {
+        val network = physicalNetwork()
+        val caps = network?.let(connectivity::getNetworkCapabilities)
+        val label = when {
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true -> "Wi‑Fi"
+            caps?.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) == true -> localized("NetworkTools.1f633a429117", "Мобильная сеть")
+            else -> localized("NetworkTools.7caef1558a62", "Физическая сеть")
         }
-        var addresses = emptyList<InetAddress>()
-        observe(localized("NetworkTools.ae75d624d698", "Системный DNS · напрямую")) {
-            addresses = resolve(network, uri.host)
-            require(addresses.isNotEmpty()); localized("NetworkTools.e624115f3e08", "{arg1} адресов", addresses.size)
-        }
-        observe("DNS over HTTPS · Cloudflare") {
-            val response = fetch("https://cloudflare-dns.com/dns-query?name=${URLEncoder.encode(uri.host, "UTF-8")}&type=A", 64 * 1024, physical = true)
-            val dns = JSONObject(response); require(dns.optInt("Status", -1) == 0 && (dns.optJSONArray("Answer")?.length() ?: 0) > 0) { localized("NetworkTools.85ae434fd62f", "DNS не вернул адрес") }
-            localized("NetworkTools.676382cacc62", "DNS-ответ получен через HTTPS")
-        }
-        val address = addresses.firstOrNull { it.address.size == 4 } ?: addresses.firstOrNull()
-        if (address == null) {
-            result.add(DiagnosticLayerUi(localized("NetworkTools.1cfc5d0ee8c7", "TCP / TLS / HTTP · напрямую"), ObservationResult.SKIPPED, localized("NetworkTools.cbbaa63760e7", "Нет результата системного DNS")))
-            return@withContext result
-        }
-        val port = if (uri.port == -1) 443 else uri.port
-        observe(localized("NetworkTools.7aba0e0fe189", "TCP · напрямую")) {
-            val start = System.nanoTime()
-            network.socketFactory.createSocket().use { socket ->
-                NetworkOperation.within(7_000) {
-                    NetworkOperation.call(socket::close) { socket.connect(InetSocketAddress(address, port), 5000) }
-                }
-            }
-            localized("NetworkTools.d6a5b09bfe89", "Соединение установлено, {arg1} мс", (System.nanoTime() - start) / 1_000_000)
-        }
-        observe(localized("NetworkTools.d1687e644fb5", "TLS · проверка сертификата")) {
-            val socket = network.socketFactory.createSocket()
-            try {
-                NetworkOperation.within(14_000) {
-                    NetworkOperation.call(socket::close) {
-                        socket.connect(InetSocketAddress(address, port), 5000); socket.soTimeout = 7000
-                        ((SSLSocketFactory.getDefault() as SSLSocketFactory).createSocket(socket, uri.host, port, true) as SSLSocket).use { tls ->
-                            tls.sslParameters = tls.sslParameters.apply { endpointIdentificationAlgorithm = "HTTPS" }
-                            tls.startHandshake(); localized("NetworkTools.93acfaeb52b0", "{arg1}, имя и цепочка сертификата проверены", tls.session.protocol)
-                        }
-                    }
-                }
-            } finally { socket.close() }
-        }
-        observe(localized("NetworkTools.1397768e420e", "HTTP · напрямую")) {
-            NetworkOperation.within(12_000) {
-                val client = clientFor(network, uri.host)
-                val request = Request.Builder().url(uri.toString()).head().build()
-                NetworkOperation.http(client.newCall(request)) { localized("NetworkTools.efb65089910e", "Ответ HTTP {arg1}", it.code) }
-            }
-        }
-        result
+        return physicalStatusLayers(network != null, label)
     }
 
     companion object {
+        fun physicalStatusLayers(connected: Boolean, label: String): List<DiagnosticLayerUi> = listOf(
+            DiagnosticLayerUi(localized("NetworkTools.c6a6a6bbcca5", "Сеть Android"),
+                if (connected) ObservationResult.OK else ObservationResult.FAILED,
+                if (connected) label else localized("NetworkTools.6fd721a640b1", "Нет физического подключения")),
+            DiagnosticLayerUi(localized("NetworkTools.1cfc5d0ee8c7", "TCP / TLS / HTTP · напрямую"), ObservationResult.SKIPPED,
+                localized("NetworkTools.dsec002PhysicalSkipped", "Прямые системные пробы пропущены. Для проверки адреса запрашиваются только сохранённые VPN-пути."))
+        )
         val SOURCES: List<Pair<String, String>> = PublicCatalog.SOURCES.map { it.name to it.url }
         fun readBounded(input: InputStream, limit: Int = MAX_IMPORT_BYTES, checkActive: () -> Unit = {}): ByteArray {
             val output = ByteArrayOutputStream(); val buffer = ByteArray(8192)
