@@ -24,6 +24,7 @@ final class AcceptanceHarness {
     final JSONArray frames = new JSONArray();
     final File output;
     final String mode;
+    final String ftraceInstance;
     final String profileName;
     private long firstTraffic = -1;
     private long lastTraffic = -1;
@@ -33,6 +34,8 @@ final class AcceptanceHarness {
 
     AcceptanceHarness(String mode) throws Exception {
         this.mode = mode;
+        ftraceInstance = arguments.getString("ftraceInstance", "");
+        TrafficProbe.require(ftraceInstance.isEmpty() || ftraceInstance.matches("waarp_ci_[0-9a-f]{16}"), "ftrace_instance_identity");
         profileName = "Acceptance AWG2 " + mode;
         output = new File(instrumentation.getContext().getExternalFilesDir(null), "release-acceptance");
         TrafficProbe.require(output.isDirectory() || output.mkdirs(), "evidence_directory");
@@ -47,6 +50,7 @@ final class AcceptanceHarness {
                 .put("targetVersion", target.versionName).put("targetVersionCode", target.getLongVersionCode())
                 .put("targetDebuggable", false).put("targetUid", application.uid).put("probeUid", ownUid)
                 .put("probePackage", instrumentation.getContext().getPackageName()).put("independentUid", true)
+                .put("ftraceInstance", ftraceInstance)
                 .put("observer", observer.capabilities()).put("events", events).put("foregroundFrames", frames).put("passed", false);
         writeReport();
     }
