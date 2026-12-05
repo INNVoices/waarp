@@ -482,7 +482,7 @@ function ipc() {
     const previousProfiles = store.profiles
     const previousSettings = store.settings
     // A first personal import becomes the default whole-device path unless the user explicitly chose Direct.
-    store.settings = assignFirstImportedProfile(previousSettings, previousProfiles.length, fresh)
+    store.settings = assignFirstImportedProfile(previousSettings, previousProfiles, fresh)
     store.profiles = [...previousProfiles, ...fresh]
     try { store.save(); send('snapshot', snapshot()); return true }
     catch { store.profiles = previousProfiles; store.settings = previousSettings; return false }
