@@ -105,8 +105,11 @@ def command_plan(proof):
                      0 if candidate == root else 1))
         if candidate == root:
             break
+    unsupported = set(proof.get("unsupportedEvents", []))
     for label, event in zip(("available-sched-switch", "available-sched-wakeup", "available-sched-wakeup-new"), SCHEDULER_EVENTS):
-        plan.append((label, "grep -Fx '" + event + "' " + root + "/available_events", 0))
+        plan.append((label, "grep -Fx '" + event + "' " + root + "/available_events", 1 if event in unsupported else 0))
+    if proof.get("tracefsSupported") is False:
+        return plan
     plan.extend([
         ("global-subbuffer-before", "cat " + root + "/buffer_subbuf_size_kb", 0),
         ("global-tracing-on", "cat " + root + "/tracing_on", 0),
@@ -140,7 +143,7 @@ def command_plan(proof):
     return plan
 
 
-def prepare(prefix, report_path, expected_page_size, disposable_emulator, recorder=None):
+def prepare(prefix, report_path, expected_page_size, disposable_emulator, recorder=None, *, allow_missing_events=False):
     require(disposable_emulator is True, "Explicit disposable-emulator ownership is required")
     require(expected_page_size in (4096, 16384), "Unexpected expected page size")
     require(len(prefix) == 3 and Path(prefix[0]).name == "adb" and prefix[1] == "-s"
@@ -204,9 +207,19 @@ def prepare(prefix, report_path, expected_page_size, disposable_emulator, record
         require(root is not None, "This image has no supported tracefs geometry control")
         record["tracefsRoot"] = root
         record["ftraceEvents"] = list(SCHEDULER_EVENTS)
+        missing_events = []
         for label, event in zip(("available-sched-switch", "available-sched-wakeup", "available-sched-wakeup-new"), SCHEDULER_EVENTS):
             code, output = execute(label, "grep -Fx '" + event + "' " + root + "/available_events", allow_failure=True)
-            require(code == 0 and output == event, "Required scheduler ftrace event is unavailable: " + event)
+            require((code == 0 and output == event) or (code == 1 and output == ""),
+                    "Could not reliably inspect scheduler ftrace event availability: " + event)
+            if code != 0:
+                missing_events.append(event)
+        record["tracefsSupported"] = not missing_events
+        record["unsupportedEvents"] = missing_events
+        if missing_events:
+            require(allow_missing_events, "Required scheduler ftrace event is unavailable: " + missing_events[0])
+            record.update(passed=True, disposition="Scheduler ftrace events unavailable in this kernel; functional VPN acceptance may continue without performance-trace claims")
+            return record
 
         # The global instance is never modified. Its event-enable bitmap may
         # contain the image's boot-time bpf_trace_printk event even with no
