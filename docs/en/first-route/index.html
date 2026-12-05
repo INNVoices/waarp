@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141312">
+  <title>Use a VPN for one app on Windows or Android — Waarp</title>
+  <meta name="description" content="Route one browser through your own VPN or proxy, keep a second app on its usual connection and check which path a fresh request takes.">
+  <link rel="canonical" href="https://innvoices.github.io/waarp/en/first-route/">
+  <link rel="alternate" hreflang="ru" href="https://innvoices.github.io/waarp/first-route/">
+  <link rel="alternate" hreflang="en" href="https://innvoices.github.io/waarp/en/first-route/">
+  <link rel="alternate" hreflang="x-default" href="https://innvoices.github.io/waarp/first-route/">
+  <link rel="sitemap" type="application/xml" href="../../sitemap.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Waarp">
+  <meta property="og:locale" content="en_US">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:title" content="Use a VPN for one app on Windows or Android — Waarp">
+  <meta property="og:description" content="Route one browser through your own VPN or proxy, keep a second app on its usual connection and check which path a fresh request takes.">
+  <meta property="og:url" content="https://innvoices.github.io/waarp/en/first-route/">
+  <meta property="og:image" content="https://innvoices.github.io/waarp/brand/social-preview.png">
+  <meta property="og:image:alt" content="Waarp — per-app routing for Windows and Android">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../../site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../" aria-label="Waarp">waarp</a>
+      <nav class="header-links" aria-label="Navigation">
+        <a href="../#downloads">Download Waarp</a>
+        <div class="language" role="group" aria-label="Page language">
+            <a href="../../first-route/" lang="ru" hreflang="ru">RU</a>
+            <a href="./" lang="en" hreflang="en" aria-current="page">EN</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="container guide" id="main">
+    <header class="guide-intro">
+      <h1>Use a VPN for one browser</h1>
+      <p class="lead">Give one browser its own VPN or proxy connection. Keep another app on its usual network path, then open the same page in each to check the result.</p>
+    </header>
+    <div class="guide-layout">
+      <nav class="guide-nav" aria-label="On this page">
+        <ul>
+            <li><a href="#windows">Windows</a></li>
+            <li><a href="#android">Android</a></li>
+            <li><a href="#check">Check the result</a></li>
+            <li><a href="#domain">Route a domain</a></li>
+            <li><a href="#help">If a connection fails</a></li>
+        </ul>
+      </nav>
+      <div class="guide-body">
+        <section id="before" aria-labelledby="before-title">
+          <h2 id="before-title">What you need</h2>
+          <p>Have a profile from your own server or provider and two different browsers. With Waarp off, open a test HTTPS page in each browser. Check whether another VPN or proxy controls their usual route. Keep just one Waarp rule enabled for this test.</p>
+          <p class="guide-note">The public build is preview 1.0.0 r2. The Windows EXE is unsigned and the Android APK is debug-signed. If you already use Android r5, keep the app and its data. Use a different compatible device for r2. <a href="https://github.com/INNVoices/waarp/blob/main/docs/INSTALL.md#downloads">Choose the file and verify its SHA-256</a>.</p>
+        </section>
+        <section id="windows" aria-labelledby="windows-title">
+          <h2 id="windows-title">Windows</h2>
+          <ol>
+            <li>In <strong>Connections</strong>, choose <strong>+ Connection</strong>, import your profile and check that it appears under saved connections.</li>
+            <li>On the home screen, choose <strong>Selected only</strong>. In <strong>Routes</strong>, add the first browser’s executable. Open <strong>Choose a server → Saved</strong>, choose your profile and check its name on the route card. Leave the second browser without a rule.</li>
+            <li>Turn on the main switch. The Windows tunnel needs administrator permission. If prompted, launch the verified EXE with <strong>Run as administrator</strong> and review the Windows prompt.</li>
+          </ol>
+        </section>
+        <section id="android" aria-labelledby="android-title">
+          <h2 id="android-title">Android</h2>
+          <ol>
+            <li>Open <strong>Tunnels → Add tunnel</strong> and import your profile. On the home screen choose <strong>Selected only</strong>.</li>
+            <li>Open <strong>Routes → Add route → App</strong>. Find the first browser, choose your profile under <strong>Primary path</strong> and tap <strong>Save route</strong>. Use a separate browser with a different Android UID for comparison.</li>
+            <li>Turn on the main switch and accept the Android system prompt to create a VPN connection.</li>
+          </ol>
+        </section>
+        <section id="check" aria-labelledby="check-title">
+          <h2 id="check-title">Check the result</h2>
+          <ol>
+            <li>Make a fresh request to the test page in the first browser. Open the same page in the second browser. If a browser keeps reusing an existing connection, save your work and restart it completely.</li>
+            <li>Match the fresh requests to the route card and any available connection entries in Waarp. The first browser should use your profile and the second its usual path. If you control the test site, compare the time and source address of each request in its log. Simply loading a page does not identify its path.</li>
+            <li>Temporarily set the first browser’s rule to <strong>Direct</strong> and repeat the request. On Android, save the change. Restore the personal profile when you finish.</li>
+          </ol>
+          <p class="guide-note"><strong>How did your first route go?</strong> Mention your platform, roughly how long it took and where you needed help. Successful runs are welcome too. <a href="https://github.com/INNVoices/waarp/issues/66">Share your first-run result</a>.</p>
+        </section>
+        <section id="domain" aria-labelledby="domain-title">
+          <h2 id="domain-title">Route a domain</h2>
+          <p>Disable the browser rule first. App rules take precedence over domain rules. Add an <strong>Address</strong> rule, enter a hostname without a path, then choose your profile. On Android tap <strong>Save route</strong>. Make new requests to that host and to an unrelated domain. The rule includes subdomains. Check any third-party domains used by the page separately.</p>
+        </section>
+        <section id="help" aria-labelledby="help-title">
+          <h2 id="help-title">If a connection fails</h2>
+          <p>Open <strong>Check connection</strong> for the target address. Note the last stage (DNS, TCP, TLS or HTTP) and the error message. To repeat your baseline request, turn Waarp off with its main switch. Closing the Windows window can leave the app running in the tray.</p>
+          <p><a href="https://github.com/INNVoices/waarp/issues/new?template=routing.yml">Report a routing problem</a>. Include your OS, the exact build filename and the step that failed. Remove personal addresses, keys and subscription links.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <nav class="container footer-links" aria-label="Help">
+      <a href="../#downloads">Download Waarp</a>
+      <a href="https://github.com/INNVoices/waarp/blob/main/docs/guides/first-routes.en.md">Detailed walkthrough</a>
+      <a href="https://github.com/INNVoices/waarp/blob/main/docs/RELIABILITY.md">Routing limitations</a>
+    </nav>
+  </footer>
+</body>
+</html>

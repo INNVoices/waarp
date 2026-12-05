@@ -108,3 +108,23 @@ figcaption { margin-top: 13px; color: var(--muted); font-size: .76rem; line-heig
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+.guide { padding-block: clamp(36px, 6vw, 72px); }
+.guide-intro { max-width: 810px; }
+.guide-layout { display: grid; grid-template-columns: minmax(170px, 230px) minmax(0, 720px); gap: clamp(24px, 6vw, 85px); margin-top: 40px; }
+.guide-nav { align-self: start; border-top: 1px solid var(--line); padding-top: 12px; }
+.guide-nav ul { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.guide-nav a { display: block; padding-block: 5px; }
+.guide-body section { border-top: 1px solid var(--line); padding-block: 28px; scroll-margin-top: 12px; }
+.guide-body h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.guide-body p, .guide-body ol { margin: 16px 0 0; color: var(--muted); }
+.guide-body ol { padding-inline-start: 1.55em; }
+.guide-body li { padding-inline-start: .35em; }
+.guide-body li + li { margin-top: 12px; }
+.guide-body li::marker { color: var(--accent); font-weight: 650; }
+.guide-body strong { color: var(--ink); }
+.guide-note { background: var(--panel); border-inline-start: 3px solid var(--accent); padding: 14px 18px; }
+@media (max-width: 760px) {
+  .guide-layout { grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 28px; }
+  .guide-nav ul { flex-direction: row; flex-wrap: wrap; gap: 2px 18px; }
+}

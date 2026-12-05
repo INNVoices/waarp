@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141312">
+  <title>VPN для одного приложения в Windows и Android — Waarp</title>
+  <meta name="description" content="Пошагово настройте личный VPN или прокси для одного браузера, оставьте другое приложение на обычном соединении и проверьте, по какому пути ушёл запрос.">
+  <link rel="canonical" href="https://innvoices.github.io/waarp/first-route/">
+  <link rel="alternate" hreflang="ru" href="https://innvoices.github.io/waarp/first-route/">
+  <link rel="alternate" hreflang="en" href="https://innvoices.github.io/waarp/en/first-route/">
+  <link rel="alternate" hreflang="x-default" href="https://innvoices.github.io/waarp/first-route/">
+  <link rel="sitemap" type="application/xml" href="../sitemap.xml">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Waarp">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_US">
+  <meta property="og:title" content="VPN для одного приложения в Windows и Android — Waarp">
+  <meta property="og:description" content="Пошагово настройте личный VPN или прокси для одного браузера, оставьте другое приложение на обычном соединении и проверьте, по какому пути ушёл запрос.">
+  <meta property="og:url" content="https://innvoices.github.io/waarp/first-route/">
+  <meta property="og:image" content="https://innvoices.github.io/waarp/brand/social-preview.png">
+  <meta property="og:image:alt" content="Waarp — per-app routing for Windows and Android">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="../" aria-label="Waarp">waarp</a>
+      <nav class="header-links" aria-label="Навигация">
+        <a href="../#downloads">Скачать Waarp</a>
+        <div class="language" role="group" aria-label="Язык страницы">
+            <a href="./" lang="ru" hreflang="ru" aria-current="page">RU</a>
+            <a href="../en/first-route/" lang="en" hreflang="en">EN</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main class="container guide" id="main">
+    <header class="guide-intro">
+      <h1>Как направить один браузер через VPN</h1>
+      <p class="lead">Выберите свой VPN или прокси для браузера. Второе приложение продолжит использовать обычное соединение. Для проверки откройте одну и ту же страницу в обоих приложениях.</p>
+    </header>
+    <div class="guide-layout">
+      <nav class="guide-nav" aria-label="В этом руководстве">
+        <ul>
+            <li><a href="#windows">Windows</a></li>
+            <li><a href="#android">Android</a></li>
+            <li><a href="#check">Как проверить результат</a></li>
+            <li><a href="#domain">Маршрут для домена</a></li>
+            <li><a href="#help">Если соединение не работает</a></li>
+        </ul>
+      </nav>
+      <div class="guide-body">
+        <section id="before" aria-labelledby="before-title">
+          <h2 id="before-title">Что понадобится</h2>
+          <p>Подготовьте профиль своего сервера или провайдера и два разных браузера. С выключенным Waarp откройте тестовую HTTPS-страницу в обоих. Убедитесь, что другой VPN или прокси не меняет их обычный маршрут. Для этого опыта оставьте включённым только одно правило Waarp.</p>
+          <p class="guide-note">Доступная сборка — preview 1.0.0 r2. Windows EXE без подписи издателя, APK для Android с отладочной подписью. Если уже установлен Android r5, сохраните его и данные. Для r2 используйте другое совместимое устройство. <a href="https://github.com/INNVoices/waarp/blob/main/docs/INSTALL.md#коротко-по-русски">Выбор файла и проверка SHA-256</a>.</p>
+        </section>
+        <section id="windows" aria-labelledby="windows-title">
+          <h2 id="windows-title">Windows</h2>
+          <ol>
+            <li>В <strong>Подключениях</strong> нажмите <strong>+ Подключение</strong>, импортируйте профиль и найдите его в сохранённых.</li>
+            <li>На главном экране выберите <strong>Только выбранное</strong>. В <strong>Маршрутах</strong> добавьте исполняемый файл первого браузера. В окне <strong>Выбрать сервер → Сохранённые</strong> выберите свой профиль и проверьте его имя на карточке маршрута. Второй браузер оставьте без правила.</li>
+            <li>Включите главный переключатель. Для запуска туннеля Windows нужны права администратора. При запросе запустите проверенный EXE от имени администратора и прочитайте системный запрос.</li>
+          </ol>
+        </section>
+        <section id="android" aria-labelledby="android-title">
+          <h2 id="android-title">Android</h2>
+          <ol>
+            <li>Откройте <strong>Туннели → Добавить туннель</strong> и импортируйте профиль. На главном экране выберите <strong>Только выбранное</strong>.</li>
+            <li>Откройте <strong>Маршруты → Добавить маршрут → Приложение</strong>. Найдите первый браузер, выберите профиль в <strong>Основном пути</strong> и нажмите <strong>Сохранить маршрут</strong>. Для сравнения используйте другой браузер с отдельным Android UID.</li>
+            <li>Включите главный переключатель и подтвердите системный запрос Android на создание VPN-подключения.</li>
+          </ol>
+        </section>
+        <section id="check" aria-labelledby="check-title">
+          <h2 id="check-title">Как проверить результат</h2>
+          <ol>
+            <li>В первом браузере создайте новый запрос к тестовой странице. Откройте ту же страницу во втором браузере. Если старое соединение сохраняется, сохраните работу и полностью перезапустите браузер.</li>
+            <li>Сопоставьте новые запросы с карточкой маршрута и доступными записями соединений Waarp. Для первого браузера ожидается личный профиль, для второго — обычный путь. Если вы контролируете сайт, сравните время и исходный адрес запросов в его журнале. Одной загрузки страницы недостаточно, чтобы определить путь.</li>
+            <li>Временно переключите правило первого браузера на <strong>Direct</strong> и повторите запрос. На Android сохраните изменение. Затем верните личный профиль.</li>
+          </ol>
+          <p class="guide-note"><strong>Получилось настроить маршрут?</strong> Укажите платформу, примерное время и шаг, на котором понадобилась помощь. Можно ответить и при успешной настройке. <a href="https://github.com/INNVoices/waarp/issues/66">Поделитесь результатом первого запуска</a>.</p>
+        </section>
+        <section id="domain" aria-labelledby="domain-title">
+          <h2 id="domain-title">Маршрут для домена</h2>
+          <p>Отключите правило браузера: при совместном использовании правило приложения имеет приоритет. Добавьте правило <strong>Адрес</strong>, введите имя хоста без пути и назначьте свой профиль. На Android нажмите <strong>Сохранить маршрут</strong>. Сделайте новые запросы к этому хосту и к другому домену. Поддомены входят в правило; сторонние домены страницы проверяются отдельно.</p>
+        </section>
+        <section id="help" aria-labelledby="help-title">
+          <h2 id="help-title">Если соединение не работает</h2>
+          <p>Откройте <strong>Проверить соединение</strong> для нужного адреса. Запишите этап (DNS, TCP, TLS или HTTP) и сообщение об ошибке. Для исходного сравнения выключите главный переключатель и повторите запрос. В Windows закрытие окна может оставить Waarp работающим в трее.</p>
+          <p><a href="https://github.com/INNVoices/waarp/issues/new?template=routing.yml">Сообщить о проблеме с маршрутом</a>. В сообщении укажите систему, имя файла сборки и шаг, на котором возникла проблема. Удалите личные адреса, ключи и ссылки подписок.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <nav class="container footer-links" aria-label="Справка">
+      <a href="../#downloads">Скачать Waarp</a>
+      <a href="https://github.com/INNVoices/waarp/blob/main/docs/guides/first-routes.md">Подробное руководство</a>
+      <a href="https://github.com/INNVoices/waarp/blob/main/docs/RELIABILITY.md">Ограничения маршрутизации</a>
+    </nav>
+  </footer>
+</body>
+</html>
