@@ -47,7 +47,7 @@ export function migrate(raw: any, firstProfile?: string): Settings {
       ...DEFAULTS,
       rest,
       restExplicit,
-      allVia: raw.allVia === undefined || via(raw.allVia) ? raw.allVia : undefined,
+      allVia: via(raw.allVia) ? raw.allVia : (!restExplicit && firstProfile ? firstProfile : undefined),
       serviceVia: via(raw.serviceVia) && !raw.serviceVia.startsWith('g-') ? raw.serviceVia : undefined,
       groups,
       routes,
