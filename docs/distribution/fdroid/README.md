@@ -88,7 +88,7 @@ The downloaded [workflow artifact](https://github.com/INNVoices/waarp/actions/ru
 
 Use the [ARM64 metadata template](arm64-verification.yml) as `metadata/local.waarp.android.yml` in a local fdroiddata checkout. Replace `@WAARP_COMMIT@` with the full reviewed Waarp commit to build. The recipe selects exactly one output, `*-arm64-v8a-release-unsigned.apk`, for `local.waarp.android` version `1.0.0` and version code `7`. Gradle normally emits three ABI-specific APKs with that code.
 
-Set `WAARP_CRONET_MODULES` to the root directory containing the three verified source-generated modules. Set `WAARP_GRADLE` to the absolute path to `gradle` from the Gradle 8.13 binary distribution after checking its ZIP against `distributionSha256Sum` in [gradle-wrapper.properties](../../../android/gradle/wrapper/gradle-wrapper.properties). The template removes the retained compressed AAR and requires the installed AAR to be absent before rebuilding. The [verification runner](https://github.com/INNVoices/waarp/blob/5428392e5fb3b915abc694078e365f79e60c8896/.github/workflows/fdroid-package-proof.yml) records the full tool setup and fdroidserver command.
+Set `WAARP_CRONET_MODULES` to the root directory containing the three verified source-generated modules. Set `WAARP_GRADLE` to the absolute path to `gradle` from the Gradle 8.13 binary distribution after checking its ZIP against `distributionSha256Sum` in [gradle-wrapper.properties](../../../android/gradle/wrapper/gradle-wrapper.properties). The template removes the retained compressed AAR and requires the installed AAR to be absent before rebuilding. The [verification runner](https://github.com/INNVoices/waarp/blob/1d21d7e4e22eebc77dd16aa518a106ccb0b5f6fb/.github/workflows/fdroid-package-proof.yml) records the full tool setup and fdroidserver command.
 
 In the fdroiddata working directory, validate the metadata and scan the pinned checkout before starting the build. F-Droid uses the checkout to determine its source timestamp.
 
@@ -99,7 +99,9 @@ fdroid scanner -e -v local.waarp.android:7
 fdroid build --stop --test --scan-binary --no-tarball --verbose local.waarp.android:7
 ```
 
-On 5 December 2026 the [F-Droid CLI attempt](https://github.com/INNVoices/waarp/actions/runs/47448703587/job/145444662259) at `5428392e5fb3b915abc694078e365f79e60c8896` passed metadata validation and source scanning, then rebuilt the native engine. Gradle dependency resolution received HTTP 429 from Maven Central, including for `error_prone_annotations:2.3.1`. That attempt stopped before writing its ARM64 APK. Later attempts are listed in [the package-verification branch's runs](https://github.com/INNVoices/waarp/actions?query=branch%3Averify%2Ffdroid-package%2F47442853856). The three APK hashes above come from the independently completed Gradle workflow.
+On 5 December 2026 [fdroidserver 2.4.6](https://github.com/INNVoices/waarp/actions/runs/47450549702/job/145450898639) passed metadata validation, reported zero source-scan findings, and completed the ARM64 build and binary scan. The unsigned APK was 100,518,040 bytes, SHA-256 `e683c29f21567b8685f81ac3400fbcf9ce77eb74d9f69500c3f439e2d0338cef`. It was byte-for-byte identical to the [ordinary Android build from PR #64](https://github.com/INNVoices/waarp/actions/runs/47447407610/job/145440272401), including the compiler-rt, Perfetto and Protocol Buffers notices. Independent checks also confirmed the pinned native libraries and 16 KiB alignment of ZIP entries and ELF segments. [Artifact and verification results](https://github.com/INNVoices/waarp/issues/39#issuecomment-7427895045).
+
+The [previous attempt](https://github.com/INNVoices/waarp/actions/runs/47448703587/job/145444662259) stopped when Maven Central returned HTTP 429. The successful run used the standard read-only Gradle dependency cache with build-output caching disabled.
 
 ## F-Droid inclusion and remaining review
 
