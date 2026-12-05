@@ -65,6 +65,19 @@
             <li>На главном экране выберите <strong>Только выбранное</strong>. В <strong>Маршрутах</strong> добавьте исполняемый файл первого браузера. В окне <strong>Выбрать сервер → Сохранённые</strong> выберите свой профиль и проверьте его имя на карточке маршрута. Второй браузер оставьте без правила.</li>
             <li>Включите главный переключатель. Для запуска туннеля Windows нужны права администратора. При запросе запустите проверенный EXE от имени администратора и прочитайте системный запрос.</li>
           </ol>
+          <figure class="guide-film" id="film">
+            <video controls playsinline preload="metadata" width="1024" height="720" poster="../media/first-route/windows-first-route-poster.webp" aria-label="Смотреть, как настроен маршрут Chrome в Windows">
+              <source src="../media/first-route/windows-first-route.mp4" type="video/mp4">
+              <track kind="captions" src="../media/first-route/windows-first-route.ru.vtt" srclang="ru" label="Русский" default>
+              <track kind="captions" src="../media/first-route/windows-first-route.en.vtt" srclang="en" label="English">
+              <a href="../media/first-route/windows-first-route.mp4">Скачать видео</a>
+            </video>
+            <figcaption>Windows preview 1.0.0 r2 · 37 секунд · без звука · <a href="../media/first-route/windows-first-route.mp4" download>Скачать видео</a></figcaption>
+            <details>
+              <summary>Описание видео и результат проверки</summary>
+              <p>В начале записи личный профиль уже импортирован. В списке приложений выбирают Chrome, назначают сохранённый профиль и включают Waarp. Во время записи запрос Chrome дошёл до локального тестового сервера. Независимый запрос curl по тому же адресу прошёл напрямую и получил такой же ответ, как до включения Waarp. В конце туннель выключают. <a href="../media/first-route/evidence.json">Протокол проверки</a>.</p>
+            </details>
+          </figure>
         </section>
         <section id="android" aria-labelledby="android-title">
           <h2 id="android-title">Android</h2>
@@ -79,7 +92,7 @@
           <ol>
             <li>В первом браузере создайте новый запрос к тестовой странице. Откройте ту же страницу во втором браузере. Если старое соединение сохраняется, сохраните работу и полностью перезапустите браузер.</li>
             <li>Сопоставьте новые запросы с карточкой маршрута и доступными записями соединений Waarp. Для первого браузера ожидается личный профиль, для второго — обычный путь. Если вы контролируете сайт, сравните время и исходный адрес запросов в его журнале. Одной загрузки страницы недостаточно, чтобы определить путь.</li>
-            <li>Временно переключите правило первого браузера на <strong>Direct</strong> и повторите запрос. На Android сохраните изменение. Затем верните личный профиль.</li>
+            <li>Временно переключите правило первого браузера на <strong>Напрямую</strong> и повторите запрос. На Android сохраните изменение. Затем верните личный профиль.</li>
           </ol>
           <p class="guide-note"><strong>Получилось настроить маршрут?</strong> Укажите платформу, примерное время и шаг, на котором понадобилась помощь. Можно ответить и при успешной настройке. <a href="https://github.com/INNVoices/waarp/issues/66">Поделитесь результатом первого запуска</a>.</p>
         </section>

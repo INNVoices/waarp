@@ -65,6 +65,19 @@
             <li>On the home screen, choose <strong>Selected only</strong>. In <strong>Routes</strong>, add the first browser’s executable. Open <strong>Choose a server → Saved</strong>, choose your profile and check its name on the route card. Leave the second browser without a rule.</li>
             <li>Turn on the main switch. The Windows tunnel needs administrator permission. If prompted, launch the verified EXE with <strong>Run as administrator</strong> and review the Windows prompt.</li>
           </ol>
+          <figure class="guide-film" id="film">
+            <video controls playsinline preload="metadata" width="1024" height="720" poster="../../media/first-route/windows-first-route-poster.webp" aria-label="Watch Chrome receive its own route on Windows">
+              <source src="../../media/first-route/windows-first-route.mp4" type="video/mp4">
+              <track kind="captions" src="../../media/first-route/windows-first-route.ru.vtt" srclang="ru" label="Русский">
+              <track kind="captions" src="../../media/first-route/windows-first-route.en.vtt" srclang="en" label="English" default>
+              <a href="../../media/first-route/windows-first-route.mp4">Download video</a>
+            </video>
+            <figcaption>Windows preview 1.0.0 r2 · 37 seconds · silent · <a href="../../media/first-route/windows-first-route.mp4" download>Download video</a></figcaption>
+            <details>
+              <summary>Video description and test result</summary>
+              <p>The personal profile has already been imported when the recording starts. The operator selects Chrome, assigns the saved profile to it and turns Waarp on. During the recording, Chrome reaches a local test server through the selected profile. An independent curl request to the same destination goes direct and receives the same response as before the tunnel was enabled. The operator turns the tunnel off at the end. <a href="../../media/first-route/evidence.json">Test evidence</a>.</p>
+            </details>
+          </figure>
         </section>
         <section id="android" aria-labelledby="android-title">
           <h2 id="android-title">Android</h2>

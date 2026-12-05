@@ -1,0 +1,56 @@
+{
+  "tag": "preview-2026-11-22-r2",
+  "exeSha256": "7bf6d41fec29da36ba8a23544a0653607d8b1a1a611bfe8eb43df0163f7b92c9",
+  "run": "47519538011",
+  "steps": [
+    "library",
+    "catalog",
+    "choose-browser",
+    "choose-profile",
+    "save-profile",
+    "master",
+    "tunnel-on",
+    "measured",
+    "summary",
+    "stop",
+    "closed"
+  ],
+  "passed": true,
+  "locale": "en",
+  "traffic": {
+    "browser": "Google Chrome",
+    "matchedBrowserImage": "chrome.exe",
+    "browserReachedLoopbackPeer": true,
+    "control": "curl.exe",
+    "sameDestination": true,
+    "controlBefore": {
+      "status": 301,
+      "sha256": "9e17cb15dd75bbbd5dbb984eda674863c3b10ab72613cf8a39a00c3e11a8492a",
+      "containsLocalMarker": false
+    },
+    "controlDuring": {
+      "status": 301,
+      "sha256": "9e17cb15dd75bbbd5dbb984eda674863c3b10ab72613cf8a39a00c3e11a8492a",
+      "containsLocalMarker": false
+    },
+    "requestsSeenByProfilePeer": 1,
+    "defaultRoute": "direct",
+    "selectedRouteSaved": true
+  },
+  "sourceCommit": "66ddea18ea1645d0b1473d110dce2cbee7189947",
+  "workflow": "https://github.com/INNVoices/waarp/actions/runs/47519538011/job/145672548406",
+  "method": "The published executable was verified and launched on GitHub-hosted Windows Server 2025. A local VLESS peer returned an unpredictable marker only for the selected Chrome request. At the same destination, unassigned curl returned the same HTTP status and body digest before and during the tunnel. The profile was already imported when recording began. The health indicator was still checking in the captured frames.",
+  "artifact": {
+    "id": 15932288414,
+    "sha256": "31e754c4b75d02da677040b8adc1bcbc5735d2cc77b3d3605b62137b0277ea48",
+    "frames": 155
+  },
+  "clip": {
+    "durationSeconds": 37,
+    "width": 1024,
+    "height": 720,
+    "encoding": "H.264, 12 fps, silent",
+    "editing": "Chronological frames from the real packaged GUI, paced for reading. Independent traffic probes run outside its window.",
+    "sha256": "6dec2c4a60e4786965895b10aaf25d079eae6e1ab458879ee46d7160e0c4e30b"
+  }
+}
