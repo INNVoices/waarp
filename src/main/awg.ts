@@ -670,7 +670,7 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
   // All explicit app and destination cards (including reject) precede LAN/region.
   // Keep the LAN decision inside TUN so a private destination is still attributable.
   if (slotMode) rules.push({ rule_set: ['lan-direct'], outbound: DIRECT })
-  else if (s.lanDirect && rest !== BLOCK) rules.push({ ip_is_private: true, outbound: DIRECT })
+  else if (s.lanDirect && rest !== BLOCK) rules.push({ ip_cidr: LAN_DIRECT_CIDRS, outbound: DIRECT })
   if (slotMode) {
     rules.push({ rule_set: ['bypass-ru'], outbound: DIRECT })
     dnsRules.push({ rule_set: ['bypass-ru'], server: 'local' })
