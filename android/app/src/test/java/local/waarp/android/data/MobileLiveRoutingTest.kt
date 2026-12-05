@@ -26,7 +26,7 @@ class MobileLiveRoutingTest {
         assertTrue("live app route must precede LAN direct", appIndex >= 0 && appIndex < lanIndex)
         assertTrue("live app route must precede regional direct", appIndex < regionIndex)
 
-        val appDnsFile = compiled.live!!.files.entries.first { it.value.contains("com.example.browser") }.key
+        val appDnsFile = compiled.live!!.files.entries.first { it.key.startsWith("dns-") && it.value.contains("com.example.browser") }.key
         val dnsRules = JSONObject(compiled.json).getJSONObject("dns").getJSONArray("rules").objects()
         val appDnsIndex = dnsRules.indexOfFirst { it.stringList("rule_set").contains(appDnsFile) }
         val regionDnsIndex = dnsRules.indexOfFirst { it.stringList("rule_set").contains("ru-direct") }
