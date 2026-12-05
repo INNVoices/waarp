@@ -222,7 +222,7 @@ object MobileLiveRouting {
         // Match the ordinary compiler: cards and unknown-owner rejection precede broad bypasses.
         gate("lan-direct", data.settings.lanDirect && rest != null)
         rules += obj("rule_set" to listOf("lan-direct"), "ip_is_private" to true, "outbound" to DIRECT)
-        val ru = if (data.settings.ruDirect && rest != null) listOf(obj("domain_suffix" to listOf("ru", "su", "xn--p1ai"))) else emptyList()
+        val ru = if (data.settings.ruDirect && rest != null) listOf(obj("domain_suffix" to listOf("ru", "xn--p1ai", "su", "yandex.net", "yastatic.net", "vk.com", "userapi.com", "mail.ru", "gosuslugi.ru", "sberbank.ru", "tinkoff.ru", "tbank.ru", "ozon.ru", "wildberries.ru", "avito.ru"))) else emptyList()
         set("ru-direct", ru)
         rules += obj("rule_set" to listOf("ru-direct"), "outbound" to DIRECT)
         gate("rest-block", rest == null); gate("rest-v6", rest != null && !v6(data.settings.defaultVia))
