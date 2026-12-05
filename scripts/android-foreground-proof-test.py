@@ -185,9 +185,12 @@ class ForegroundEvidenceChecks(unittest.TestCase):
 
     def test_changed_capture_limits_cannot_rebind_the_command(self):
         self.trace_available()
-        self.observation["trace"]["command"] = self.observation["trace"]["command"].replace("--time 180s", "--time 300s")
-        self.write_command("trace-start", self.observation["trace"]["command"], "5678\n")
-        with self.assertRaisesRegex(ValueError, "fixed config and output path"):
+        config_path = self.directory / "foreground-navigation-trace.pbtx"
+        config = config_path.read_text().replace("duration_ms: 180000", "duration_ms: 300000")
+        config_path.write_text(config)
+        self.observation["trace"]["configSha256"] = PROOF.hashlib.sha256(config.encode()).hexdigest()
+        self.observation["trace"]["maxDurationMs"] = 300000
+        with self.assertRaisesRegex(ValueError, "fixed capture config"):
             self.validate()
 
     def test_command_pid_must_match_recorded_child(self):
