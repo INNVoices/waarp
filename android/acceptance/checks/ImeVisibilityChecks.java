@@ -63,12 +63,18 @@ public final class ImeVisibilityChecks {
         check(ImeVisibility.afterWindowManager(ImeVisibility.State.HIDDEN, false, 0, false) == ImeVisibility.State.UNKNOWN,
                 "a changed focused form invalidates WM evidence");
 
-        ImeVisibility.Readiness focus = new ImeVisibility.Readiness(0);
-        focus.observe(0, 9, ImeVisibility.State.HIDDEN);
-        check(focus.observe(240, -1, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.WAIT, "lost target focus cannot pass");
-        check(focus.observe(300, 9, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.WAIT, "focus loss resets settling");
-        check(focus.observe(550, 9, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.DONE, "restored same owner settles again");
-        check(focus.observe(600, 10, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.REJECT_FOCUS, "changed modal identity is rejected");
+        ImeVisibility.Readiness owner = new ImeVisibility.Readiness(0);
+        owner.observe(0, 9, ImeVisibility.State.HIDDEN);
+        check(owner.observe(240, -1, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.WAIT, "missing app window cannot pass");
+        check(owner.observe(300, 9, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.WAIT, "window disappearance resets settling");
+        check(owner.observe(550, 9, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.DONE, "restored same app window settles again");
+        check(owner.observe(600, 10, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.REJECT_FOCUS, "replacement modal window is rejected");
+
+        ImeVisibility.Readiness transientFocus = new ImeVisibility.Readiness(0);
+        check(transientFocus.observe(0, 11, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.WAIT,
+                "same visible form window starts hidden settling without keyboard focus");
+        check(transientFocus.observe(250, 11, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.DONE,
+                "same visible form window completes even when IME dismissal changes focus");
 
         ImeVisibility.Readiness deadline = new ImeVisibility.Readiness(0);
         check(deadline.observe(4999, 7, ImeVisibility.State.UNKNOWN) == ImeVisibility.Action.WAIT, "unknown stays unresolved");
