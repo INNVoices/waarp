@@ -332,29 +332,41 @@ def validate_report(path, expected_page_size):
     else:
         require(proof["applicable"] is True and device["sdk"] == 36 and device["abi"] == "x86_64"
                 and proof["ftraceEvents"] == list(SCHEDULER_EVENTS)
-                and proof["tracefsRoot"] in TRACEFS_ROOTS
-                and proof["instanceName"] == Path(proof["instancePath"]).name
-                and proof["instancePath"] == _instance_path(proof["tracefsRoot"], proof["instanceName"])
-                and proof["instanceCreated"] is True and proof["mutationAttempted"] is True
-                and proof["instanceSubBufferAfterKb"] == 16 and proof["pageSizeAfter"] == 16384
-                and proof["globalAfter"] == proof["globalBefore"],
-                "Missing private tracefs instance or global non-mutation proof")
-        before = proof["instanceBefore"]
-        require(before["subBufferKb"] == proof["instanceSubBufferBeforeKb"] in (4, 16)
-                and before["tracingOn"] == "0" and before["currentTracer"] == "nop"
-                and before["eventsEnabled"] in ("0", "X")
-                and proof["instanceEventsMutationAttempted"] is (before["eventsEnabled"] != "0")
-                and proof["instanceEventsMutated"] is (before["eventsEnabled"] != "0")
-                and proof["instanceEventsAfterDisable"] == "0"
-                and proof["perfettoServiceState"] == {"supportsTracingSessions": True, "numSessions": 0,
-                                                      "numSessionsStarted": 0, "listedSessions": 0}
-                and proof["perfettoClientPids"] == "" and proof["atraceClientPids"] == ""
-                and all(proof[key] in ("", "0") for key in ("atraceUserInitiated", "atraceTags", "atraceApps")),
-                "The private instance was not empty or a global tracer was active")
-        require(proof["geometryMutated"] is (before["subBufferKb"] == 4)
-                and proof["geometryMutationAttempted"] is (before["subBufferKb"] == 4)
-                and proof["mutated"] is (proof["instanceEventsMutated"] or proof["geometryMutated"]),
-                "Private tracefs mutations do not match the observed starting state")
+                and proof["tracefsRoot"] in TRACEFS_ROOTS,
+                "Missing scoped API 36 tracefs identity")
+        if proof.get("tracefsSupported") is False:
+            missing = proof.get("unsupportedEvents")
+            require(isinstance(missing, list) and missing and len(set(missing)) == len(missing)
+                    and set(missing).issubset(SCHEDULER_EVENTS)
+                    and proof["instanceCreated"] is False and proof["mutationAttempted"] is False
+                    and proof["mutated"] is False and proof["globalMutationAttempted"] is False
+                    and proof["globalMutated"] is False and proof["pageSizeChanged"] is False
+                    and not proof.get("instanceName") and not proof.get("instancePath"),
+                    "Unsupported tracefs receipt claims a mutation or lacks a bounded missing-event set")
+        else:
+            require(proof.get("tracefsSupported") is True and proof.get("unsupportedEvents") == []
+                    and proof["instanceName"] == Path(proof["instancePath"]).name
+                    and proof["instancePath"] == _instance_path(proof["tracefsRoot"], proof["instanceName"])
+                    and proof["instanceCreated"] is True and proof["mutationAttempted"] is True
+                    and proof["instanceSubBufferAfterKb"] == 16 and proof["pageSizeAfter"] == 16384
+                    and proof["globalAfter"] == proof["globalBefore"],
+                    "Missing private tracefs instance or global non-mutation proof")
+            before = proof["instanceBefore"]
+            require(before["subBufferKb"] == proof["instanceSubBufferBeforeKb"] in (4, 16)
+                    and before["tracingOn"] == "0" and before["currentTracer"] == "nop"
+                    and before["eventsEnabled"] in ("0", "X")
+                    and proof["instanceEventsMutationAttempted"] is (before["eventsEnabled"] != "0")
+                    and proof["instanceEventsMutated"] is (before["eventsEnabled"] != "0")
+                    and proof["instanceEventsAfterDisable"] == "0"
+                    and proof["perfettoServiceState"] == {"supportsTracingSessions": True, "numSessions": 0,
+                                                          "numSessionsStarted": 0, "listedSessions": 0}
+                    and proof["perfettoClientPids"] == "" and proof["atraceClientPids"] == ""
+                    and all(proof[key] in ("", "0") for key in ("atraceUserInitiated", "atraceTags", "atraceApps")),
+                    "The private instance was not empty or a global tracer was active")
+            require(proof["geometryMutated"] is (before["subBufferKb"] == 4)
+                    and proof["geometryMutationAttempted"] is (before["subBufferKb"] == 4)
+                    and proof["mutated"] is (proof["instanceEventsMutated"] or proof["geometryMutated"]),
+                    "Private tracefs mutations do not match the observed starting state")
         plan = command_plan(proof)
     commands = proof["commands"]
     observed, prefix = IMAGE.validate_commands(commands, path.parent / "ftrace-preparation-commands", plan,
@@ -370,9 +382,16 @@ def validate_report(path, expected_page_size):
             and observed["kernel"] == device["kernel"] and device["kernel"],
             "Raw device observations disagree with the preparation summary")
     if expected_page_size == 16384:
-        root, instance = proof["tracefsRoot"], proof["instancePath"]
         for label, event in zip(("available-sched-switch", "available-sched-wakeup", "available-sched-wakeup-new"), SCHEDULER_EVENTS):
-            require(observed[label] == event, "Raw scheduler event availability differs from the fixed trace config")
+            require(observed[label] == ("" if event in proof.get("unsupportedEvents", []) else event),
+                    "Raw scheduler event availability differs from the fixed trace capability receipt")
+        if proof.get("tracefsSupported") is False:
+            return {"passed": True, "supported": False, "reportSha256": hashlib.sha256(raw).hexdigest(),
+                    "applicable": True, "mutated": False, "globalMutated": False, "instanceName": None,
+                    "ftraceEvents": list(SCHEDULER_EVENTS), "unsupportedEvents": proof["unsupportedEvents"],
+                    "pageSize": expected_page_size, "imageProof": image_proof,
+                    "scope": proof["scope"] + " Performance trace unavailable; no performance claim."}
+        root, instance = proof["tracefsRoot"], proof["instancePath"]
         require(number(observed["global-subbuffer-before"], "global sub-buffer") == proof["globalBefore"]["subBufferKb"]
                 and observed["global-tracing-on"] == proof["globalBefore"]["tracingOn"]
                 and observed["global-current-tracer"] == proof["globalBefore"]["currentTracer"]
@@ -392,7 +411,7 @@ def validate_report(path, expected_page_size):
             require(observed["instance-events-disable"] == "", "Unexpected private-instance event disable output")
         if proof["geometryMutated"]:
             require(observed["instance-subbuffer-write"] == "", "Unexpected private-instance geometry write output")
-    return {"passed": True, "reportSha256": hashlib.sha256(raw).hexdigest(), "applicable": proof["applicable"],
+    return {"passed": True, "supported": proof.get("tracefsSupported", True), "reportSha256": hashlib.sha256(raw).hexdigest(), "applicable": proof["applicable"],
             "mutated": proof["mutated"], "globalMutated": False,
             "instanceName": proof.get("instanceName"), "ftraceEvents": proof.get("ftraceEvents", []),
             "subBufferBeforeKb": proof.get("instanceSubBufferBeforeKb"),
