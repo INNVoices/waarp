@@ -214,3 +214,37 @@ work ran, but do not identify every source of a delayed frame. A missing marker
 is unavailable evidence, not zero commits. Physical-device performance remains
 unapproved; no hardware, thermal or battery claim follows from a software
 emulator trace.
+
+
+## Current API 36.1 r4 observation and functional-test separation
+
+The 2026-12-05 PR #70 run 204 measured the selected image directly:
+SDK 36 / full SDK 36.1, x86_64, 16,384-byte userspace pages, kernel
+`6.12.38-android16-5-gbb9513914902-ab13996879`, and the expected r4
+fingerprint. The tracefs geometry control exists, but the read-only
+`available_events` probe returned exit 1 for `sched/sched_switch`.
+The release journey therefore stopped during preparation, before installing
+or exercising the optimized release APK. Its AWG peer observed zero requests;
+that is a preflight obstruction, not evidence that the application failed a
+DNS exchange.
+
+This absence is distinct from the earlier partial-page trace failure. A
+tracefs buffer-size control does not imply that the kernel exposes scheduler
+tracepoints. Do not invent events, substitute unrelated events, or mark a
+missing scheduler trace as a passing performance capture.
+
+The same run's separate API 36 / 16 KiB native VPN suite completed all 26
+instrumented tests. Its independent AWG peer receipt recorded an authenticated
+handshake, two encrypted DNS replies, observed AWG header padding, and no
+plaintext DNS on outer UDP. This establishes a successful native AWG DNS
+round-trip on that image, but it does not replace the optimized-release
+journey or its HTTP, process-recovery, and soak requirements.
+
+The release harness now treats scheduler tracing as an optional performance
+capability only when the owned API 36 kernel's bounded `available_events`
+probe explicitly proves required scheduler events absent. It records the
+missing event set, performs no tracefs mutation, skips Perfetto capture, and
+continues the functional release journey. All ordinary tracefs safety checks
+remain mandatory when the events are present. A missing trace is never
+reported as a performance pass; functional VPN/DNS evidence and performance
+trace evidence remain separate acceptance dimensions.
