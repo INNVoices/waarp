@@ -41,7 +41,8 @@ export function migrate(raw: any, firstProfile?: string): Settings {
     const groups = Array.isArray(raw.groups) ? unique<Group>(raw.groups.slice(0, 50).filter((g: any) => g && typeof g.id === 'string' && g.id.startsWith('g-') && via(g.id) && typeof g.name === 'string' && g.name.length <= 60 && ['fastest', 'first'].includes(g.policy) && Array.isArray(g.members) && g.members.length > 0 && g.members.length <= 32 && g.members.every((m: unknown) => via(m) && m !== 'direct' && !m.startsWith('g-'))).map((g: any): Group => ({ id: g.id, name: g.name, policy: g.policy, members: [...new Set(g.members)] as string[] }))) : []
     return {
       ...DEFAULTS,
-      rest: via(raw.rest) ? raw.rest : 'direct',
+      rest: (typeof raw.restExplicit === 'boolean' ? raw.restExplicit : (via(raw.rest) && raw.rest !== 'direct'))
+        ? raw.rest : (raw.rest === undefined || raw.rest === 'direct' ? (firstProfile ?? 'direct') : (via(raw.rest) ? raw.rest : 'direct')),
       restExplicit: typeof raw.restExplicit === 'boolean' ? raw.restExplicit : (via(raw.rest) && raw.rest !== 'direct'),
       allVia: raw.allVia === undefined || via(raw.allVia) ? raw.allVia : undefined,
       serviceVia: via(raw.serviceVia) && !raw.serviceVia.startsWith('g-') ? raw.serviceVia : undefined,
