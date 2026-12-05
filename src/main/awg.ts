@@ -282,6 +282,8 @@ export function splitCustom(items: string[]) {
 }
 
 export const PRIVATE = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16', '127.0.0.0/8', '224.0.0.0/4', '255.255.255.255/32', 'fc00::/7', 'fe80::/10']
+/** LAN/local-unicast scope only; multicast and limited broadcast are intentionally not direct exceptions. */
+export const LAN_DIRECT_CIDRS = ['10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16', '169.254.0.0/16', '127.0.0.0/8', 'fc00::/7', 'fe80::/10']
 export const RU_DIRECT = ['ru', 'xn--p1ai', 'su', 'yandex.net', 'yastatic.net', 'vk.com', 'userapi.com', 'mail.ru', 'gosuslugi.ru', 'sberbank.ru', 'tinkoff.ru', 'tbank.ru', 'ozon.ru', 'wildberries.ru', 'avito.ru']
 
 export interface BuildOpts {
@@ -582,7 +584,7 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
     set('apply-guard', [])
     rules.push({ rule_set: ['apply-guard'], action: 'reject' })
     dnsRules.push({ rule_set: ['apply-guard'], rule_set_ip_cidr_match_source: true, action: 'reject' })
-    set('lan-direct', s.lanDirect && rest !== BLOCK ? [{ ip_cidr: PRIVATE }] : [])
+    set('lan-direct', s.lanDirect && rest !== BLOCK ? [{ ip_cidr: LAN_DIRECT_CIDRS }] : [])
     set('bypass-ru', s.ruDirect && rest !== BLOCK ? [{ domain_suffix: RU_DIRECT }] : [])
     const appSet = (r: Route): Record<string, unknown>[] => {
       const p = appPatterns(r)
