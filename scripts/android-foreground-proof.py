@@ -327,8 +327,9 @@ def validate(evidence, summary, traces):
         scoped = [row for row in raw_frames if measured["statsSinceNs"] <= row["IntendedVsync"] <= row["FrameCompleted"] <= dumped]
         require(scoped, "No completed raw frames belong to the measured foreground window.")
         trace = observed["trace"]
-        require(trace.get("attempted") is True and trace.get("maxDurationMs") == 180000
-                and trace.get("bufferBytes") == 16 * 1024 * 1024, "Trace capture limits or attempt are missing.")
+        require(trace.get("attempted") is True, "Trace capture attempt evidence is missing.")
+        require(trace.get("maxDurationMs") == 180000 and trace.get("bufferBytes") == 16 * 1024 * 1024,
+                "Trace limits differ from the fixed capture config.")
         require(type(trace.get("startAttempted")) is bool, "Trace start attempt evidence is missing.")
         if trace.get("startAttempted") is True:
             # A failed/malformed startup after discovering this device's CLI
