@@ -1,7 +1,7 @@
 // Concurrent renderer/companion edits and repair of unavailable routes. Pure, no native IPC.
 import { settingsPatchCurrent } from '../src/main/validate'
 import { companionPatchSafe } from '../src/shared/companion'
-import { DEFAULTS, assignFirstImportedProfile, migrate } from '../src/main/store-core'
+import { DEFAULTS, assignFirstImportedProfile, migrate, readDisk } from '../src/main/store-core'
 import type { Settings, Route } from '../src/shared/types'
 
 let n = 0, failed = 0
@@ -22,6 +22,12 @@ ok(migrate({ routes: [], rest: 'direct', restExplicit: true }).restExplicit === 
 ok(migrate({ routes: [], rest: 'own' }).restExplicit === true, 'legacy non-Direct whole-device choice is preserved as explicit')
 ok(migrate({ apps: [], presets: [], custom: [] }, 'first-personal').rest === 'first-personal', 'legacy missing mode migrates the first imported personal profile to the whole-device path')
 ok(migrate({ mode: 'only', apps: [], presets: [], custom: [] }, 'first-personal').rest === 'direct', 'legacy explicit cards-only mode preserves Direct')
+const diskProfile = (id: string, source: string) => JSON.stringify({ kind: 'out', id, name: id, version: 'Trojan', host: 'example.org', port: 443,
+  outbound: { type: 'trojan', server: 'example.org', server_port: 443, password: 'fixture' }, addedAt: 1, source })
+const publicOnlyDisk = readDisk(JSON.stringify({ profiles: [diskProfile('public-first', 'public')], settings: { routes: [], rest: 'direct' } }), x => x)
+ok(publicOnlyDisk.settings.rest === 'direct', 'a public-only saved library is never selected as the default personal path')
+const mixedDisk = readDisk(JSON.stringify({ profiles: [diskProfile('public-first', 'public'), diskProfile('personal-second', 'personal')], settings: { routes: [], rest: 'direct' } }), x => x)
+ok(mixedDisk.settings.rest === 'personal-second', 'migration selects the first usable personal profile, not the first saved catalog item')
 const added = { ...route, id: 'ext:test:other', name: 'Other', value: 'other.example.com', via: 'own' }
 const concurrent = { ...initial, routes: [...initial.routes, added] }
 ok(!settingsPatchCurrent({ routes: [] }, initial, concurrent), 'stale full routes cannot remove a concurrently added route')
