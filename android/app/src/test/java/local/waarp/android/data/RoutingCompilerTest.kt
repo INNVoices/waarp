@@ -53,6 +53,7 @@ class RoutingCompilerTest {
         assertTrue(AppSettings.fromJson(JSONObject("""{"ruDirect":true,"ruDirectExplicit":true}""")).ruDirect)
         val migratedDisk = AppData.fromJson(JSONObject(AppData(profiles = listOf(profile)).json().apply { put("settings", JSONObject("{}")) }.toString()))
         assertEquals(profile.id, migratedDisk.settings.defaultVia)
+        assertEquals(profile.id, migratedDisk.settings.lastWholeDeviceVia)
         val explicitDisk = AppData.fromJson(JSONObject(AppData(profiles = listOf(profile), settings = AppSettings(defaultViaExplicit = true)).json().toString()))
         assertEquals(DIRECT, explicitDisk.settings.defaultVia)
         assertFalse(oldImplicit.defaultViaExplicit)
