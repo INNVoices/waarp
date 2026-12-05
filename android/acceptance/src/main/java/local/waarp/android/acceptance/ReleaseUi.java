@@ -288,7 +288,7 @@ final class ReleaseUi {
             }
             ImeVisibility.Action action = readiness.observe(SystemClock.elapsedRealtime(), observed.targetWindowId, state);
             if (action == ImeVisibility.Action.DONE) return;
-            if (action == ImeVisibility.Action.REJECT_FOCUS || action == ImeVisibility.Action.TIMEOUT) break;
+            if (action == ImeVisibility.Action.REJECT_WINDOW || action == ImeVisibility.Action.TIMEOUT) break;
             if (action == ImeVisibility.Action.BACK) device.pressBack(); // at most once, never an edit/click retry
             long remaining = readiness.deadline - SystemClock.elapsedRealtime();
             if (remaining > 0) SystemClock.sleep(Math.min(100, remaining));
