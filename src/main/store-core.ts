@@ -77,7 +77,7 @@ export function migrate(raw: any, firstProfile?: string): Settings {
 export function assignFirstImportedProfile(settings: Settings, existing: Profile[], fresh: Profile[]): Settings {
   if (existing.some(p => (p.source === undefined || p.source === 'personal') && !p.revoked && !('subMissing' in p && p.subMissing)) || settings.restExplicit) return settings
   const first = fresh.find(p => (p.source === undefined || p.source === 'personal') && !p.revoked && !('subMissing' in p && p.subMissing))
-  return first ? { ...settings, rest: first.id } : settings
+  return first ? { ...settings, rest: first.id, allVia: first.id } : settings
 }
 
 export function normalizeProfile(p: Profile): Profile {
