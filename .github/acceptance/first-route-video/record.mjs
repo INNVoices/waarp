@@ -95,9 +95,6 @@ try {
   peer=spawn(engine,['run','-c',config],{stdio:['ignore','pipe','pipe']})
   for(const stream of [peer.stdout,peer.stderr]) stream.on('data',d=>{peerErrors=(peerErrors+d.toString()).slice(-7500)})
   await until('local peer',()=>new Promise(ok=>import('node:net').then(({connect})=>{const s=connect(vlessPort,'127.0.0.1');s.once('connect',()=>{s.destroy();ok(true)});s.once('error',()=>ok(false))})),10000)
-  const cdp=await page.context().newCDPSession(page)
-  const {windowId}=await cdp.send('Browser.getWindowForTarget')
-  await cdp.send('Browser.setWindowBounds',{windowId,bounds:{width:1216,height:812}})
   await page.locator('.shell').waitFor()
   const locale=await page.locator('html').getAttribute('lang')
   assert(['en','ru'].includes(locale))
@@ -149,7 +146,7 @@ try {
   await scene('closed',undefined,900)
   evidence.passed=true
 } catch(e) {
-  evidence.error=String(e);console.error(String(e))
+  evidence.error=String(e);console.error(e.stack ?? String(e))
   if(page){console.log((await page.locator('body').innerText().catch(()=>'' )).slice(-3500));evidence.lastState=await page.evaluate(async()=>{const s=await window.api.snapshot();return {phase:s.status.phase,routeCount:s.settings.routes.length,notices:s.notices.map(n=>n.title),last:s.status.error}}).catch(()=>null)}
   // Show only error classes and stage; an entire peer log may contain unrelated destinations.
   console.error('Test peer process exit',peer?.exitCode, 'peer logs bytes',peerErrors.length)
