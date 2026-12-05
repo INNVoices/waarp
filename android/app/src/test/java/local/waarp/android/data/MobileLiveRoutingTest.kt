@@ -100,6 +100,32 @@ class MobileLiveRoutingTest {
         assertTrue(MobileLiveRouting.guards(a.live!!, b.live!!).getValue(MobileLiveRouting.ROUTE_GUARD).contains("local.waarp.test"))
     }
 
+    @Test fun broadDirectFallbacksFollowExplicitSlotsAndSharedDns() {
+        val app = TrafficRoute("protected", "protected", "app", "com.example.browser", "one")
+        val data = initial.copy(routes = listOf(app), settings = AppSettings(ruDirect = true, lanDirect = true))
+        val first = compile(data)
+        val revoked = compile(data.copy(profiles = data.profiles.map { if (it.id == "one") it.copy(revoked = true) else it }), first)
+        compatible(first, revoked)
+        for (plan in listOf(first, revoked)) {
+            val node = JSONObject(plan.json)
+            val traffic = node.getJSONObject("route").getJSONArray("rules").objects()
+            val dns = node.getJSONObject("dns").getJSONArray("rules").objects()
+            fun index(rules: List<JSONObject>, tag: String) = rules.indexOfFirst { it.stringList("rule_set").contains(tag) }
+            for (tag in listOf("ra0", "xa0", "owner-guard")) {
+                assertTrue(index(traffic, tag) in 0 until index(traffic, "lan-direct"))
+                assertTrue(index(traffic, tag) in 0 until index(traffic, "ru-direct"))
+            }
+            val dnsRegion = index(dns, "ru-direct")
+            assertTrue(dns.indexOfFirst { it.stringList("rule_set").any { tag -> tag.startsWith("dns-") } } in 0 until dnsRegion)
+            assertTrue(dns.indexOfFirst { it.stringList("rule_set").any { tag -> tag.startsWith("system-dns-") } } in 0 until dnsRegion)
+        }
+        assertTrue(revoked.live!!.files.getValue("xa0").contains(app.match))
+        val missing = compile(data.copy(settings = data.settings.copy(defaultVia = "missing")), first)
+        for (tag in listOf("ru-direct", "lan-direct")) {
+            assertEquals(0, JSONObject(missing.live!!.files.getValue(tag)).getJSONArray("rules").length())
+        }
+    }
+
     @Test fun missingOrRevokedPathsRejectTrafficAndDnsRatherThanSelectingDirect() {
         val a = compile(initial)
         val b = compile(initial.copy(profiles = initial.profiles.map { if (it.id == "one") it.copy(revoked = true) else it }), a)

@@ -566,17 +566,13 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
     // R1.1: Waarp's own TUN service pair never goes direct (direct -> TUN recursion); before the private/LAN rule
     serviceGuardRule()
   ]
-  if (s.lanDirect) rules.push({ ip_is_private: true, outbound: DIRECT })
   if (o.selfExe) rules.push({ process_path: [o.selfExe], outbound: DIRECT })
   const dnsRules: Record<string, unknown>[] = []
   const slotMode = !!(o.selectors && o.slots)
   const files: Record<string, string> = {}
   const sets: string[] = []
-  // HOTFIX-RUNTIME-01 C: "Russian sites direct" is a global bypass: it wins over app and card routes, and its DNS stays local first
-  if (s.ruDirect && !slotMode) {
-    rules.push({ domain_suffix: RU_DIRECT, outbound: DIRECT })
-    dnsRules.push({ domain_suffix: RU_DIRECT, server: 'local' })
-  }
+  // Broad bypasses are fallbacks, not permission to override an explicit card.
+  // An unavailable default tunnel must not activate either bypass.
 
   if (slotMode) {
     const set = (tag: string, list: Record<string, unknown>[]) => { sets.push(tag); files[tag] = JSON.stringify({ version: 3, rules: list }) }
@@ -586,9 +582,7 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
     set('apply-guard', [])
     rules.push({ rule_set: ['apply-guard'], action: 'reject' })
     dnsRules.push({ rule_set: ['apply-guard'], rule_set_ip_cidr_match_source: true, action: 'reject' })
-    set('bypass-ru', s.ruDirect ? [{ domain_suffix: RU_DIRECT }] : [])
-    rules.push({ rule_set: ['bypass-ru'], outbound: DIRECT })
-    dnsRules.push({ rule_set: ['bypass-ru'], server: 'local' })
+    set('bypass-ru', s.ruDirect && rest !== BLOCK ? [{ domain_suffix: RU_DIRECT }] : [])
     const appSet = (r: Route): Record<string, unknown>[] => {
       const p = appPatterns(r)
       const m: Record<string, unknown> = {}
@@ -653,6 +647,8 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
     if (exact.length) m.process_path = exact
     if (regex.length) m.process_path_regex = regex
     rules.push(...noV6(m, o.selectors ? outR(list[0]) : key), { ...m, outbound: tag })
+    const dns = o.selectors ? viaDns(key, dnsR(list[0])) : dnsR(list[0])
+    dnsRules.push(dns === BLOCK ? { ...m, action: 'reject' } : { ...m, server: dns })
   }
   if (!slotMode) for (const kind of ['custom', 'list', 'preset'] as const) {
     for (const [key, list] of byTarget(act.filter(r => r.kind === kind))) {
@@ -667,6 +663,16 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
       if (domains.length && dns === BLOCK) dnsRules.push({ domain_suffix: domains, action: 'reject' })
       else if (domains.length) dnsRules.push({ domain_suffix: domains, server: dns })
     }
+  }
+  // All explicit app and destination cards (including reject) precede LAN/region.
+  // Keep the LAN decision inside TUN so a private destination is still attributable.
+  if (s.lanDirect && rest !== BLOCK) rules.push({ ip_is_private: true, outbound: DIRECT })
+  if (slotMode) {
+    rules.push({ rule_set: ['bypass-ru'], outbound: DIRECT })
+    dnsRules.push({ rule_set: ['bypass-ru'], server: 'local' })
+  } else if (s.ruDirect && rest !== BLOCK) {
+    rules.push({ domain_suffix: RU_DIRECT, outbound: DIRECT })
+    dnsRules.push({ domain_suffix: RU_DIRECT, server: 'local' })
   }
   if (rest === BLOCK && !slotMode) dnsRules.push({ action: 'reject' })
   // G: everything else over an IPv4-only rest path: IPv6 is rejected, not leaked Direct
@@ -741,8 +747,7 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
       auto_route: true,
       // The pinned core exempts itself from its temporary DNS filter. This is not a persistent kill switch.
       strict_route: true,
-      stack: 'mixed',
-      ...(s.lanDirect ? { route_exclude_address: PRIVATE } : {})
+      stack: 'mixed'
     }],
     endpoints: nativeUsed.flatMap(p => (p.kind === 'awg' ? [endpoint(p)] : p.kind === 'openvpn' ? [{ ...p.endpoint, tag: tagOf(p.id) }] : [])),
     outbounds: [

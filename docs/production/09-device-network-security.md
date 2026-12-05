@@ -8,7 +8,7 @@
 
 - **title:** Определить защищённый маршрут на обеих платформах и провести миграцию.
 - **priority:** P0
-- **status:** `ready`
+- **status:** `in_progress`
 - **Dependencies:** нет
 - **Files:** `src/main/awg.ts`, `src/main/store-core.ts`, `android/app/src/main/java/local/waarp/android/data/RoutingCompiler.kt`, `android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt`, `test/routing-dns-priority.check.ts`.
 - **Change:** Первый импорт личного VPN-профиля, отсутствие валидного профиля, старое значение без признака явного выбора, несколько личных профилей и отдельный разрешённый Direct. Исправить порядок региональных и локальных исключений, DNS и назначения приложения в обычной и динамической конфигурации. Ревью с NET-001 по общим таблицам; синхронизировать смысл с его владельцем.

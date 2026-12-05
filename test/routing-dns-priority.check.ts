@@ -27,13 +27,13 @@ function matches(rule: any, host: string, exe: string): boolean {
   }
   return rule.invert ? !result : result
 }
-function resolve(routes: Route[], host: string, exe = '', reversedLibrary = false): string {
-  const settings = { ...common, routes }
+function resolve(routes: Route[], host: string, exe = '', reversedLibrary = false, overrides: Partial<Settings> = {}): string {
+  const settings = { ...common, routes, ...overrides }
   const runtime = buildRuntime(reversedLibrary ? [...profiles].reverse() : profiles, settings,
     { api: { port: 1, secret: 'fixture' }, selectors: true, slots: planSlots(settings), preload: profiles.map(p => p.id) })
   for (const rule of runtime.cfg.dns.rules as any[]) {
     const tag = rule.rule_set?.[0]
-    if (!tag || !(tag.startsWith('dn-') || tag.startsWith('rest-dns-'))) continue
+    if (!tag || !(tag.startsWith('dn-') || tag.startsWith('rest-dns-') || tag === 'bypass-ru')) continue
     if (JSON.parse(runtime.files[tag]).rules.some((entry: any) => matches(entry, host, exe))) return rule.action === 'reject' ? 'blocked' : rule.server
   }
   return runtime.cfg.dns.final
@@ -50,6 +50,25 @@ for (const reverseLibrary of [false, true]) {
 const app: Route = { id: 'app', kind: 'app', name: 'App', exe: 'C:\\App\\app.exe', on: true, via: 'first-import' }
 assert.equal(resolve([broad, app], 'sub.example.org', app.exe), 'dns-first-import', 'app policy precedes domain policy')
 assert.equal(resolve([broad, { ...app, on: false }], 'sub.example.org', app.exe), 'dns-second-import')
+// DSEC-001: evaluate the actual generated rule order, including broad Direct.
+const bypass = { ruDirect: true, lanDirect: true }
+assert.equal(resolve([app], 'example.ru', app.exe, false, bypass), 'dns-first-import')
+assert.equal(resolve([{ ...app, via: 'missing' }], 'example.ru', app.exe, false, bypass), 'blocked')
+assert.equal(resolve([{ ...app, via: 'direct' }], 'example.ru', app.exe, false, bypass), 'local')
+assert.equal(resolve([route('region-card', 'example.ru', 'second-import')], 'example.ru', '', false, bypass), 'dns-second-import')
+assert.equal(resolve([], 'example.ru', '', false, bypass), 'local')
+assert.equal(resolve([], 'example.ru', '', false, { ...bypass, rest: 'missing' }), 'blocked')
+for (const slots of [false, true]) {
+  const settings = { ...common, ...bypass, routes: [app] }
+  const runtime = buildRuntime(profiles, settings, { api: { port: 1, secret: 'fixture' },
+    ...(slots ? { selectors: true, slots: planSlots(settings) } : {}) })
+  const rules = runtime.cfg.route.rules as any[]
+  const appIndex = rules.findIndex(r => slots ? r.rule_set?.[0] === 'ra0' : r.process_path?.includes(app.exe))
+  const lan = rules.findIndex(r => r.ip_is_private)
+  const region = rules.findIndex(r => slots ? r.rule_set?.[0] === 'bypass-ru' : r.domain_suffix?.includes('ru'))
+  assert(appIndex >= 0 && appIndex < lan && appIndex < region)
+  assert(!('route_exclude_address' in runtime.cfg.inbounds.find(i => i.type === 'tun')!))
+}
 const overlapping = [route('deep', 'deep.sub.example.org', 'direct'), narrow, broad,
   route('other', 'other.example.org', 'missing'), route('same', 'sub.example.org', 'second-import')]
 for (let i = 0; i < overlapping.length; i++) {
@@ -69,5 +88,5 @@ try {
   const bytes = Object.values(runtime.files).reduce((total, body) => total + Buffer.byteLength(body), 0)
   assert(bytes < 6 * 1024 * 1024, 'a 50k list must not be copied into every later unrelated DNS rule')
   assert(!runtime.files['dn-p-second-import'].includes('large.example'), 'unrelated suffixes need no exclusions')
-  console.log(`routing-dns-priority: 37 semantic decisions PASS; 50k-domain + 200-card runtime ${bytes} bytes, ${Math.round(performance.now() - began)}ms`)
+  console.log(`routing-dns-priority: semantic decisions PASS; 50k-domain + 200-card runtime ${bytes} bytes, ${Math.round(performance.now() - began)}ms`)
 } finally { setListResolver(() => []) }

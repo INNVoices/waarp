@@ -43,6 +43,31 @@ class RoutingCompilerTest {
         assertEquals("p-site", rules[site].getString("outbound"))
     }
 
+    @Test fun explicitCardsAndSharedDnsPrecedeBroadDirectFallbacks() {
+        val app = route("protected", "app", "app", "com.example.browser")
+        for (profile in listOf(proxy("app"), proxy("app", revoked = true))) {
+            val node = config(AppData(profiles = listOf(profile), routes = listOf(app),
+                settings = AppSettings(ruDirect = true, lanDirect = true)))
+            val traffic = routeRules(node)
+            val dns = dnsRules(node)
+            val appRule = traffic.indexOfFirst { it.stringList("package_name") == listOf(app.match) }
+            val appDns = dns.indexOfFirst { it.stringList("package_name") == listOf(app.match) }
+            val lan = traffic.indexOfFirst { it.optBoolean("ip_is_private") }
+            val region = traffic.indexOfFirst { it.stringList("domain_suffix").contains("ru") }
+            val regionDns = dns.indexOfFirst { it.stringList("domain_suffix").contains("ru") }
+            assertTrue(appRule >= 0 && appRule < lan && appRule < region)
+            assertTrue(appDns >= 0 && appDns < regionDns)
+            assertTrue(dns.indexOfFirst { it.stringList("package_name_regex").isNotEmpty() } in 0 until regionDns)
+            assertEquals(if (profile.revoked) "reject" else "p-app",
+                traffic[appRule].optString(if (profile.revoked) "action" else "outbound"))
+            assertEquals(if (profile.revoked) "reject" else "dns-app",
+                dns[appDns].optString(if (profile.revoked) "action" else "server"))
+        }
+        val unavailable = config(AppData(settings = AppSettings(defaultVia = "missing", ruDirect = true, lanDirect = true)))
+        assertFalse(routeRules(unavailable).any { it.optBoolean("ip_is_private") || it.stringList("domain_suffix").contains("ru") })
+        assertFalse(dnsRules(unavailable).any { it.stringList("domain_suffix").contains("ru") })
+    }
+
     @Test fun missingPrimaryAndMissingDefaultAreExplicitlyRejectedForDnsAndTraffic() {
         val node = config(AppData(routes = listOf(route("gone", "deleted")), settings = AppSettings(defaultVia = "deleted", lanDirect = false)))
         val targeted = routeRules(node).first { it.stringList("domain_suffix") == listOf("gone.example.test") }
