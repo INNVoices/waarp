@@ -140,7 +140,7 @@ class PreparationChecks(unittest.TestCase):
         recorder, proof = self.successful(overrides={"global-events-enabled": (0, "X")})
         self.assertEqual("X", proof["globalBefore"]["eventsEnabled"])
         self.assertEqual("X", proof["globalAfter"]["eventsEnabled"])
-        self.assertEqual(0, proof["instanceBefore"]["eventsEnabled"] == "0")
+        self.assertEqual("0", proof["instanceBefore"]["eventsEnabled"])
         self.assertTrue(PREP.validate_report(self.report, 16384)["passed"])
         self.assertFalse(any("set_event" in row["arguments"][-1] or "events/enable" in row["arguments"][-1]
                              and "instances/" not in row["arguments"][-1] for row in recorder.records))
@@ -242,6 +242,7 @@ class PreparationChecks(unittest.TestCase):
     def test_proof_rejects_tampered_instance_name(self):
         _, proof = self.successful()
         proof["instanceName"] = "foreign"
+        proof["instancePath"] = proof["tracefsRoot"] + "/instances/foreign"
         self.report.write_text(json.dumps(proof))
         with self.assertRaisesRegex(ValueError, "Unallowlisted tracefs instance identity"):
             PREP.validate_report(self.report, 16384)
