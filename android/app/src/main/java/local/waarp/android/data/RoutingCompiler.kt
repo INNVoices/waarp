@@ -20,7 +20,7 @@ object RoutingCompiler {
     const val LIVE_PROFILE_LIMIT = 64
     const val LIVE_ENDPOINT_LIMIT = 16
     private const val BLOCK = "__block"
-    private val ruDomains = listOf("ru", "su", "xn--p1ai")
+    private val ruDomains = listOf("ru", "xn--p1ai", "su", "yandex.net", "yastatic.net", "vk.com", "userapi.com", "mail.ru", "gosuslugi.ru", "sberbank.ru", "tinkoff.ru", "tbank.ru", "ozon.ru", "wildberries.ru", "avito.ru")
 
     /** Android 10/11 may attribute system resolver sockets to netd, not their requesting app.
      * Never guess an app UID or silently let its DNS escape through the physical resolver. */
