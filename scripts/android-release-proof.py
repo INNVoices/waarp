@@ -83,7 +83,7 @@ def validate_device(directory, mode, installed, duration=7200, interval=15, *, e
     source = one(evidence, f"release-{kind}.json")
     summary = json.loads(source.read_text())
     require(summary["schemaVersion"] == 1 and summary["mode"] == kind, "Wrong release evidence schema/mode.")
-    require(summary.get("ftraceInstance", "") == ftrace_preparation.get("instanceName", ""),
+    require(summary.get("ftraceInstance", "") == (ftrace_preparation.get("instanceName") or ""),
             "Device foreground trace does not use the prepared private tracefs instance.")
     true_fields(summary, ("passed", "independentUid"))
     require(summary["targetPackage"] == APP and summary["probePackage"] == PROBE and summary["targetDebuggable"] is False,
