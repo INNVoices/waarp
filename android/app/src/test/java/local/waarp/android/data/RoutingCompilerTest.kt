@@ -30,6 +30,23 @@ class RoutingCompilerTest {
     private fun routeRules(node: JSONObject) = node.getJSONObject("route").getJSONArray("rules").objects()
     private fun dnsRules(node: JSONObject) = node.getJSONObject("dns").getJSONArray("rules").objects()
 
+    @Test fun protectedAppRoutePrecedesRegionalAndLanDirectExceptions() {
+        val data = AppData(profiles = listOf(proxy("app")), routes = listOf(
+            route("browser", "app", "app", "com.example.browser")),
+            settings = AppSettings(ruDirect = true, lanDirect = true))
+        val node = config(data)
+        val routes = routeRules(node)
+        val app = routes.indexOfFirst { it.stringList("package_name") == listOf("com.example.browser") }
+        val lan = routes.indexOfFirst { it.optBoolean("ip_is_private") }
+        val region = routes.indexOfFirst { it.stringList("domain_suffix") == listOf("ru", "su", "xn--p1ai") }
+        assertTrue("app route must precede LAN direct", app >= 0 && app < lan)
+        assertTrue("app route must precede regional direct", app >= 0 && app < region)
+        val dns = dnsRules(node)
+        val appDns = dns.indexOfFirst { it.stringList("package_name") == listOf("com.example.browser") }
+        val regionDns = dns.indexOfFirst { it.stringList("domain_suffix") == listOf("ru", "su", "xn--p1ai") }
+        assertTrue("app DNS must precede regional local DNS", appDns >= 0 && appDns < regionDns)
+    }
+
     @Test fun appRulesPrecedeAddressAndPresetRulesRegardlessOfCreationOrder() {
         val data = AppData(profiles = listOf(proxy("app"), proxy("site"), proxy("service")), routes = listOf(
             route("preset", "service", "preset", "youtube"), route("site", "site", match = "youtube.com"),
