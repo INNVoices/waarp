@@ -30,6 +30,23 @@ class RoutingCompilerTest {
     private fun routeRules(node: JSONObject) = node.getJSONObject("route").getJSONArray("rules").objects()
     private fun dnsRules(node: JSONObject) = node.getJSONObject("dns").getJSONArray("rules").objects()
 
+    @Test fun firstPersonalImportSelectsDefaultUnlessDirectWasExplicitlyChosen() {
+        val profile = proxy("first")
+        val fresh = AppData().withFirstPersonalImport(listOf(profile))
+        assertEquals(profile.id, fresh.settings.defaultVia)
+        assertFalse(fresh.settings.defaultViaExplicit)
+        val explicitDirect = AppData(settings = AppSettings(defaultViaExplicit = true)).withFirstPersonalImport(listOf(profile))
+        assertEquals(DIRECT, explicitDirect.settings.defaultVia)
+        val later = AppData(profiles = listOf(proxy("existing"))).withFirstPersonalImport(listOf(profile))
+        assertEquals(DIRECT, later.settings.defaultVia)
+        val oldImplicit = AppSettings.fromJson(JSONObject("""{"defaultVia":"direct"}"""))
+        assertFalse(oldImplicit.defaultViaExplicit)
+        val oldTunnel = AppSettings.fromJson(JSONObject("""{"defaultVia":"legacy-profile"}"""))
+        assertTrue(oldTunnel.defaultViaExplicit)
+        val persisted = AppSettings.fromJson(JSONObject(AppSettings(defaultViaExplicit = true).json().toString()))
+        assertTrue(persisted.defaultViaExplicit)
+    }
+
     @Test fun appRulesPrecedeAddressAndPresetRulesRegardlessOfCreationOrder() {
         val data = AppData(profiles = listOf(proxy("app"), proxy("site"), proxy("service")), routes = listOf(
             route("preset", "service", "preset", "youtube"), route("site", "site", match = "youtube.com"),
