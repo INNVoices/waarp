@@ -12,8 +12,15 @@ const wrapper = { pid: 10, ppid: 1, started: '2026-11-21T10:00:00.0000000Z', exe
 const main = { pid: 11, ppid: 10, started: '2026-11-21T10:00:01.0000000Z', exe: root + '\\temp\\bundle\\Waarp.exe' }
 const settings = { tray: false, notify: false, autoConnect: false, autostart: false, rest: 'direct', groups: [], routes: [] }
 const profile = { id: 'synthetic-id', kind: 'vless', name: 'Portable lifecycle loopback', host: '127.0.0.1', port: 9 }
-const state = (expectedId = profile.id) => ({ status: { startup: 'ready', phase: 'off', open: false },
-  settings: { ...structuredClone(settings), rest: expectedId === null ? 'direct' : expectedId }, profiles: expectedId === null ? [] : [profile] })
+// Distinguish an omitted argument (the restored-profile fixture) from an
+// explicitly supplied undefined (the empty first-launch fixture). A default
+// parameter collapses both calls and used to seed synthetic-id on first launch.
+const state = (...args) => {
+  const expectedId = args.length === 0 ? profile.id : args[0]
+  return { status: { startup: 'ready', phase: 'off', open: false },
+    settings: { ...structuredClone(settings), rest: expectedId == null ? 'direct' : expectedId },
+    profiles: expectedId == null ? [] : [profile] }
+}
 const paths = { temp: root + '\\temp', userData: root + '\\user-data', portable: wrapper.exe, version: '1.0.0' }
 const identity = () => ({ pid: main.pid, execPath: main.exe, resourcesPath: root + '\\temp\\bundle\\resources',
   appPath: root + '\\temp\\bundle\\resources\\app.asar', portableFile: wrapper.exe,
@@ -71,6 +78,7 @@ test('restored state must preserve the exact synthetic identity while VPN stays 
 })
 
 test('first launch remains Direct; first personal import becomes the whole-device route', () => {
+  assert.doesNotThrow(() => assertState(state(undefined), undefined))
   assert.doesNotThrow(() => assertState(state(null), undefined))
   assert.doesNotThrow(() => assertState(state(profile.id), profile.id))
   assert.throws(() => assertState({ ...state(profile.id), settings: { ...settings, rest: 'direct' } }, profile.id))
