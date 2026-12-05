@@ -100,6 +100,13 @@ class MobileLiveRoutingTest {
         assertTrue(MobileLiveRouting.guards(a.live!!, b.live!!).getValue(MobileLiveRouting.ROUTE_GUARD).contains("local.waarp.test"))
     }
 
+    @Test fun explicitRegionalDirectUsesTheSameDomainSetAsDesktop() {
+        val data = initial.copy(settings = AppSettings(ruDirect = true, ruDirectExplicit = true))
+        val plan = compile(data)
+        val rules = JSONObject(plan.live!!.files.getValue("ru-direct")).getJSONArray("rules").getJSONObject(0)
+        assertEquals(listOf("ru", "xn--p1ai", "su", "yandex.net", "yastatic.net", "vk.com", "userapi.com", "mail.ru", "gosuslugi.ru", "sberbank.ru", "tinkoff.ru", "tbank.ru", "ozon.ru", "wildberries.ru", "avito.ru"), rules.stringList("domain_suffix"))
+    }
+
     @Test fun broadDirectFallbacksFollowExplicitSlotsAndSharedDns() {
         val app = TrafficRoute("protected", "protected", "app", "com.example.browser", "one")
         val data = initial.copy(routes = listOf(app), settings = AppSettings(ruDirect = true, ruDirectExplicit = true, lanDirect = true))
