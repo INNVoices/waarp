@@ -430,6 +430,11 @@ def verify_instance_idle(prefix, preparation_report, postflight_report, recorder
         record.update(passed=True, disposition="4 KiB guest has no private tracefs instance")
         postflight_report.write_text(json.dumps(record, indent=2) + "\n")
         return record
+    if proof.get("tracefsSupported") is False:
+        record.update(passed=True, tracefsSupported=False,
+                      disposition="Scheduler tracing unsupported by this kernel; no tracefs instance was created or modified")
+        postflight_report.write_text(json.dumps(record, indent=2) + "\n")
+        return record
     root, name = proof["tracefsRoot"], proof["instanceName"]
     path = _instance_path(root, name)
     require(path == proof["instancePath"] and proof.get("instanceCreated") is True,
@@ -483,11 +488,18 @@ def validate_postflight(postflight_report, preparation_report):
     require(record.get("schemaVersion") == 1 and record.get("passed") is True
             and record.get("applicable") is bool(proof.get("applicable"))
             and record.get("instanceName") == proof.get("instanceName")
-            and record.get("instancePath") == proof.get("instancePath"),
+            and record.get("instancePath") == proof.get("instancePath")
+            and record.get("tracefsSupported", proof.get("tracefsSupported", True)) == proof.get("tracefsSupported", True),
             "Postflight proof does not match the prepared private instance")
     if not proof.get("applicable"):
         require(record.get("commands") == [], "A 4 KiB guest must not run private tracefs postflight commands")
         return {"passed": True, "applicable": False, "disposition": "No private instance"}
+    if proof.get("tracefsSupported") is False:
+        require(record.get("commands") == [] and record.get("tracefsSupported") is False
+                and record.get("instanceName") is None and record.get("instancePath") is None,
+                "Unsupported tracing postflight must not claim an instance or perform tracefs operations")
+        return {"passed": True, "applicable": True, "supported": False,
+                "disposition": "No tracefs instance was created because required scheduler events are absent"}
     path = proof["instancePath"]
     plan = [
         ("postflight-tracing-on", "cat " + path + "/tracing_on", 0),
