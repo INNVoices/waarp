@@ -2,6 +2,8 @@
 
 This directory contains optional installation helpers for the published Waarp previews. [User installation guide](../INSTALL.md).
 
+For directory descriptions, platform licenses, icons and the public test, see [Waarp preview information for editors](preview-listing.md).
+
 ## Files and status
 
 | File | Purpose | Verification status |
