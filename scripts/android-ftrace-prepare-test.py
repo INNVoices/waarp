@@ -170,6 +170,7 @@ class PreparationChecks(unittest.TestCase):
         self.assertFalse(proof["globalMutated"])
 
     def test_missing_scheduler_events_can_skip_only_performance_tracing_without_mutation(self):
+        self.image()
         recorder = FakeRecorder(self.directory, overrides={"available-sched-switch": (1, "")})
         proof = PREP.prepare(PREFIX, self.report, 16384, True, recorder, allow_missing_events=True)
         self.assertTrue(proof["passed"])
