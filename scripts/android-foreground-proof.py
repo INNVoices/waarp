@@ -87,8 +87,9 @@ def trace_start_proof(evidence, summary, observed):
                      f"{observed['startedElapsedMs']}.perfetto-trace")
     require(trace.get("remotePath") == expected_path, "Trace start path does not belong to this foreground scope.")
     help_text, help_exit = command_result(evidence, phase, "trace-help", "perfetto --help")
-    require(help_exit == trace.get("helpExitCode") == 0 and help_text.strip()
-            and "--txt" in help_text and "-c" in help_text and "-o" in help_text,
+    require(help_exit == trace.get("helpExitCode") == 0 and help_text.strip(),
+            "Trace help command did not complete successfully.")
+    require("--txt" in help_text and "-c" in help_text and "-o" in help_text,
             "Trace CLI does not prove text-proto config support.")
     supports_wait = "--background-wait" in help_text
     mode = "--background-wait" if supports_wait else "--background"
@@ -97,6 +98,8 @@ def trace_start_proof(evidence, summary, observed):
     instance_name = summary.get("ftraceInstance", "")
     require(trace.get("instanceName") == instance_name,
             "Foreground trace does not target the prepared private tracefs instance.")
+    require(trace.get("maxDurationMs") == 180000 and trace.get("bufferBytes") == 16 * 1024 * 1024,
+            "Trace limits differ from the fixed capture config.")
     config_file = f"foreground-{phase}-trace.pbtx"
     config_path = f"/sdcard/Android/data/{PROBE}/files/release-acceptance/{config_file}"
     config = one(evidence, config_file).read_bytes()
