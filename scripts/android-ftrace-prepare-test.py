@@ -169,6 +169,24 @@ class PreparationChecks(unittest.TestCase):
         self.assertFalse(proof["instanceCreated"])
         self.assertFalse(proof["globalMutated"])
 
+    def test_missing_scheduler_events_can_skip_only_performance_tracing_without_mutation(self):
+        recorder = FakeRecorder(self.directory, overrides={"available-sched-switch": (1, "")})
+        proof = PREP.prepare(PREFIX, self.report, 16384, True, recorder, allow_missing_events=True)
+        self.assertTrue(proof["passed"])
+        self.assertFalse(proof["tracefsSupported"])
+        self.assertEqual(["sched/sched_switch"], proof["unsupportedEvents"])
+        self.assertFalse(proof["instanceCreated"])
+        self.assertFalse(proof["mutationAttempted"])
+        checked = PREP.validate_report(self.report, 16384)
+        self.assertTrue(checked["passed"])
+        self.assertFalse(checked["supported"])
+        self.assertIsNone(checked["instanceName"])
+        self.assertFalse(any("mkdir " in row["arguments"][-1] or " > " in row["arguments"][-1]
+                             for row in recorder.records))
+        postflight = PREP.verify_instance_idle(PREFIX, self.report, self.postflight)
+        self.assertTrue(postflight["passed"])
+        self.assertFalse(PREP.validate_postflight(self.postflight, self.report)["supported"])
+
     def test_active_global_perfetto_session_is_refused_before_instance_creation(self):
         recorder = FakeRecorder(self.directory, overrides={"perfetto-service-state": (0, ACTIVE_SERVICE)})
         with self.assertRaisesRegex(ValueError, "session is active or armed"):
