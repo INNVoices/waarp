@@ -164,6 +164,15 @@ final class ReleaseUi {
         throw new AssertionError("vpn_stop_ui_or_network_timeout");
     }
 
+    void waitVpnAbsent(TrafficProbe probe, long timeoutMs) {
+        long deadline = SystemClock.elapsedRealtime() + timeoutMs;
+        while (SystemClock.elapsedRealtime() < deadline) {
+            if (!probe.vpnActive()) return;
+            SystemClock.sleep(100);
+        }
+        throw new AssertionError("vpn_did_not_stop_after_last_profile_deleted");
+    }
+
     void rename(String oldName, String newName) {
         navigate("Туннели"); click(oldName); click("Переименовать");
         waitText("Название туннеля", 10000);
