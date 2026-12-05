@@ -124,6 +124,9 @@ def command_plan(proof):
         ("instance-current-tracer", "cat " + path + "/current_tracer", 0),
         ("instance-events-enabled", "cat " + path + "/events/enable", 0),
     ])
+    if proof["instanceBefore"]["eventsEnabled"] != "0":
+        plan.append(("instance-events-disable", "printf '%s\\n' 0 > " + path + "/events/enable", 0))
+    plan.append(("instance-events-disabled", "cat " + path + "/events/enable", 0))
     if proof["instanceSubBufferBeforeKb"] == 4:
         plan.append(("instance-subbuffer-write", "printf '%s\\n' 16 > " + path + "/buffer_subbuf_size_kb", 0))
     plan.extend([
@@ -241,14 +244,25 @@ def prepare(prefix, report_path, expected_page_size, disposable_emulator, record
         }
         require(instance_before["subBufferKb"] in (4, 16), "Unexpected private-instance geometry; do not guess")
         require(instance_before["tracingOn"] == "0" and instance_before["currentTracer"] == "nop"
-                and instance_before["eventsEnabled"] == "0",
-                "The newly created private tracefs instance is not empty and idle")
-        if instance_before["subBufferKb"] == 4:
-            record["geometryMutationAttempted"] = True
+                and instance_before["eventsEnabled"] in ("0", "X"),
+                "The newly created private tracefs instance is recording or has an unknown event state")
+        record["instanceEventsMutationAttempted"] = instance_before["eventsEnabled"] != "0"
+        record["instanceEventsMutated"] = False
+        if record["instanceEventsMutationAttempted"]:
+            code, output = execute("instance-events-disable",
+                                   "printf '%s\\n' 0 > " + path + "/events/enable")
+            require(code == 0 and output == "", "Could not disable inherited events in the private tracefs instance")
+            record["instanceEventsMutated"] = True
+        record["instanceEventsAfterDisable"] = read("instance-events-disabled", "cat " + path + "/events/enable")
+        require(record["instanceEventsAfterDisable"] == "0", "Private tracefs events were not disabled before resize")
+        record["geometryMutationAttempted"] = instance_before["subBufferKb"] == 4
+        record["geometryMutated"] = False
+        if record["geometryMutationAttempted"]:
             code, output = execute("instance-subbuffer-write",
                                    "printf '%s\\n' 16 > " + path + "/buffer_subbuf_size_kb")
             require(code == 0 and output == "", "Private tracefs sub-buffer write failed")
-            record["mutated"] = True
+            record["geometryMutated"] = True
+        record["mutated"] = record["instanceEventsMutated"] or record["geometryMutated"]
         record["instanceSubBufferBeforeKb"] = instance_before["subBufferKb"]
         record["instanceSubBufferAfterKb"] = number(read("instance-subbuffer-after", "cat " + path + "/buffer_subbuf_size_kb"),
                                                        "private sub-buffer readback")
@@ -309,15 +323,20 @@ def validate_report(path, expected_page_size):
                 "Missing private tracefs instance or global non-mutation proof")
         before = proof["instanceBefore"]
         require(before["subBufferKb"] == proof["instanceSubBufferBeforeKb"] in (4, 16)
-                and before["tracingOn"] == "0" and before["currentTracer"] == "nop" and before["eventsEnabled"] == "0"
+                and before["tracingOn"] == "0" and before["currentTracer"] == "nop"
+                and before["eventsEnabled"] in ("0", "X")
+                and proof["instanceEventsMutationAttempted"] is (before["eventsEnabled"] != "0")
+                and proof["instanceEventsMutated"] is (before["eventsEnabled"] != "0")
+                and proof["instanceEventsAfterDisable"] == "0"
                 and proof["perfettoServiceState"] == {"supportsTracingSessions": True, "numSessions": 0,
                                                       "numSessionsStarted": 0, "listedSessions": 0}
                 and proof["perfettoClientPids"] == "" and proof["atraceClientPids"] == ""
                 and all(proof[key] in ("", "0") for key in ("atraceUserInitiated", "atraceTags", "atraceApps")),
                 "The private instance was not empty or a global tracer was active")
-        require(proof["mutated"] is (before["subBufferKb"] == 4)
-                and proof["geometryMutationAttempted"] is (before["subBufferKb"] == 4),
-                "Private geometry mutation does not match the observed starting value")
+        require(proof["geometryMutated"] is (before["subBufferKb"] == 4)
+                and proof["geometryMutationAttempted"] is (before["subBufferKb"] == 4)
+                and proof["mutated"] is (proof["instanceEventsMutated"] or proof["geometryMutated"]),
+                "Private tracefs mutations do not match the observed starting state")
         plan = command_plan(proof)
     commands = proof["commands"]
     observed, prefix = IMAGE.validate_commands(commands, path.parent / "ftrace-preparation-commands", plan,
@@ -342,7 +361,8 @@ def validate_report(path, expected_page_size):
                 and observed["global-events-enabled"] == proof["globalBefore"]["eventsEnabled"]
                 and number(observed["instance-subbuffer-before"], "instance sub-buffer") == proof["instanceBefore"]["subBufferKb"]
                 and observed["instance-tracing-on"] == "0" and observed["instance-current-tracer"] == "nop"
-                and observed["instance-events-enabled"] == "0"
+                and observed["instance-events-enabled"] == proof["instanceBefore"]["eventsEnabled"]
+                and observed["instance-events-disabled"] == "0"
                 and number(observed["instance-subbuffer-after"], "instance readback") == 16
                 and number(observed["page-size-after"], "page-size readback") == 16384
                 and number(observed["global-subbuffer-after"], "global readback") == proof["globalAfter"]["subBufferKb"]
@@ -350,7 +370,9 @@ def validate_report(path, expected_page_size):
                 and observed["global-current-tracer-after"] == proof["globalAfter"]["currentTracer"]
                 and observed["global-events-enabled-after"] == proof["globalAfter"]["eventsEnabled"],
                 "Raw private-instance or global non-mutation observations disagree")
-        if proof["mutated"]:
+        if proof["instanceEventsMutated"]:
+            require(observed["instance-events-disable"] == "", "Unexpected private-instance event disable output")
+        if proof["geometryMutated"]:
             require(observed["instance-subbuffer-write"] == "", "Unexpected private-instance geometry write output")
     return {"passed": True, "reportSha256": hashlib.sha256(raw).hexdigest(), "applicable": proof["applicable"],
             "mutated": proof["mutated"], "globalMutated": False,
