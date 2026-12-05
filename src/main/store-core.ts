@@ -56,6 +56,7 @@ export function migrate(raw: any, firstProfile?: string): Settings {
       notify: typeof raw.notify === 'boolean' ? raw.notify : DEFAULTS.notify
     }
   }
+  const hasExplicitMode = raw?.mode === 'only' || raw?.mode === 'all'
   const only = (raw?.mode ?? 'only') === 'only'
   const server = raw?.profileId ?? firstProfile ?? 'direct'
   const via = only ? server : 'direct'
@@ -64,7 +65,7 @@ export function migrate(raw: any, firstProfile?: string): Settings {
     ...(raw?.presets ?? []).map((p: any) => ({ id: 'preset:' + p, kind: 'preset', name: p, preset: p, via: server, on: true })),
     ...(raw?.custom ?? []).map((c: any) => ({ id: 'custom:' + c, kind: 'custom', name: c, value: c, via: server, on: true }))
   ]
-  return { ...DEFAULTS, rest: only ? 'direct' : server, restExplicit: true, routes, dnsAll: !!raw?.dnsAll, tray: raw?.tray ?? true, autoConnect: !!raw?.autoConnect }
+  return { ...DEFAULTS, rest: only ? (hasExplicitMode ? 'direct' : server) : server, restExplicit: hasExplicitMode, routes, dnsAll: !!raw?.dnsAll, tray: raw?.tray ?? true, autoConnect: !!raw?.autoConnect }
 }
 
 /** First personal import selects the default whole-device path only while the user has not explicitly chosen one. */
