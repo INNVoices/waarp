@@ -49,6 +49,9 @@ class FakeRecorder:
             "build-type": (0, "userdebug"), "observer-uid": (0, str(self.uid)),
             "page-size-before": (0, str(self.page)), "page-size-after": (0, str(self.page)),
             "tracefs-location-0": (0, ""), "tracefs-location-1": (1, ""),
+            "available-sched-switch": (0, "sched/sched_switch"),
+            "available-sched-wakeup": (0, "sched/sched_wakeup"),
+            "available-sched-wakeup-new": (0, "sched/sched_wakeup_new"),
             "global-subbuffer-before": (0, str(self.subbuffer)), "global-subbuffer-after": (0, str(self.subbuffer)),
             "global-tracing-on": (0, "0"), "global-tracing-on-after": (0, "0"),
             "global-current-tracer": (0, "nop"), "global-current-tracer-after": (0, "nop"),
@@ -156,6 +159,14 @@ class PreparationChecks(unittest.TestCase):
         self.assertFalse(proof["mutated"])
         self.assertNotIn("instance-subbuffer-write", [row["name"] for row in recorder.records])
         self.assertTrue(PREP.validate_report(self.report, 16384)["passed"])
+
+    def test_missing_required_scheduler_event_is_refused_before_instance_creation(self):
+        recorder = FakeRecorder(self.directory, overrides={"available-sched-wakeup-new": (1, "")})
+        with self.assertRaisesRegex(ValueError, "Required scheduler ftrace event is unavailable"):
+            self.prepare(recorder)
+        proof = json.loads(self.report.read_text())
+        self.assertFalse(proof["instanceCreated"])
+        self.assertFalse(proof["globalMutated"])
 
     def test_active_global_perfetto_session_is_refused_before_instance_creation(self):
         recorder = FakeRecorder(self.directory, overrides={"perfetto-service-state": (0, ACTIVE_SERVICE)})
