@@ -1445,5 +1445,6 @@
   "pub.more.other": "thêm {n}",
   "srv.members.more.other": "Thêm {n} kết nối",
   "server.public.candidates.other": "{n} ứng viên",
-  "atlas.count.other": "{n} kết nối"
+  "atlas.count.other": "{n} kết nối",
+  "diag.physical.skipped": "Bỏ qua phép thăm dò trực tiếp của hệ thống. Kiểm tra đích chỉ yêu cầu các đường dẫn VPN đã lưu."
 }

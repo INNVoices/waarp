@@ -1445,5 +1445,6 @@
   "pub.more.other": "ancora {n}",
   "srv.members.more.other": "Altre {n} connessioni",
   "server.public.candidates.other": "{n} candidati",
-  "atlas.count.other": "{n} connessioni"
+  "atlas.count.other": "{n} connessioni",
+  "diag.physical.skipped": "Le sonde dirette di sistema vengono saltate. Le verifiche della destinazione richiedono solo percorsi VPN salvati."
 }

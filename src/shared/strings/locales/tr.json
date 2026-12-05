@@ -1445,5 +1445,6 @@
   "pub.more.other": "{n} tane daha",
   "srv.members.more.other": "{n} bağlantı daha",
   "server.public.candidates.other": "{n} aday",
-  "atlas.count.other": "{n} bağlantı"
+  "atlas.count.other": "{n} bağlantı",
+  "diag.physical.skipped": "Doğrudan sistem yoklamaları atlanır. Hedef kontrolleri yalnızca kayıtlı VPN yollarını ister."
 }

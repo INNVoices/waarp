@@ -1445,5 +1445,6 @@
   "pub.more.other": "ще {n}",
   "srv.members.more.other": "Ще {n} підключення",
   "server.public.candidates.other": "{n} кандидата",
-  "atlas.count.other": "{n} підключення"
+  "atlas.count.other": "{n} підключення",
+  "diag.physical.skipped": "Прямі системні проби пропущено. Для перевірки адреси запитуються лише збережені VPN-шляхи."
 }
