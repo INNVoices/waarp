@@ -68,7 +68,7 @@ public final class ImeVisibilityChecks {
         check(owner.observe(240, -1, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.WAIT, "missing app window cannot pass");
         check(owner.observe(300, 9, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.WAIT, "window disappearance resets settling");
         check(owner.observe(550, 9, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.DONE, "restored same app window settles again");
-        check(owner.observe(600, 10, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.REJECT_FOCUS, "replacement modal window is rejected");
+        check(owner.observe(600, 10, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.REJECT_WINDOW, "replacement modal window is rejected");
 
         ImeVisibility.Readiness transientFocus = new ImeVisibility.Readiness(0);
         check(transientFocus.observe(0, 11, ImeVisibility.State.HIDDEN) == ImeVisibility.Action.WAIT,
