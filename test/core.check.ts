@@ -1,6 +1,6 @@
 import { deflateSync } from 'node:zlib'
 import { createPrivateKey, createPublicKey } from 'node:crypto'
-import { appRules, buildConfig, tagOf, usedProfiles, ConfError, createWireGuardProfile, detectVersion, matchDirFor, parseConf, redact, splitCustom, unwrapKey, validateCustom } from '../src/main/awg'
+import { appRules, buildConfig, LAN_DIRECT_CIDRS, tagOf, usedProfiles, ConfError, createWireGuardProfile, detectVersion, matchDirFor, parseConf, redact, splitCustom, unwrapKey, validateCustom } from '../src/main/awg'
 import { conflicts } from '../src/main/guard'
 import { peekClip } from '../src/main/clip'
 import { parseVless, redactVless, vlessSecrets } from '../src/main/vless'
@@ -158,7 +158,7 @@ ok(rr.some((x: any) => x.ip_cidr?.includes('149.154.160.0/20') && x.outbound ===
 ok(rr.some((x: any) => x.domain_suffix?.includes('rutracker.org') && x.outbound === T), 'custom -> server 1')
 ok(rr.some((x: any) => x.ip_cidr?.includes('5.6.7.8/32') && x.outbound === 'direct'), 'custom direct')
 ok(rr.findIndex((x: any) => x.process_path_regex) < rr.findIndex((x: any) => x.domain_suffix?.includes('rutracker.org')), 'explicit apps before destination rules')
-ok(rr.findIndex((x: any) => x.ip_is_private) > rr.findIndex((x: any) => x.outbound === T), 'DSEC-001: explicit protected route before private fallback')
+ok(rr.findIndex((x: any) => JSON.stringify(x.ip_cidr) === JSON.stringify(LAN_DIRECT_CIDRS)) > rr.findIndex((x: any) => x.outbound === T), 'DSEC-001: explicit protected route before private fallback')
 ok(!c.inbounds[0].route_exclude_address, 'DSEC-001: LAN must enter TUN before policy selection')
 ok(rr.some((x: any) => x.process_path?.[0] === 'C:\F\f.exe' && x.outbound === 'direct'), 'self direct')
 ok(rr.findIndex((x: any) => x.domain_suffix?.includes('ru')) > rr.findIndex((x: any) => x.process_path_regex), 'DSEC-001: regional Direct is below explicit app routes')
