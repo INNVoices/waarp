@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "重试",
   "WaarpApp.7d3b374dfe48": "该对象已不可用",
   "WaarpApp.96b58442d61c": "列表已变化。请关闭此窗口，选择当前的配置或路由。",
-  "WaarpApp.3916c6370326": "关闭"
+  "WaarpApp.3916c6370326": "关闭",
+  "NetworkTools.dsec002PhysicalSkipped": "已跳过系统直连探测。目标检查仅请求已保存的 VPN 路径。"
 }

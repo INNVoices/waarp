@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Retry",
   "WaarpApp.7d3b374dfe48": "This item is no longer available",
   "WaarpApp.96b58442d61c": "The list has changed. Close this window and choose a current profile or route.",
-  "WaarpApp.3916c6370326": "Close"
+  "WaarpApp.3916c6370326": "Close",
+  "NetworkTools.dsec002PhysicalSkipped": "Direct system probes are skipped. Target checks request saved VPN paths only."
 }
