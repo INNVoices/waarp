@@ -39,7 +39,7 @@
 **Title:** Согласовать проверяемый смысл правил и DNS на двух платформах
 
 - **Priority:** P0.
-- **Status:** `ready`: компиляторы и отдельные tests уже существуют; общий подтверждённый контракт для текущих двух engines ещё не оформлен. Нового дефекта пока нет.
+- **Status:** `in_progress`: существующие assertions сверяются на 12–16 канонических случаях; в ходе DSEC-001 обнаружено и исправляется расхождение регионального suffix-набора. Общий контракт и native pin-check будут зафиксированы в [матрице NET-001](evidence/2026-12-05-net001-dsec001-matrix.md).
 - **Dependencies:** нет.
 - **Files:** `src/main/awg.ts`, `src/shared/types.ts`, `src/shared/routing-edit.ts`, `test/routing-dns-priority.check.ts`, `test/route-switch-matrix.check.ts`; Android `data/RoutingCompiler.kt`/`systemDnsPolicy()`, `MobileLiveRouting.kt`, соответствующие JVM tests. Малые neutral fixtures можно добавить в существующее test-data дерево после выбора обоих потребителей.
 - **Change:** описать максимум 12–16 канонических случаев: app против domain, overlap/order одного kind, suffix против exact/IP/CIDR, Direct/Block, отсутствующий/revoked профиль, fallback, default route, shared/system DNS, IPv6 при неподдерживающем endpoint, LAN/self bypass и disabled route. Для каждого записать expected route/DNS/block и намеренные различия платформ. Сначала сопоставить уже имеющиеся assertions; добавить consumers только там, где это действительно предотвращает рассинхронизацию.
