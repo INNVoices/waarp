@@ -1445,5 +1445,6 @@
   "pub.more.other": "{n} مورد دیگر",
   "srv.members.more.other": "{n} اتصال دیگر",
   "server.public.candidates.other": "{n} نامزد",
-  "atlas.count.other": "{n} اتصال"
+  "atlas.count.other": "{n} اتصال",
+  "diag.physical.skipped": "کاوش‌های مستقیم سیستم نادیده گرفته می‌شوند. بررسی هدف فقط مسیرهای VPN ذخیره‌شده را درخواست می‌کند."
 }

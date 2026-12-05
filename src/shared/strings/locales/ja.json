@@ -1445,5 +1445,6 @@
   "pub.more.other": "ほか{n}件",
   "srv.members.more.other": "ほか{n}件の接続",
   "server.public.candidates.other": "候補{n}件",
-  "atlas.count.other": "接続{n}件"
+  "atlas.count.other": "接続{n}件",
+  "diag.physical.skipped": "システムの直接検査は省略されます。対象の検査では保存済みの VPN 経路のみを要求します。"
 }

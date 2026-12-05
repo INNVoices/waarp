@@ -1445,5 +1445,6 @@
   "pub.more.other": "{n} और",
   "srv.members.more.other": "{n} कनेक्शन और",
   "server.public.candidates.other": "{n} उम्मीदवार",
-  "atlas.count.other": "{n} कनेक्शन"
+  "atlas.count.other": "{n} कनेक्शन",
+  "diag.physical.skipped": "सीधी सिस्टम जाँच छोड़ दी जाती है। लक्ष्य की जाँच केवल सहेजे गए VPN मार्गों का अनुरोध करती है।"
 }

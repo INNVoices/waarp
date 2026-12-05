@@ -1445,5 +1445,6 @@
   "pub.more.other": "{n} more",
   "srv.members.more.other": "{n} more connections",
   "server.public.candidates.other": "{n} candidates",
-  "atlas.count.other": "{n} connections"
+  "atlas.count.other": "{n} connections",
+  "diag.physical.skipped": "Direct system probes are skipped. Target checks request saved VPN paths only."
 }

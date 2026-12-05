@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Réessayer",
   "WaarpApp.7d3b374dfe48": "L'objet n'est plus disponible",
   "WaarpApp.96b58442d61c": "La liste a changé. Fermez la fenêtre et choisissez le profil ou la route à jour.",
-  "WaarpApp.3916c6370326": "Fermer"
+  "WaarpApp.3916c6370326": "Fermer",
+  "NetworkTools.dsec002PhysicalSkipped": "Les sondes système directes sont ignorées. Les vérifications de la cible demandent uniquement les chemins VPN enregistrés."
 }

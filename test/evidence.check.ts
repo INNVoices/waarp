@@ -1,5 +1,5 @@
 // W3.1: layered Direct evidence + cautious classifier (offline: network is a fake)
-import { classify, failingLayer, provenPath, type DirectObs } from '../src/shared/evidence'
+import { classify, failingLayer, provenPath, skippedDirectObservation, type DirectObs } from '../src/shared/evidence'
 import { cancellable, parseProbe, probeLayers, type Net } from '../src/main/layered'
 import { probeTarget } from '../src/main/validate'
 import { diagnosticGuidance } from '../src/shared/diagnostic-guidance'
@@ -117,6 +117,11 @@ const net = (o: Partial<Net>): Net => ({
   // ---- classifier
   const P = { a: 50, b: null }
   eq(classify(allOk, P), { kind: 'direct_ok' }, 'direct works')
+  const withheld = skippedDirectObservation()
+  eq(classify(withheld, {}), { kind: 'unclear', why: 'no_paths' }, 'no target transport is not an outage')
+  eq(classify(withheld, { a: null }), { kind: 'unclear', why: 'mixed' }, 'failed tunnel check without Direct evidence is not site_down')
+  eq(classify(withheld, { a: 12 }), { kind: 'unclear', why: 'mixed' }, 'a protected response does not imply a Direct restriction')
+  eq(diagnosticGuidance(withheld).explanation, 'incomplete', 'withheld layers cannot become a network failure')
   eq(classify(rst, P), { kind: 'restricted_direct', layer: 'tls', via: ['a'] }, 'TLS reset + a path works -> restricted at tls')
   eq(classify(sysNx, { a: 80, b: 40 }), { kind: 'restricted_direct', layer: 'dns', via: ['b', 'a'] }, 'system DNS missing while DoH answers -> dns, fastest path first')
   eq(classify(rst, { a: null, b: null }), { kind: 'site_down' }, 'fails everywhere with a hard failure -> site down')

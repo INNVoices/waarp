@@ -1471,5 +1471,6 @@
   "server.public.candidates.other": "{n} مرشح",
   "atlas.count.zero": "{n} اتصال",
   "atlas.count.two": "{n} اتصالان",
-  "atlas.count.other": "{n} اتصال"
+  "atlas.count.other": "{n} اتصال",
+  "diag.physical.skipped": "يتم تخطي اختبارات النظام المباشرة. تطلب فحوص الهدف مسارات VPN المحفوظة فقط."
 }

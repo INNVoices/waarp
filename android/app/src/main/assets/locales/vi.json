@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Thử lại",
   "WaarpApp.7d3b374dfe48": "Đối tượng không còn khả dụng",
   "WaarpApp.96b58442d61c": "Danh sách đã thay đổi. Hãy đóng cửa sổ và chọn hồ sơ hoặc tuyến hiện hành.",
-  "WaarpApp.3916c6370326": "Đóng"
+  "WaarpApp.3916c6370326": "Đóng",
+  "NetworkTools.dsec002PhysicalSkipped": "Bỏ qua phép thăm dò trực tiếp của hệ thống. Kiểm tra đích chỉ yêu cầu các đường dẫn VPN đã lưu."
 }

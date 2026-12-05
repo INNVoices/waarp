@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "다시 시도",
   "WaarpApp.7d3b374dfe48": "항목을 더 이상 사용할 수 없어요",
   "WaarpApp.96b58442d61c": "목록이 바뀌었어요. 창을 닫고 최신 프로필이나 경로를 선택하세요.",
-  "WaarpApp.3916c6370326": "닫기"
+  "WaarpApp.3916c6370326": "닫기",
+  "NetworkTools.dsec002PhysicalSkipped": "직접 시스템 검사를 건너뜁니다. 대상 검사에는 저장된 VPN 경로만 요청합니다."
 }

@@ -1445,5 +1445,6 @@
   "pub.more.other": "{n} lagi",
   "srv.members.more.other": "{n} koneksi lagi",
   "server.public.candidates.other": "{n} kandidat",
-  "atlas.count.other": "{n} koneksi"
+  "atlas.count.other": "{n} koneksi",
+  "diag.physical.skipped": "Pemeriksaan sistem langsung dilewati. Pemeriksaan target hanya meminta jalur VPN tersimpan."
 }

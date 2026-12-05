@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Wiederholen",
   "WaarpApp.7d3b374dfe48": "Objekt nicht mehr verfügbar",
   "WaarpApp.96b58442d61c": "Die Liste hat sich geändert. Schließe das Fenster und wähle das aktuelle Profil oder die aktuelle Route.",
-  "WaarpApp.3916c6370326": "Schließen"
+  "WaarpApp.3916c6370326": "Schließen",
+  "NetworkTools.dsec002PhysicalSkipped": "Direkte Systemprüfungen werden übersprungen. Für Zielprüfungen werden nur gespeicherte VPN-Pfade angefordert."
 }

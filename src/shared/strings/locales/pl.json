@@ -1445,5 +1445,6 @@
   "pub.more.other": "jeszcze {n}",
   "srv.members.more.other": "Jeszcze {n} połączenia",
   "server.public.candidates.other": "{n} kandydata",
-  "atlas.count.other": "{n} połączenia"
+  "atlas.count.other": "{n} połączenia",
+  "diag.physical.skipped": "Bezpośrednie próby systemowe są pomijane. Sprawdzanie adresu żąda wyłącznie zapisanych ścieżek VPN."
 }

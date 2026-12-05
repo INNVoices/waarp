@@ -1445,5 +1445,6 @@
   "pub.more.other": "noch {n}",
   "srv.members.more.other": "Noch {n} Verbindungen",
   "server.public.candidates.other": "{n} Kandidaten",
-  "atlas.count.other": "{n} Verbindungen"
+  "atlas.count.other": "{n} Verbindungen",
+  "diag.physical.skipped": "Direkte Systemprüfungen werden übersprungen. Für Zielprüfungen werden nur gespeicherte VPN-Pfade angefordert."
 }

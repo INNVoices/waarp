@@ -1445,5 +1445,6 @@
   "pub.more.other": "mais {n}",
   "srv.members.more.other": "Mais {n} conexões",
   "server.public.candidates.other": "{n} candidatos",
-  "atlas.count.other": "{n} conexões"
+  "atlas.count.other": "{n} conexões",
+  "diag.physical.skipped": "As sondagens diretas do sistema são ignoradas. As verificações do destino solicitam apenas caminhos VPN salvos."
 }

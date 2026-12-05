@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Tentar novamente",
   "WaarpApp.7d3b374dfe48": "O item não está mais disponível",
   "WaarpApp.96b58442d61c": "A lista mudou. Feche a janela e escolha o perfil ou a rota atual.",
-  "WaarpApp.3916c6370326": "Fechar"
+  "WaarpApp.3916c6370326": "Fechar",
+  "NetworkTools.dsec002PhysicalSkipped": "As sondagens diretas do sistema são ignoradas. As verificações do destino solicitam apenas caminhos VPN salvos."
 }

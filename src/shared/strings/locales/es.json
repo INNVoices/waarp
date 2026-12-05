@@ -1445,5 +1445,6 @@
   "pub.more.other": "{n} más",
   "srv.members.more.other": "{n} conexiones más",
   "server.public.candidates.other": "{n} candidatos",
-  "atlas.count.other": "{n} conexiones"
+  "atlas.count.other": "{n} conexiones",
+  "diag.physical.skipped": "Se omiten las pruebas directas del sistema. Las comprobaciones del destino solo solicitan rutas VPN guardadas."
 }

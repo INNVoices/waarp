@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "重試",
   "WaarpApp.7d3b374dfe48": "項目已無法使用",
   "WaarpApp.96b58442d61c": "清單已變更。請關閉視窗，並選擇目前的設定檔或路由。",
-  "WaarpApp.3916c6370326": "關閉"
+  "WaarpApp.3916c6370326": "關閉",
+  "NetworkTools.dsec002PhysicalSkipped": "已略過系統直連探測。目標檢查僅請求已儲存的 VPN 路徑。"
 }

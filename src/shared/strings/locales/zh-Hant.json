@@ -1445,5 +1445,6 @@
   "pub.more.other": "還有 {n} 個",
   "srv.members.more.other": "還有 {n} 個連線",
   "server.public.candidates.other": "{n} 個候選",
-  "atlas.count.other": "{n} 個連線"
+  "atlas.count.other": "{n} 個連線",
+  "diag.physical.skipped": "已略過系統直連探測。目標檢查僅請求已儲存的 VPN 路徑。"
 }

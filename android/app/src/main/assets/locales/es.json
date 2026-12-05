@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Reintentar",
   "WaarpApp.7d3b374dfe48": "El elemento ya no está disponible",
   "WaarpApp.96b58442d61c": "La lista cambió. Cierra la ventana y elige un perfil o una ruta actuales.",
-  "WaarpApp.3916c6370326": "Cerrar"
+  "WaarpApp.3916c6370326": "Cerrar",
+  "NetworkTools.dsec002PhysicalSkipped": "Se omiten las pruebas directas del sistema. Las comprobaciones del destino solo solicitan rutas VPN guardadas."
 }
