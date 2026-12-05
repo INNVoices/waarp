@@ -102,6 +102,7 @@ class ForegroundEvidenceChecks(unittest.TestCase):
         command = f"perfetto {mode} --txt -c {config_path} -o {remote}"
         self.observation["trace"].update(available=True, startAttempted=True, started=True, completed=True, pid=5678,
                                          startedElapsedMs=1000, stopRequestedElapsedMs=2000, finishedElapsedMs=2100,
+                                         bufferBytes=16 * 1024 * 1024, maxDurationMs=180000,
                                          startMode=mode, sourceReadinessAcknowledged=wait,
                                          startAcknowledgedElapsedMs=1050, command=command, helpExitCode=0, startExitCode=0,
                                          instanceName=self.summary["ftraceInstance"], configFile=config_file,
