@@ -86,11 +86,11 @@ for (const slots of [false, true]) {
     ...(slots ? { selectors: true, slots: planSlots(settings) } : {}) })
   const rules = runtime.cfg.route.rules as any[]
   const appIndex = rules.findIndex(r => slots ? r.rule_set?.[0] === 'ra0' : (Array.isArray(r.process_path) && r.process_path.length > 0) || (Array.isArray(r.process_path_regex) && r.process_path_regex.length > 0))
-  const lan = rules.findIndex(r => slots ? r.rule_set?.[0] === 'lan-direct' : r.ip_is_private)
+  const lan = rules.findIndex(r => slots ? r.rule_set?.[0] === 'lan-direct' : r.ip_cidr?.length === 7)
   const region = rules.findIndex(r => slots ? r.rule_set?.[0] === 'bypass-ru' : r.domain_suffix?.includes('ru'))
   assert(appIndex >= 0 && appIndex < lan && appIndex < region)
   if (slots) assert.deepEqual(JSON.parse(runtime.files['lan-direct']).rules[0].ip_cidr, LAN_DIRECT_CIDRS, 'live LAN ruleset uses the pinned engine supported ip_cidr matcher')
-  else assert(rules[lan].ip_is_private)
+  else assert.deepEqual(rules[lan].ip_cidr, LAN_DIRECT_CIDRS)
   assert(!('route_exclude_address' in runtime.cfg.inbounds.find(i => i.type === 'tun')!))
 }
 const overlapping = [route('deep', 'deep.sub.example.org', 'direct'), narrow, broad,
