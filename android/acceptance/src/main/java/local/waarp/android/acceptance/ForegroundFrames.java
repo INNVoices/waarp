@@ -98,7 +98,7 @@ final class ForegroundFrames implements AutoCloseable {
             boolean waitForSources = help.contains("--background-wait");
             String startMode = waitForSources ? "--background-wait" : "--background";
             String configFile = "foreground-" + phase + "-trace.pbtx";
-            String configPath = new java.io.File(harness.output, configFile).getAbsolutePath();
+            String configPath = "/sdcard/Android/data/" + harness.instrumentation.getContext().getPackageName() + "/files/release-acceptance/" + configFile;
             String config = traceConfig(harness.ftraceInstance);
             harness.write(configFile, config);
             trace.put("instanceName", harness.ftraceInstance).put("configFile", configFile)
