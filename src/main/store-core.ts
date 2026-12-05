@@ -11,6 +11,7 @@ export interface Disk { settings: Settings; profiles: string[]; bounds?: Bounds 
 
 export const DEFAULTS: Settings = {
   rest: 'direct',
+  restExplicit: false,
   groups: [],
   routes: [],
   ruDirect: true,
@@ -41,6 +42,7 @@ export function migrate(raw: any, firstProfile?: string): Settings {
     return {
       ...DEFAULTS,
       rest: via(raw.rest) ? raw.rest : 'direct',
+      restExplicit: typeof raw.restExplicit === 'boolean' ? raw.restExplicit : (via(raw.rest) && raw.rest !== 'direct'),
       allVia: raw.allVia === undefined || via(raw.allVia) ? raw.allVia : undefined,
       serviceVia: via(raw.serviceVia) && !raw.serviceVia.startsWith('g-') ? raw.serviceVia : undefined,
       groups,
@@ -62,7 +64,14 @@ export function migrate(raw: any, firstProfile?: string): Settings {
     ...(raw?.presets ?? []).map((p: any) => ({ id: 'preset:' + p, kind: 'preset', name: p, preset: p, via: server, on: true })),
     ...(raw?.custom ?? []).map((c: any) => ({ id: 'custom:' + c, kind: 'custom', name: c, value: c, via: server, on: true }))
   ]
-  return { ...DEFAULTS, rest: only ? 'direct' : server, routes, dnsAll: !!raw?.dnsAll, tray: raw?.tray ?? true, autoConnect: !!raw?.autoConnect }
+  return { ...DEFAULTS, rest: only ? 'direct' : server, restExplicit: true, routes, dnsAll: !!raw?.dnsAll, tray: raw?.tray ?? true, autoConnect: !!raw?.autoConnect }
+}
+
+/** First personal import selects the default whole-device path only while the user has not explicitly chosen one. */
+export function assignFirstImportedProfile(settings: Settings, existingCount: number, fresh: Profile[]): Settings {
+  if (existingCount !== 0 || settings.restExplicit) return settings
+  const first = fresh.find(p => p.source !== 'public' && !p.revoked)
+  return first ? { ...settings, rest: first.id } : settings
 }
 
 export function normalizeProfile(p: Profile): Profile {
