@@ -146,6 +146,8 @@ export interface AppInfo extends AppPick {
 export interface Settings {
   /** global mode: 'direct' = only the cards; a tunnel or group id = everything goes through it (cards set to direct are the exceptions) */
   rest: Via
+  /** True only after the user explicitly chose the whole-device route; missing legacy values are migrated conservatively. */
+  restExplicit?: boolean
   /** the last tunnel chosen for "everything through", offered again when the mode is switched back on */
   allVia?: Via
   /** Explicit path for subscriptions, domain lists and catalog sources. Missing = Direct. */
