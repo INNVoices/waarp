@@ -1432,5 +1432,6 @@
   "winInline.route-validation.be1802b9d87e": "Маска больше 32",
   "winInline.route-validation.143049e33ab6": "Неверный IPv6",
   "winInline.route-validation.bed1cf2bdf79": "Маска IPv6 больше 128",
-  "winInline.route-validation.53ab6c899cd9": "Нужен домен (example.com) или IP/подсеть (1.2.3.0/24)"
+  "winInline.route-validation.53ab6c899cd9": "Нужен домен (example.com) или IP/подсеть (1.2.3.0/24)",
+  "diag.physical.skipped": "Прямые системные пробы пропущены. Для проверки адреса запрашиваются только сохранённые VPN-пути."
 }

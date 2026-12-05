@@ -1445,5 +1445,6 @@
   "pub.more.other": "{n}개 더",
   "srv.members.more.other": "연결 {n}개 더",
   "server.public.candidates.other": "후보 {n}개",
-  "atlas.count.other": "연결 {n}개"
+  "atlas.count.other": "연결 {n}개",
+  "diag.physical.skipped": "직접 시스템 검사를 건너뜁니다. 대상 검사에는 저장된 VPN 경로만 요청합니다."
 }

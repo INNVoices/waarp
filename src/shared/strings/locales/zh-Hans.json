@@ -1445,5 +1445,6 @@
   "pub.more.other": "另有 {n} 个",
   "srv.members.more.other": "另有 {n} 个连接",
   "server.public.candidates.other": "{n} 个候选",
-  "atlas.count.other": "{n} 个连接"
+  "atlas.count.other": "{n} 个连接",
+  "diag.physical.skipped": "已跳过系统直连探测。目标检查仅请求已保存的 VPN 路径。"
 }

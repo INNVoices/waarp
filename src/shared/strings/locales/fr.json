@@ -1445,5 +1445,6 @@
   "pub.more.other": "encore {n}",
   "srv.members.more.other": "Encore {n} connexions",
   "server.public.candidates.other": "{n} candidats",
-  "atlas.count.other": "{n} connexions"
+  "atlas.count.other": "{n} connexions",
+  "diag.physical.skipped": "Les sondes système directes sont ignorées. Les vérifications de la cible demandent uniquement les chemins VPN enregistrés."
 }
