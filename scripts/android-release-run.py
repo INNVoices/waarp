@@ -157,7 +157,7 @@ def main():
                           "-e", "allowTargetReset", "true", "-e", "requireProcMetrics", "true",
                           "-e", "durationSeconds", str(options.duration_seconds),
                           "-e", "intervalSeconds", str(options.interval_seconds)]
-    ftrace_instance = ftrace_preparation.get("instanceName", "")
+    ftrace_instance = ftrace_preparation.get("instanceName") or ""
     if ftrace_instance:
         arguments.extend(["-e", "ftraceInstance", ftrace_instance])
     arguments.append(f"{TEST}/androidx.test.runner.AndroidJUnitRunner")
@@ -279,7 +279,7 @@ if __name__ == "__main__":
                     result_path.write_text(json.dumps({
                         "schemaVersion": 1, "passedGate": False, "tests": 0, "passed": 0,
                         "failed": 1, "skipped": 0, "preparationError": str(error)[:2000]
-                    }, indent=2) + "\\n")
+                    }, indent=2) + "\n")
         except (OSError, ValueError, TypeError):
             pass
         print(f"Release acceptance failed: {error}", file=sys.stderr)
