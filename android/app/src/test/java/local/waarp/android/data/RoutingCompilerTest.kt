@@ -34,6 +34,7 @@ class RoutingCompilerTest {
         val profile = proxy("first")
         val fresh = AppData().withFirstPersonalImport(listOf(profile))
         assertEquals(profile.id, fresh.settings.defaultVia)
+        assertEquals(profile.id, fresh.settings.lastWholeDeviceVia)
         assertFalse(fresh.settings.defaultViaExplicit)
         val explicitDirect = AppData(settings = AppSettings(defaultViaExplicit = true)).withFirstPersonalImport(listOf(profile))
         assertEquals(DIRECT, explicitDirect.settings.defaultVia)
