@@ -114,7 +114,7 @@ data class AppData(val profiles: List<TunnelProfile> = emptyList(), val groups: 
             val storedSettings = AppSettings.fromJson(j.getJSONObject("settings"))
             val migratedSettings = if (!storedSettings.defaultViaExplicit && storedSettings.defaultVia == DIRECT) {
                 profiles.firstOrNull { it.source == "personal" && !it.revoked && !it.subscriptionMissing }
-                    ?.let { storedSettings.copy(defaultVia = it.id) } ?: storedSettings
+                    ?.let { storedSettings.copy(defaultVia = it.id, lastWholeDeviceVia = it.id) } ?: storedSettings
             } else storedSettings
             return AppData(profiles, j.getJSONArray("groups").objects().map(TunnelGroup::fromJson),
                 j.getJSONArray("routes").objects().map(TrafficRoute::fromJson), migratedSettings, j.optLong("revision")).checked()
