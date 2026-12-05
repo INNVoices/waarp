@@ -15,6 +15,26 @@ class MobileLiveRoutingTest {
     private val initial = AppData(profiles = listOf(proxy("one"), proxy("two")), routes = listOf(route("first"), route("second", "two")))
     private fun compatible(old: CompiledConfiguration, next: CompiledConfiguration) = assertEquals(old.live!!.signature, next.live!!.signature)
 
+    @Test fun protectedAppRoutePrecedesLiveRegionalAndLanDirectExceptions() {
+        val app = route("browser").copy(kind = "app", match = "com.example.browser")
+        val data = initial.copy(routes = listOf(app), settings = AppSettings(ruDirect = true, lanDirect = true))
+        val compiled = compile(data)
+        val routeRules = JSONObject(compiled.json).getJSONObject("route").getJSONArray("rules").objects()
+        val appIndex = routeRules.indexOfFirst { it.stringList("rule_set").contains("ra0") }
+        val lanIndex = routeRules.indexOfFirst { it.stringList("rule_set").contains("lan-direct") }
+        val regionIndex = routeRules.indexOfFirst { it.stringList("rule_set").contains("ru-direct") }
+        assertTrue("live app route must precede LAN direct", appIndex >= 0 && appIndex < lanIndex)
+        assertTrue("live app route must precede regional direct", appIndex < regionIndex)
+
+        val appDnsFile = compiled.live!!.files.entries.first { it.key.startsWith("dns-") && it.value.contains("com.example.browser") }.key
+        val dnsRules = JSONObject(compiled.json).getJSONObject("dns").getJSONArray("rules").objects()
+        val appDnsIndex = dnsRules.indexOfFirst { it.stringList("rule_set").contains(appDnsFile) }
+        val systemDnsIndex = dnsRules.indexOfFirst { it.has("user_id") }
+        val regionDnsIndex = dnsRules.indexOfFirst { it.stringList("rule_set").contains("ru-direct") }
+        assertTrue("live app DNS must precede regional local DNS", appDnsIndex >= 0 && appDnsIndex < regionDnsIndex)
+        assertTrue("live netd DNS must keep the protected resolver before regional local DNS", systemDnsIndex >= 0 && systemDnsIndex < regionDnsIndex)
+    }
+
     @Test fun connectionUseMetadataDoesNotChangeTheNativeSessionOrRoutingFiles() {
         val before = compile(initial)
         for (use in ConnectionUses.ids) {
