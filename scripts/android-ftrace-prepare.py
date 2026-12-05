@@ -349,39 +349,86 @@ def validate_report(path, expected_page_size):
             "imageProof": image_proof, "scope": proof["scope"]}
 
 
-def verify_instance_idle(prefix, report_path, recorder=None):
-    """Verify that Perfetto released the private instance before emulator teardown."""
-    proof = json.loads(report_path.read_text())
+def verify_instance_idle(prefix, preparation_report, postflight_report, recorder=None):
+    """Prove the private instance is idle after all foreground Perfetto sessions stop."""
+    proof = json.loads(preparation_report.read_text())
+    record = {"schemaVersion": 1, "checkedAtUtc": datetime.now(timezone.utc).isoformat(),
+              "passed": False, "applicable": bool(proof.get("applicable")),
+              "instanceName": proof.get("instanceName"), "instancePath": proof.get("instancePath"),
+              "commands": []}
     if not proof.get("applicable"):
-        return {"passed": True, "applicable": False, "disposition": "4 KiB guest has no private tracefs instance"}
+        record.update(passed=True, disposition="4 KiB guest has no private tracefs instance")
+        postflight_report.write_text(json.dumps(record, indent=2) + "\n")
+        return record
     root, name = proof["tracefsRoot"], proof["instanceName"]
     path = _instance_path(root, name)
     require(path == proof["instancePath"] and proof.get("instanceCreated") is True,
             "Refusing to inspect an unowned tracefs instance")
-    execute = recorder or AdbRecorder(prefix, report_path.parent / "ftrace-postflight-commands")
-    before = len(getattr(execute, "records", []))
-    values = {}
-    for key, command in (
-        ("tracingOn", "cat " + path + "/tracing_on"),
-        ("currentTracer", "cat " + path + "/current_tracer"),
-        ("eventsEnabled", "cat " + path + "/events/enable"),
-    ):
-        code, output = execute("postflight-" + key.lower(), command)
-        require(code == 0, "Could not read private tracefs postflight state")
-        values[key] = output
-    require(values == {"tracingOn": "0", "currentTracer": "nop", "eventsEnabled": "0"},
+    execute = recorder or AdbRecorder(prefix, postflight_report.parent / "ftrace-postflight-commands")
+
+    def read(label, command):
+        code, output = execute(label, command)
+        require(code == 0, "Private tracefs postflight read failed: " + label)
+        return output
+
+    def absent(label, command):
+        code, output = execute(label, command, allow_failure=True)
+        require(code == 1 and output == "", "A trace client remains active after the foreground scope: " + label)
+        return output
+
+    values = {
+        "tracingOn": read("postflight-tracing-on", "cat " + path + "/tracing_on"),
+        "currentTracer": read("postflight-current-tracer", "cat " + path + "/current_tracer"),
+        "eventsEnabled": read("postflight-events-enabled", "cat " + path + "/events/enable"),
+    }
+    raw = execute("postflight-perfetto-service-state", "perfetto --query-raw", binary=True)
+    require(raw[0] == 0, "Could not query Perfetto after foreground trace completion")
+    state = service_state(raw[1])
+    perfetto_clients = absent("postflight-perfetto-clients", "pidof perfetto")
+    atrace_clients = absent("postflight-atrace-clients", "pidof atrace")
+    require(values == {"tracingOn": "0", "currentTracer": "nop", "eventsEnabled": "0"}
+            and state["numSessions"] == state["numSessionsStarted"] == state["listedSessions"] == 0,
             "Perfetto did not leave the private tracefs instance idle")
-    return {"passed": True, "applicable": True, "instanceName": name, "instancePath": path,
-            "tracingOn": values["tracingOn"], "currentTracer": values["currentTracer"],
-            "eventsEnabled": values["eventsEnabled"], "commands": getattr(execute, "records", [])[before:]}
+    record.update(passed=True, state=values, serviceState=state, perfettoClientPids=perfetto_clients,
+                  atraceClientPids=atrace_clients, commands=getattr(execute, "records", []))
+    postflight_report.write_text(json.dumps(record, indent=2) + "\n")
+    return record
 
 
-if __name__ == "__main__":
-    import argparse
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--serial", default="emulator-5554")
-    parser.add_argument("--report", type=Path, default=Path("out/android/ftrace-preparation.json"))
-    parser.add_argument("--page-size", type=int, default=16384)
-    parser.add_argument("--disposable-emulator", action="store_true")
-    options = parser.parse_args()
-    prepare(["adb", "-s", options.serial], options.report, options.page_size, options.disposable_emulator)
+def validate_postflight(postflight_report, preparation_report):
+    require(postflight_report.is_file() and 0 < postflight_report.stat().st_size <= 128 * 1024,
+            "Missing or oversized private tracefs postflight proof")
+    proof = json.loads(preparation_report.read_text())
+    record = json.loads(postflight_report.read_text())
+    require(record.get("schemaVersion") == 1 and record.get("passed") is True
+            and record.get("applicable") is bool(proof.get("applicable"))
+            and record.get("instanceName") == proof.get("instanceName")
+            and record.get("instancePath") == proof.get("instancePath"),
+            "Postflight proof does not match the prepared private instance")
+    if not proof.get("applicable"):
+        require(record.get("commands") == [], "A 4 KiB guest must not run private tracefs postflight commands")
+        return {"passed": True, "applicable": False, "disposition": "No private instance"}
+    path = proof["instancePath"]
+    plan = [
+        ("postflight-tracing-on", "cat " + path + "/tracing_on", 0),
+        ("postflight-current-tracer", "cat " + path + "/current_tracer", 0),
+        ("postflight-events-enabled", "cat " + path + "/events/enable", 0),
+        ("postflight-perfetto-service-state", "perfetto --query-raw", 0),
+        ("postflight-perfetto-clients", "pidof perfetto", 1),
+        ("postflight-atrace-clients", "pidof atrace", 1),
+    ]
+    observed, prefix = IMAGE.validate_commands(record["commands"], postflight_report.parent / "ftrace-postflight-commands",
+                                               plan, binary_names={"postflight-perfetto-service-state"})
+    require(observed["postflight-tracing-on"] == "0" and observed["postflight-current-tracer"] == "nop"
+            and observed["postflight-events-enabled"] == "0"
+            and service_state(observed["postflight-perfetto-service-state"]) == record["serviceState"]
+            and record["serviceState"] == {"supportsTracingSessions": True, "numSessions": 0,
+                                           "numSessionsStarted": 0, "listedSessions": 0}
+            and observed["postflight-perfetto-clients"] == observed["postflight-atrace-clients"] == "",
+            "Raw postflight evidence does not prove the private tracefs instance is idle")
+    require(record["state"] == {"tracingOn": "0", "currentTracer": "nop", "eventsEnabled": "0"}
+            and record["perfettoClientPids"] == record["atraceClientPids"] == "",
+            "Postflight summary contains an active tracing state")
+    return {"passed": True, "applicable": True, "instanceName": proof["instanceName"],
+            "state": record["state"], "serviceState": record["serviceState"],
+            "commandsSha256": hashlib.sha256(json.dumps(record["commands"], sort_keys=True).encode()).hexdigest()}
