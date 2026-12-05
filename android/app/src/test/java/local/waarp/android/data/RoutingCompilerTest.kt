@@ -42,6 +42,8 @@ class RoutingCompilerTest {
         val publicOnly = AppData(profiles = listOf(proxy("public", source = "public"))).withFirstPersonalImport(listOf(profile))
         assertEquals(profile.id, publicOnly.settings.defaultVia)
         val oldImplicit = AppSettings.fromJson(JSONObject("""{"defaultVia":"direct"}"""))
+        assertFalse(AppSettings.fromJson(JSONObject("""{"ruDirect":true}""")).ruDirect)
+        assertTrue(AppSettings.fromJson(JSONObject("""{"ruDirect":true,"ruDirectExplicit":true}""")).ruDirect)
         val migratedDisk = AppData.fromJson(JSONObject(AppData(profiles = listOf(profile)).json().apply { put("settings", JSONObject("{}")) }.toString()))
         assertEquals(profile.id, migratedDisk.settings.defaultVia)
         val explicitDisk = AppData.fromJson(JSONObject(AppData(profiles = listOf(profile), settings = AppSettings(defaultViaExplicit = true)).json().toString()))
