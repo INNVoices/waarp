@@ -126,7 +126,7 @@ data class AppData(val profiles: List<TunnelProfile> = emptyList(), val groups: 
 fun AppData.withFirstPersonalImport(fresh: List<TunnelProfile>): AppData {
     val first = fresh.firstOrNull { it.source == "personal" && !it.revoked && !it.subscriptionMissing }
     val hasPersonal = profiles.any { it.source == "personal" && !it.revoked && !it.subscriptionMissing }
-    val nextSettings = if (!hasPersonal && !settings.defaultViaExplicit && first != null) settings.copy(defaultVia = first.id) else settings
+    val nextSettings = if (!hasPersonal && !settings.defaultViaExplicit && first != null) settings.copy(defaultVia = first.id, lastWholeDeviceVia = first.id) else settings
     return copy(profiles = profiles + fresh, settings = nextSettings)
 }
 
