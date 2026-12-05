@@ -1,13 +1,15 @@
 {
   "independent_credentials": true,
   "a_one_selected_endpoint": true,
-  "a_uses_own_peer_private_key_and_psk": true,
+  "a_uses_client_private_peer_public_and_psk": true,
   "a_excludes_other_material": true,
   "a_same_import_same_config": true,
   "b_one_selected_endpoint": true,
-  "b_uses_own_peer_private_key_and_psk": true,
+  "b_uses_client_private_peer_public_and_psk": true,
   "b_excludes_other_material": true,
   "b_same_import_same_config": true,
+  "same_library_warm_pool_includes_second_eligible_endpoint": true,
+  "separate_library_does_not_acquire_second_profile": true,
   "fresh_credentials_absent_from_compiler_source": true,
   "fresh_credentials_absent_from_bundled_compiler": true
 }
