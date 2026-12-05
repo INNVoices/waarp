@@ -100,6 +100,19 @@ class MobileLiveRoutingTest {
         assertTrue(MobileLiveRouting.guards(a.live!!, b.live!!).getValue(MobileLiveRouting.ROUTE_GUARD).contains("local.waarp.test"))
     }
 
+    @Test fun overlappingLiveDomainCardsKeepDeclaredOrder() {
+        val data = initial.copy(routes = listOf(
+            TrafficRoute("broad", "broad", "custom", "example.test", "one"),
+            TrafficRoute("narrow", "narrow", "custom", "sub.example.test", "two")))
+        val compiled = compile(data)
+        val rules = JSONObject(compiled.json).getJSONObject("route").getJSONArray("rules").objects()
+        val broad = rules.indexOfFirst { it.stringList("rule_set").contains("r0") }
+        val narrow = rules.indexOfFirst { it.stringList("rule_set").contains("r1") }
+        assertTrue(broad >= 0 && broad < narrow)
+        assertEquals("example.test", JSONObject(compiled.live!!.files.getValue("r0")).getJSONArray("rules").getJSONObject(0).getJSONArray("domain_suffix").getString(0))
+        assertEquals("sub.example.test", JSONObject(compiled.live!!.files.getValue("r1")).getJSONArray("rules").getJSONObject(0).getJSONArray("domain_suffix").getString(0))
+    }
+
     @Test fun explicitRegionalDirectUsesTheSameDomainSetAsDesktop() {
         val data = initial.copy(settings = AppSettings(ruDirect = true, ruDirectExplicit = true))
         val plan = compile(data)
