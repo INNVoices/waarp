@@ -92,7 +92,7 @@ class MobileLiveRoutingTest {
     @Test fun defaultsSystemDnsAndServiceRouteSwitchWithoutStructuralReload() {
         val a = compile(initial)
         for (settings in listOf(AppSettings(defaultVia = "two"), AppSettings(systemDnsVia = "two"),
-            AppSettings(serviceVia = "one"), AppSettings(lanDirect = false, ruDirect = true))) {
+            AppSettings(serviceVia = "one"), AppSettings(lanDirect = false, ruDirect = true, ruDirectExplicit = true))) {
             compatible(a, compile(initial.copy(settings = settings), a))
         }
         val b = compile(initial.copy(settings = AppSettings(serviceVia = "one")), a)
@@ -102,7 +102,7 @@ class MobileLiveRoutingTest {
 
     @Test fun broadDirectFallbacksFollowExplicitSlotsAndSharedDns() {
         val app = TrafficRoute("protected", "protected", "app", "com.example.browser", "one")
-        val data = initial.copy(routes = listOf(app), settings = AppSettings(ruDirect = true, lanDirect = true))
+        val data = initial.copy(routes = listOf(app), settings = AppSettings(ruDirect = true, ruDirectExplicit = true, lanDirect = true))
         val first = compile(data)
         val revoked = compile(data.copy(profiles = data.profiles.map { if (it.id == "one") it.copy(revoked = true) else it }), first)
         compatible(first, revoked)
