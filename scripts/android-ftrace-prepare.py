@@ -168,7 +168,9 @@ def prepare(prefix, report_path, expected_page_size, disposable_emulator, record
 
         def read_optional(name, command, expected_exit):
             code, text = execute(name, command, allow_failure=True)
-            require(code == expected_exit, "Preparation process-state probe returned an unexpected exit: " + name)
+            # pidof returns 0 with one or more PIDs when a client is present,
+            # and the documented absent status (1) when no process exists.
+            require(code in (0, expected_exit), "Preparation process-state probe returned an unexpected exit: " + name)
             return text
 
         device = record["device"] = {}
