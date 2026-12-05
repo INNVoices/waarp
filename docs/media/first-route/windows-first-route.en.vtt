@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:03.000
+Open Routes in the Windows preview.
+
+00:00:03.000 --> 00:00:05.750
+Add a route and search the application list.
+
+00:00:05.750 --> 00:00:09.250
+Choose Google Chrome.
+
+00:00:09.250 --> 00:00:14.000
+Open its route and find your saved connection.
+
+00:00:14.000 --> 00:00:17.500
+Select the demo profile. Other traffic stays on Direct.
+
+00:00:17.500 --> 00:00:20.750
+Switch Waarp on.
+
+00:00:20.750 --> 00:00:24.250
+Chrome now has a per-app route.
+
+00:00:24.250 --> 00:00:29.500
+Chrome reached the local test peer. An independent curl request stayed direct.
+
+00:00:29.500 --> 00:00:33.250
+Check the saved application route.
+
+00:00:33.250 --> 00:00:35.500
+Switch Waarp off.
+
+00:00:35.500 --> 00:00:37.000
+Windows preview 1.0.0 r2
