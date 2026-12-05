@@ -23,7 +23,7 @@
   ],
   "main": "out/main/index.js",
   "scripts": {
-    "postinstall": "node scripts/prepare-node-gyp-tar.mjs",
+    "postinstall": "node scripts/prepare-build-tools.mjs",
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
@@ -167,8 +167,10 @@
   },
   "overrides": {
     "app-builder-lib": { "tar": "8.1.2" },
+    "@electron/asar@3.4.1": { "glob": "14.0.7" },
+    "rimraf@2.6.3": { "glob": "14.0.7" },
     "node-gyp@12.4.0": { "tar": "8.1.2" },
-    "minimatch@>=7 <11.0.10": "11.0.10",
+    "minimatch@>=7 <=11.0.10": "11.0.10",
     "undici@6": "6.29.1",
     "undici@7": "7.30.2",
     "fast-uri@3": "3.1.9"
