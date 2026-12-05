@@ -177,8 +177,10 @@ def main():
     if parsed["tests"] != 1:
         report["passedGate"] = False
     try:
-        report["ftracePostflight"] = ftrace_preparer.verify_instance_idle(
+        ftrace_preparer.verify_instance_idle(
             prefix, output / "ftrace-preparation.json", output / "ftrace-postflight.json")
+        report["ftracePostflight"] = ftrace_preparer.validate_postflight(
+            output / "ftrace-postflight.json", output / "ftrace-preparation.json")
     except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
         report["passedGate"] = False
         report["ftracePostflightError"] = str(error)
