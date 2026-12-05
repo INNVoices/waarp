@@ -43,8 +43,10 @@ class RoutingCompilerTest {
         assertTrue("app route must precede regional direct", app >= 0 && app < region)
         val dns = dnsRules(node)
         val appDns = dns.indexOfFirst { it.stringList("package_name") == listOf("com.example.browser") }
+        val sharedDns = dns.indexOfFirst { it.has("user_id") }
         val regionDns = dns.indexOfFirst { it.stringList("domain_suffix") == listOf("ru", "su", "xn--p1ai") }
         assertTrue("app DNS must precede regional local DNS", appDns >= 0 && appDns < regionDns)
+        assertTrue("netd shared DNS must keep the protected resolver before regional local DNS", sharedDns >= 0 && sharedDns < regionDns)
     }
 
     @Test fun appRulesPrecedeAddressAndPresetRulesRegardlessOfCreationOrder() {
