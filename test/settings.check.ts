@@ -1,13 +1,22 @@
 // Concurrent renderer/companion edits and repair of unavailable routes. Pure, no native IPC.
 import { settingsPatchCurrent } from '../src/main/validate'
 import { companionPatchSafe } from '../src/shared/companion'
-import { DEFAULTS } from '../src/main/store-core'
+import { DEFAULTS, assignFirstImportedProfile, migrate } from '../src/main/store-core'
 import type { Settings, Route } from '../src/shared/types'
 
 let n = 0, failed = 0
 const ok = (v: unknown, msg: string) => { n++; if (!v) { failed++; console.error('FAIL', msg) } }
 const route: Route = { id: 'ext:test:app', kind: 'custom', name: 'App', value: 'app.example.com', owner: 'companion', via: 'missing', on: true }
 const initial: Settings = { ...DEFAULTS, groups: [], routes: [route] }
+const personal = { id: 'personal-one', source: 'personal' } as any
+const publicProfile = { id: 'public-one', source: 'public' } as any
+ok(assignFirstImportedProfile(initial, 0, [personal]).rest === personal.id, 'first personal import becomes the default whole-device path')
+ok(assignFirstImportedProfile(initial, 0, [publicProfile, personal]).rest === personal.id, 'public catalog entries are never selected as the first personal path')
+ok(assignFirstImportedProfile({ ...initial, restExplicit: true }, 0, [personal]).rest === 'direct', 'an explicit Direct choice survives first import')
+ok(assignFirstImportedProfile(initial, 1, [personal]).rest === 'direct', 'adding another profile never silently retargets the whole device')
+ok(migrate({ routes: [], rest: 'direct' }).restExplicit === false, 'legacy default Direct without provenance is treated as implicit')
+ok(migrate({ routes: [], rest: 'direct', restExplicit: true }).restExplicit === true, 'explicit Direct provenance survives migration')
+ok(migrate({ routes: [], rest: 'own' }).restExplicit === true, 'legacy non-Direct whole-device choice is preserved as explicit')
 const added = { ...route, id: 'ext:test:other', name: 'Other', value: 'other.example.com', via: 'own' }
 const concurrent = { ...initial, routes: [...initial.routes, added] }
 ok(!settingsPatchCurrent({ routes: [] }, initial, concurrent), 'stale full routes cannot remove a concurrently added route')
