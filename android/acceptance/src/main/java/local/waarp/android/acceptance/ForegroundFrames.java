@@ -35,7 +35,8 @@ final class ForegroundFrames implements AutoCloseable {
         harness.frames.put(facts);
         harness.writeReport();
         harness.write("foreground-" + phase + "-before.txt", gfx());
-        startTrace(started);
+        if (harness.ftraceSupported) startTrace(started);
+        else markTraceUnsupported(started);
         // System.nanoTime and HWUI Stats-since both use CLOCK_MONOTONIC.
         // Keep reset output as well as the later independent dump: a reset
         // command returning text alone is not evidence that new frames exist.
@@ -75,6 +76,14 @@ final class ForegroundFrames implements AutoCloseable {
     private void requireForeground() throws Exception {
         TrafficProbe.require(targetPid > 1 && harness.observer.pid() == targetPid, "foreground_process_changed");
         TrafficProbe.require(ReleaseUi.TARGET.equals(harness.ui.device.getCurrentPackageName()), "foreground_target_not_visible");
+    }
+
+    private void markTraceUnsupported(long started) throws Exception {
+        String path = "/data/misc/perfetto-traces/waarp-" + harness.mode + "-" + phase + "-" + targetPid + "-" + started + ".perfetto-trace";
+        trace.put("attempted", true).put("startAttempted", false).put("available", false)
+                .put("remotePath", path).put("maxDurationMs", TRACE_LIMIT_MS)
+                .put("bufferBytes", 16 * 1024 * 1024).put("startedElapsedMs", SystemClock.elapsedRealtime())
+                .put("error", "scheduler_ftrace_events_unavailable_in_kernel");
     }
 
     private void startTrace(long started) throws Exception {
