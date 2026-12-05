@@ -72,7 +72,7 @@ class RoutingCompilerTest {
         val app = route("protected", "app", "app", "com.example.browser")
         for (profile in listOf(proxy("app"), proxy("app", revoked = true))) {
             val node = config(AppData(profiles = listOf(profile), routes = listOf(app),
-                settings = AppSettings(ruDirect = true, lanDirect = true)))
+                settings = AppSettings(ruDirect = true, ruDirectExplicit = true, lanDirect = true)))
             val traffic = routeRules(node)
             val dns = dnsRules(node)
             val appRule = traffic.indexOfFirst { it.stringList("package_name") == listOf(app.match) }
@@ -88,7 +88,7 @@ class RoutingCompilerTest {
             assertEquals(if (profile.revoked) "reject" else "dns-app",
                 dns[appDns].optString(if (profile.revoked) "action" else "server"))
         }
-        val unavailable = config(AppData(settings = AppSettings(defaultVia = "missing", ruDirect = true, lanDirect = true)))
+        val unavailable = config(AppData(settings = AppSettings(defaultVia = "missing", ruDirect = true, ruDirectExplicit = true, lanDirect = true)))
         assertFalse(routeRules(unavailable).any { it.optBoolean("ip_is_private") || it.stringList("domain_suffix").contains("ru") })
         assertFalse(dnsRules(unavailable).any { it.stringList("domain_suffix").contains("ru") })
     }
