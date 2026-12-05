@@ -1,0 +1,17 @@
+{
+  "rows": 250,
+  "iso": 249,
+  "fh_reviewed": 72,
+  "fh_positive": 21,
+  "apple": 64,
+  "cases": 28,
+  "services": 26,
+  "countries_cases_or_services": 38,
+  "countries_any_study_data": 102,
+  "ooni_jurisdictions": 170,
+  "ooni_measurements": 3879118,
+  "ooni_confirmed": 28270,
+  "any_source": 210,
+  "country_only_placeholders": 40,
+  "ooni_year_jurisdictions": 210
+}

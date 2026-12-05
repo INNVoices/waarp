@@ -1,0 +1,15 @@
+{
+  "date": "2026-12-05",
+  "sha256": {
+    "ooni-agg.json": "238179a2dd5a0d6ec09dc8ea1c91548dbc0f3d1fcd340c674d3e7253dfd222c3",
+    "fh-data": "ec8b507731ca2415636827f0826a8041684ead52044f649c0064c501c8336297",
+    "apple.html": "62ecf018e1d717511db5f843912dddebe335241b506fbe90ff9c20554a2b6181",
+    "ooni-year.json": "85c9f7ed4e282c5ebf3646f3fa929c7cb8a6d1455a10fd25ba8f86778a0bf7ff"
+  },
+  "sources": {
+    "ooni-agg.json": "https://api.ooni.io/api/v1/aggregation?test_name=web_connectivity&category_code=ANON&axis_x=probe_cc&since=2026-11-01&until=2026-12-01",
+    "fh-data": "https://freedomhouse.org/sites/default/files/2025-06/EUI-FH-Background-Data.xlsx",
+    "apple.html": "https://www.apple.com/legal/transparency/account/h2-2025.html",
+    "ooni-year.json": "https://api.ooni.io/api/v1/aggregation?test_name=web_connectivity&category_code=ANON&axis_x=probe_cc&since=2025-12-01&until=2026-12-01"
+  }
+}
