@@ -1,0 +1,36 @@
+name: Record the published Windows preview
+on:
+  push:
+    branches: [proof/windows-first-route-film]
+    paths: ['.github/acceptance/first-route-video/**', '.github/workflows/first-route-video.yml']
+permissions:
+  contents: read
+jobs:
+  record:
+    runs-on: windows-2025
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Download and verify the public Windows executable
+        shell: pwsh
+        run: |
+          $manifest = Get-Content docs/distribution/waarp-preview.json -Raw | ConvertFrom-Json
+          $asset = $manifest.architecture.'64bit'
+          $expected = '7bf6d41fec29da36ba8a23544a0653607d8b1a1a611bfe8eb43df0163f7b92c9'
+          if ($asset.hash -ne $expected) { throw 'The project manifest differs from the filmed release.' }
+          curl.exe -fLsS --retry 2 $asset.url -o "$env:RUNNER_TEMP/Waarp-1.0.0-portable.exe"
+          if ($LASTEXITCODE -ne 0 -or (Get-FileHash "$env:RUNNER_TEMP/Waarp-1.0.0-portable.exe").Hash -ne $expected) { throw 'Release asset digest mismatch.' }
+      - name: Record the native app and measure browser and control traffic
+        run: node .github/acceptance/first-route-video/record.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-preview-recording
+          path: out/first-route-video/
+          retention-days: 14
