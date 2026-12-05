@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { buildRuntime, planSlots, setListResolver, PRIVATE } from '../src/main/awg'
+import { buildRuntime, planSlots, setListResolver, LAN_DIRECT_CIDRS } from '../src/main/awg'
 import type { OutProfile, Route, Settings } from '../src/shared/types'
 
 const profiles: OutProfile[] = ['first-import', 'second-import'].map(id => ({ kind: 'out', id, name: id,
@@ -89,7 +89,7 @@ for (const slots of [false, true]) {
   const lan = rules.findIndex(r => slots ? r.rule_set?.[0] === 'lan-direct' : r.ip_is_private)
   const region = rules.findIndex(r => slots ? r.rule_set?.[0] === 'bypass-ru' : r.domain_suffix?.includes('ru'))
   assert(appIndex >= 0 && appIndex < lan && appIndex < region)
-  if (slots) assert.deepEqual(JSON.parse(runtime.files['lan-direct']).rules[0].ip_cidr, PRIVATE, 'live LAN ruleset uses the pinned engine supported ip_cidr matcher')
+  if (slots) assert.deepEqual(JSON.parse(runtime.files['lan-direct']).rules[0].ip_cidr, LAN_DIRECT_CIDRS, 'live LAN ruleset uses the pinned engine supported ip_cidr matcher')
   else assert(rules[lan].ip_is_private)
   assert(!('route_exclude_address' in runtime.cfg.inbounds.find(i => i.type === 'tun')!))
 }
