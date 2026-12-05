@@ -200,8 +200,8 @@ def prepare(prefix, report_path, expected_page_size, disposable_emulator, record
         record["tracefsRoot"] = root
         record["ftraceEvents"] = list(SCHEDULER_EVENTS)
         for label, event in zip(("available-sched-switch", "available-sched-wakeup", "available-sched-wakeup-new"), SCHEDULER_EVENTS):
-            require(read(label, "grep -Fx '" + event + "' " + root + "/available_events") == event,
-                    "Required scheduler ftrace event is unavailable: " + event)
+            code, output = execute(label, "grep -Fx '" + event + "' " + root + "/available_events", allow_failure=True)
+            require(code == 0 and output == event, "Required scheduler ftrace event is unavailable: " + event)
 
         # The global instance is never modified. Its event-enable bitmap may
         # contain the image's boot-time bpf_trace_printk event even with no
