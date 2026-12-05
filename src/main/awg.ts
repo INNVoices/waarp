@@ -582,7 +582,7 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
     set('apply-guard', [])
     rules.push({ rule_set: ['apply-guard'], action: 'reject' })
     dnsRules.push({ rule_set: ['apply-guard'], rule_set_ip_cidr_match_source: true, action: 'reject' })
-    set('lan-direct', s.lanDirect && rest !== BLOCK ? [{ ip_is_private: true }] : [])
+    set('lan-direct', s.lanDirect && rest !== BLOCK ? [{ ip_cidr: PRIVATE }] : [])
     set('bypass-ru', s.ruDirect && rest !== BLOCK ? [{ domain_suffix: RU_DIRECT }] : [])
     const appSet = (r: Route): Record<string, unknown>[] => {
       const p = appPatterns(r)
