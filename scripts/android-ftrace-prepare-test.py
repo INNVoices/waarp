@@ -61,7 +61,8 @@ class FakeRecorder:
             "instance-tracing-on": (0, "0"), "instance-current-tracer": (0, "nop"),
             "instance-events-enabled": (0, "0"), "instance-subbuffer-write": (0, ""),
             "postflight-tracing-on": (0, "0"), "postflight-current-tracer": (0, "nop"),
-            "postflight-events-enabled-before": (0, "0"), "postflight-events-enabled-after": (0, "0"),\n            "postflight-events-disable": (0, ""), "postflight-perfetto-service-state": (0, IDLE_SERVICE),
+            "postflight-events-enabled-before": (0, "0"), "postflight-events-enabled-after": (0, "0"),
+            "postflight-events-disable": (0, ""), "postflight-perfetto-service-state": (0, IDLE_SERVICE),
             "postflight-perfetto-clients": (1, ""), "postflight-atrace-clients": (1, ""),
         })
         code, output = self.overrides.get(name, defaults[name])
