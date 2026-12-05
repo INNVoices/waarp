@@ -25,6 +25,7 @@ final class AcceptanceHarness {
     final File output;
     final String mode;
     final String ftraceInstance;
+    final boolean ftraceSupported;
     final String profileName;
     private long firstTraffic = -1;
     private long lastTraffic = -1;
@@ -35,6 +36,7 @@ final class AcceptanceHarness {
     AcceptanceHarness(String mode) throws Exception {
         this.mode = mode;
         ftraceInstance = arguments.getString("ftraceInstance", "");
+        ftraceSupported = arguments.getBoolean("ftraceSupported", true);
         TrafficProbe.require(ftraceInstance.isEmpty() || ftraceInstance.matches("waarp_ci_[0-9a-f]{16}"), "ftrace_instance_identity");
         profileName = "Acceptance AWG2 " + mode;
         output = new File(instrumentation.getContext().getExternalFilesDir(null), "release-acceptance");
