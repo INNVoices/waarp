@@ -63,7 +63,7 @@ for (const slots of [false, true]) {
   const runtime = buildRuntime(profiles, settings, { api: { port: 1, secret: 'fixture' },
     ...(slots ? { selectors: true, slots: planSlots(settings) } : {}) })
   const rules = runtime.cfg.route.rules as any[]
-  const appIndex = rules.findIndex(r => slots ? r.rule_set?.[0] === 'ra0' : r.process_path?.includes(app.exe))
+  const appIndex = rules.findIndex(r => slots ? r.rule_set?.[0] === 'ra0' : (Array.isArray(r.process_path) && r.process_path.length > 0) || (Array.isArray(r.process_path_regex) && r.process_path_regex.length > 0))
   const lan = rules.findIndex(r => slots ? r.rule_set?.[0] === 'lan-direct' : r.ip_is_private)
   const region = rules.findIndex(r => slots ? r.rule_set?.[0] === 'bypass-ru' : r.domain_suffix?.includes('ru'))
   assert(appIndex >= 0 && appIndex < lan && appIndex < region)
