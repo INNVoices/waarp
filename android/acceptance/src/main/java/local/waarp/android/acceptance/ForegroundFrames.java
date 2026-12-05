@@ -140,16 +140,16 @@ final class ForegroundFrames implements AutoCloseable {
         TrafficProbe.require(instanceName.isEmpty() || instanceName.matches("waarp_ci_[0-9a-f]{16}"),
                 "ftrace_instance_identity");
         StringBuilder config = new StringBuilder();
-        config.append("duration_ms: 180000\\n")
-                .append("buffers {\\n  size_kb: 16384\\n  fill_policy: RING_BUFFER\\n}\\n")
-                .append("data_sources {\\n  config {\\n    name: \\"linux.ftrace\\"\\n    target_buffer: 0\\n")
-                .append("    ftrace_config {\\n");
-        if (!instanceName.isEmpty()) config.append("      instance_name: \\"").append(instanceName).append("\\"\\n");
+        config.append("duration_ms: 180000\n")
+                .append("buffers {\n  size_kb: 16384\n  fill_policy: RING_BUFFER\n}\n")
+                .append("data_sources {\n  config {\n    name: \"linux.ftrace\"\n    target_buffer: 0\n")
+                .append("    ftrace_config {\n");
+        if (!instanceName.isEmpty()) config.append("      instance_name: \"").append(instanceName).append("\"\n");
         for (String category : new String[] {"sched", "freq", "idle", "am", "wm", "gfx", "view", "binder_driver", "dalvik", "input"}) {
-            config.append("      atrace_categories: \\"").append(category).append("\\"\\n");
+            config.append("      atrace_categories: \"").append(category).append("\"\n");
         }
-        config.append("      atrace_apps: \\"").append(ReleaseUi.TARGET).append("\\"\\n")
-                .append("    }\\n  }\\n}\\n");
+        config.append("      atrace_apps: \"").append(ReleaseUi.TARGET).append("\"\n")
+                .append("    }\n  }\n}\n");
         return config.toString();
     }
 
