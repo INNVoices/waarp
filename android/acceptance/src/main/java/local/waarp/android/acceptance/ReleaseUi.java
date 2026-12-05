@@ -318,10 +318,15 @@ final class ReleaseUi {
                     root.getBoundsInScreen(bounds); window.getBoundsInScreen(windowBounds);
                     boolean visible = root.isVisibleToUser() && bounds.intersect(windowBounds) && bounds.intersect(display) && !bounds.isEmpty();
                     if (ime && visible) observed.visible = true;
-                    if (window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION && window.isFocused() && visible &&
+                    if (window.getType() == AccessibilityWindowInfo.TYPE_APPLICATION && visible &&
                             TARGET.contentEquals(root.getPackageName() == null ? "" : root.getPackageName())) {
-                        if (observed.focusedTargetId >= 0) observed.ambiguousFocus = true;
-                        observed.focusedTargetId = window.getId();
+                        if (observed.targetWindowId >= 0 && observed.targetWindowId != window.getId())
+                            observed.ambiguousTarget = true;
+                        observed.targetWindowId = window.getId();
+                        if (window.isFocused()) {
+                            if (observed.focusedTargetId >= 0) observed.ambiguousFocus = true;
+                            observed.focusedTargetId = window.getId();
+                        }
                     }
                 } finally { root.recycle(); }
             } finally { window.recycle(); }
