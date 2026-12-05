@@ -185,12 +185,17 @@ class ForegroundEvidenceChecks(unittest.TestCase):
 
     def test_changed_capture_limits_cannot_rebind_the_command(self):
         self.trace_available()
+        self.observation["trace"]["maxDurationMs"] = 300000
+        with self.assertRaisesRegex(ValueError, "Trace limits differ from the fixed capture config"):
+            self.validate()
+
+    def test_modified_text_proto_config_is_rejected_even_with_matching_hash(self):
+        self.trace_available()
         config_path = self.directory / "foreground-navigation-trace.pbtx"
         config = config_path.read_text().replace("duration_ms: 180000", "duration_ms: 300000")
         config_path.write_text(config)
         self.observation["trace"]["configSha256"] = PROOF.hashlib.sha256(config.encode()).hexdigest()
-        self.observation["trace"]["maxDurationMs"] = 300000
-        with self.assertRaisesRegex(ValueError, "fixed capture config"):
+        with self.assertRaisesRegex(ValueError, "Raw Perfetto config differs"):
             self.validate()
 
     def test_command_pid_must_match_recorded_child(self):
