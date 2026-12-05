@@ -1,4 +1,5 @@
 import { loadLocale, localized } from '../shared/localization'
+import { loadSecurityCatalog } from './device-security-catalog'
 import { prepareStart } from './connect'
 import { ConnectionControl } from './connection-control'
 import { confirmRuntimeChange } from './restart-consent'
@@ -1357,6 +1358,10 @@ function ipc() {
 app.on('second-instance', show)
 
 app.whenReady().then(async () => {
+  // DSEC-003: check the shipped offline catalog; unavailable never changes routing.
+  if (!loadSecurityCatalog(app.isPackaged ? process.resourcesPath : app.getAppPath(), app.isPackaged)) {
+    console.warn('Device security catalog unavailable')
+  }
   await loadLocale(app.getPreferredSystemLanguages())
   // An elevated replacement waits read-only for the parent's bounded cleanup,
   // then acquires the mutex. Shared writers start only after both conditions hold.

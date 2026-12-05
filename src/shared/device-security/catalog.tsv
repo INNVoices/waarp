@@ -1,0 +1,7 @@
+catalog	1
+observation	max-ru	RU	research	MAX: scoped technical observation; encrypted report contents not fully known	https://interseclab.org/max-ru/
+observation	mtb-neo-bd	BD	compatibility	MTB Neo: bank describes VPN incompatibility; no removal recommendation	https://mbank.mutualtrustbank.com/ibmwtcs/html/RegularMTBFAQ/VPN-Detection-in-MTB%20Neo-FAQ.pdf
+observation	grindr-no	NO	historical	Grindr: historical regulator decision; current client not verified	https://www.datatilsynet.no/aktuelt/aktuelle-nyheter-2025/lagmannsretten-opprettholder-gebyret-mot-grindr/
+observation	betterhelp-us	US	historical	BetterHelp: historical operator-side advertising data case	https://www.ftc.gov/news-events/news/press-releases/2023/07/ftc-gives-final-approval-order-banning-betterhelp-sharing-sensitive-health-data-advertising
+observation	avast-us	US	historical	Avast: historical browsing-data case; no verified client endpoint	https://www.ftc.gov/news-events/news/press-releases/2024/06/ftc-finalizes-order-avast-banning-it-selling-or-licensing-web-browsing-data-advertising-requiring-it
+observation	line-yahoo-jp	JP	historical	LINE Yahoo: operator-side incident; no client network rule	https://www.ppc.go.jp/files/pdf/250430_01_houdou.pdf

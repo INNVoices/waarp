@@ -37,6 +37,8 @@ import java.util.concurrent.atomic.AtomicLong
 class MobileRepository(private val context: Context, val controller: VpnController) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val store = ProfileStore(context)
+    /** Local pinned catalog; null is unavailable, never changes routing. */
+    val deviceSecurityCatalog = DeviceSecurityCatalog.load(context)
     private val edits = Mutex()
     private val probes = Mutex()
     private val generation = AtomicLong()

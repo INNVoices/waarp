@@ -30,6 +30,7 @@ const html = asar.extractFile(archive, join('out', 'renderer', 'index.html')).to
 for (const match of html.matchAll(/(?:src|href)="\.\/([^"?#]+)"/g)) {
   assert.ok(entries.has(`out/renderer/${match[1]}`), `Missing renderer entry asset: ${match[1]}`)
 }
+assert.deepEqual(readFileSync(resolve(resources, 'device-security/catalog.tsv')), readFileSync(resolve(root, 'src/shared/device-security/catalog.tsv')), 'Packaged security catalog must match the reviewed local source')
 assert.deepEqual(JSON.parse(readFileSync(resolve(resources, 'engine/integrity.json'), 'utf8')), manifest)
 for (const name of ['sing-box.exe', 'libcronet.dll']) assert.equal(sha256(resolve(resources, 'engine', name)), manifest[name], `Packaged ${name} checksum changed`)
 for (const name of ['LICENSE.txt', 'NOTICE.txt', 'THIRD_PARTY_NOTICES.md', 'engine/LICENSE', 'engine/SOURCE.md', 'engine/CRONET-NOTICES.txt', 'licenses/simple-icons/LICENSE.md']) {

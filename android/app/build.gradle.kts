@@ -100,6 +100,7 @@ android {
         }
         resources.excludes += setOf("META-INF/AL2.0", "META-INF/LGPL2.1")
     }
+    sourceSets.getByName("test").resources.srcDir(rootProject.file("../src/shared/device-security"))
     testOptions {
         animationsDisabled = true
         unitTests.isReturnDefaultValues = false
@@ -156,16 +157,20 @@ abstract class RuntimeDependencyNoticeTask : DefaultTask() {
 abstract class AtlasAssetsTask : DefaultTask() {
     @get:InputFile abstract val world: RegularFileProperty
     @get:InputFile abstract val countries: RegularFileProperty
+    @get:InputFile abstract val securityCatalog: RegularFileProperty
     @get:OutputDirectory abstract val outputDirectory: DirectoryProperty
     @TaskAction fun copyAtlas() {
         val directory = outputDirectory.get().dir("atlas").asFile.apply { mkdirs() }
         world.get().asFile.copyTo(directory.resolve("world.json"), overwrite = true)
         countries.get().asFile.copyTo(directory.resolve("countries.json"), overwrite = true)
+        val security = outputDirectory.get().dir("device-security").asFile.apply { mkdirs() }
+        securityCatalog.get().asFile.copyTo(security.resolve("catalog.tsv"), overwrite = true)
     }
 }
 val generateAtlasAssets = tasks.register<AtlasAssetsTask>("generateAtlasAssets") {
     world.set(rootProject.layout.projectDirectory.file("../src/shared/atlas-world.json"))
     countries.set(rootProject.layout.projectDirectory.file("../src/shared/atlas-countries.json"))
+    securityCatalog.set(rootProject.layout.projectDirectory.file("../src/shared/device-security/catalog.tsv"))
     outputDirectory.set(layout.buildDirectory.dir("generated/atlas-assets"))
 }
 
