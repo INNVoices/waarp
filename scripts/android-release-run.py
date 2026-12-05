@@ -156,8 +156,11 @@ def main():
     arguments = prefix + ["shell", "am", "instrument", "-w", "-r", "-e", "class", f"{TEST}.{test_class}",
                           "-e", "allowTargetReset", "true", "-e", "requireProcMetrics", "true",
                           "-e", "durationSeconds", str(options.duration_seconds),
-                          "-e", "intervalSeconds", str(options.interval_seconds),
-                          f"{TEST}/androidx.test.runner.AndroidJUnitRunner"]
+                          "-e", "intervalSeconds", str(options.interval_seconds)]
+    ftrace_instance = ftrace_preparation.get("instanceName", "")
+    if ftrace_instance:
+        arguments.extend(["-e", "ftraceInstance", ftrace_instance])
+    arguments.append(f"{TEST}/androidx.test.runner.AndroidJUnitRunner")
     started = time.monotonic()
     transcript, exit_code, timed_out = exercise(arguments, prefix, output, options.mode,
                                                options.duration_seconds + 900 if options.mode == "soak" else 1200)
@@ -166,13 +169,19 @@ def main():
     parsed = instrumentation.parse_instrumentation(transcript, exit_code, timed_out)
     report = {"schemaVersion": 1, "checkedAtUtc": datetime.now(timezone.utc).isoformat(), "mode": options.mode,
               "device": device, "preflight": preflight, "emulatorImage": image_proof,
-              "ftracePreparation": ftrace_preparation, "wallSeconds": elapsed,
+              "ftracePreparation": ftrace_preparation, "ftraceInstance": ftrace_instance, "wallSeconds": elapsed,
               "requestedDurationSeconds": options.duration_seconds if options.mode == "soak" else None,
               "requestedIntervalSeconds": options.interval_seconds, "installedApk": installed, **parsed}
     # A global Google/system broadcast backlog is observed, not used as a proxy
     # for target readiness. The actual UI, traffic and completion gates are mandatory.
     if parsed["tests"] != 1:
         report["passedGate"] = False
+    try:
+        report["ftracePostflight"] = ftrace_preparer.verify_instance_idle(
+            prefix, output / "ftrace-preparation.json", output / "ftrace-postflight.json")
+    except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired) as error:
+        report["passedGate"] = False
+        report["ftracePostflightError"] = str(error)
     try:
         run(prefix + ["pull", f"/sdcard/Android/data/{TEST}/files/release-acceptance", str(output / "app-evidence")], timeout=120)
     except ValueError as error:
@@ -253,5 +262,23 @@ if __name__ == "__main__":
     try:
         raise SystemExit(main())
     except (OSError, ValueError, KeyError, subprocess.TimeoutExpired) as error:
+        # Keep a machine-readable failure receipt even when preparation fails
+        # before instrumentation starts. This prevents a missing result.json
+        # from hiding the first actionable error in later proof steps.
+        try:
+            parser = argparse.ArgumentParser(add_help=False)
+            parser.add_argument("--output", type=Path)
+            options, _ = parser.parse_known_args()
+            if options.output:
+                output = options.output.resolve()
+                output.mkdir(parents=True, exist_ok=True)
+                result_path = output / "result.json"
+                if not result_path.exists():
+                    result_path.write_text(json.dumps({
+                        "schemaVersion": 1, "passedGate": False, "tests": 0, "passed": 0,
+                        "failed": 1, "skipped": 0, "preparationError": str(error)[:2000]
+                    }, indent=2) + "\\n")
+        except (OSError, ValueError, TypeError):
+            pass
         print(f"Release acceptance failed: {error}", file=sys.stderr)
         raise SystemExit(1)
