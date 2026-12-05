@@ -51,7 +51,7 @@ const app: Route = { id: 'app', kind: 'app', name: 'App', exe: 'C:\\App\\app.exe
 assert.equal(resolve([broad, app], 'sub.example.org', app.exe), 'dns-first-import', 'app policy precedes domain policy')
 assert.equal(resolve([broad, { ...app, on: false }], 'sub.example.org', app.exe), 'dns-second-import')
 // DSEC-001: evaluate the actual generated rule order, including broad Direct.
-const bypass = { ruDirect: true, lanDirect: true }
+const bypass = { ruDirect: true, ruDirectExplicit: true, lanDirect: true }
 assert.equal(resolve([app], 'example.ru', app.exe, false, bypass), 'dns-first-import')
 assert.equal(resolve([{ ...app, via: 'missing' }], 'example.ru', app.exe, false, bypass), 'blocked')
 assert.equal(resolve([{ ...app, via: 'direct' }], 'example.ru', app.exe, false, bypass), 'local')
