@@ -155,6 +155,8 @@ export interface Settings {
   groups: Group[]
   routes: Route[]
   ruDirect: boolean
+  /** A regional Direct bypass is active only after an explicit user choice. */
+  ruDirectExplicit?: boolean
   dnsAll: boolean
   /** explicit exemption: private/link-local networks bypass the tunnel so LAN devices remain reachable */
   lanDirect: boolean
