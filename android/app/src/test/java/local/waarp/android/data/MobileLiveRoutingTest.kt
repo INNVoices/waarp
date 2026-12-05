@@ -29,8 +29,10 @@ class MobileLiveRoutingTest {
         val appDnsFile = compiled.live!!.files.entries.first { it.key.startsWith("dns-") && it.value.contains("com.example.browser") }.key
         val dnsRules = JSONObject(compiled.json).getJSONObject("dns").getJSONArray("rules").objects()
         val appDnsIndex = dnsRules.indexOfFirst { it.stringList("rule_set").contains(appDnsFile) }
+        val systemDnsIndex = dnsRules.indexOfFirst { it.has("user_id") }
         val regionDnsIndex = dnsRules.indexOfFirst { it.stringList("rule_set").contains("ru-direct") }
         assertTrue("live app DNS must precede regional local DNS", appDnsIndex >= 0 && appDnsIndex < regionDnsIndex)
+        assertTrue("live netd DNS must keep the protected resolver before regional local DNS", systemDnsIndex >= 0 && systemDnsIndex < regionDnsIndex)
     }
 
     @Test fun connectionUseMetadataDoesNotChangeTheNativeSessionOrRoutingFiles() {
