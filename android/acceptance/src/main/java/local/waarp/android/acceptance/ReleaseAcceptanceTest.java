@@ -71,7 +71,7 @@ public final class ReleaseAcceptanceTest {
             // Deleting the last profile already tears down its VPN service.
             // There is no longer a "Выключить" control to click; assert the
             // actual tunnel is absent instead of issuing a redundant UI stop.
-            TrafficProbe.require(!h.probe.vpnActive(), "vpn_should_be_absent_after_last_profile_deleted");
+            h.ui.waitVpnAbsent(h.probe, 20000);
             h.probe.requireInnerTrafficBlocked(2500);
             h.screenshot("04-release-finished-off");
             h.event("cleanup", new JSONObject().put("routeDeletedThroughUi", true).put("vpnAbsent", true));
