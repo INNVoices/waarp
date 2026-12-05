@@ -118,7 +118,8 @@ def main():
     image_verifier.capture(prefix, output / "emulator-image.json", page_size, options.disposable_emulator, sdk_root=sdk)
     image_proof = image_verifier.validate_report(output / "emulator-image.json", page_size)
     ftrace_preparer = module("android_ftrace_prepare", "android-ftrace-prepare.py")
-    ftrace_preparer.prepare(prefix, output / "ftrace-preparation.json", page_size, options.disposable_emulator)
+    ftrace_preparer.prepare(prefix, output / "ftrace-preparation.json", page_size, options.disposable_emulator,
+                            allow_missing_events=True)
     ftrace_preparation = ftrace_preparer.validate_report(output / "ftrace-preparation.json", page_size)
     metadata = json.loads((ROOT / "out/android/artifacts.json").read_text())
     selected = next((entry for entry in metadata["artifacts"] if entry["abi"] == device["abi"] and entry["variant"] == "release-unsigned"), None)
@@ -160,6 +161,8 @@ def main():
     ftrace_instance = ftrace_preparation.get("instanceName") or ""
     if ftrace_instance:
         arguments.extend(["-e", "ftraceInstance", ftrace_instance])
+    if ftrace_preparation.get("supported") is False:
+        arguments.extend(["-e", "ftraceSupported", "false"])
     arguments.append(f"{TEST}/androidx.test.runner.AndroidJUnitRunner")
     started = time.monotonic()
     transcript, exit_code, timed_out = exercise(arguments, prefix, output, options.mode,
