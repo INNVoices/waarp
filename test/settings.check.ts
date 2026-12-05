@@ -15,6 +15,7 @@ ok(assignFirstImportedProfile(initial, [], [publicProfile, personal]).rest === p
 ok(assignFirstImportedProfile({ ...initial, restExplicit: true }, [], [personal]).rest === 'direct', 'an explicit Direct choice survives first import')
 ok(assignFirstImportedProfile(initial, [personal], [personal]).rest === 'direct', 'adding another profile never silently retargets the whole device')
 ok(assignFirstImportedProfile(initial, [publicProfile], [personal]).rest === personal.id, 'a public catalog entry does not count as a prior personal import')
+ok(assignFirstImportedProfile(initial, [{ id: 'missing-sub', source: 'personal', subMissing: true } as any], [personal]).rest === personal.id, 'a missing subscription entry does not count as a usable personal profile')
 ok(migrate({ routes: [], rest: 'direct' }).restExplicit === false, 'legacy default Direct without provenance is treated as implicit')
 ok(migrate({ routes: [], rest: 'direct' }, 'first-personal').rest === 'first-personal', 'legacy modern Direct without provenance migrates to first personal profile')
 ok(migrate({ routes: [], rest: 'direct', restExplicit: true }).restExplicit === true, 'explicit Direct provenance survives migration')
