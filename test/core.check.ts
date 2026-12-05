@@ -136,7 +136,7 @@ eq(sourceLabel('https://raw.githubusercontent.com/igareck/vpn-configs-for-russia
 const q2 = parseConf(CONF.replace('203.0.113.10', '198.51.100.3').replace(PK, PUB), 'Сервер 2')
 const T = tagOf(p.id), T2 = tagOf(q2.id)
 const S: Settings = {
-  rest: 'direct', groups: [], ruDirect: true, dnsAll: false, lanDirect: true, tray: true, autoConnect: false, autostart: false, notify: false,
+  rest: 'direct', groups: [], ruDirect: true, ruDirectExplicit: true, dnsAll: false, lanDirect: true, tray: true, autoConnect: false, autostart: false, notify: false,
   routes: [
     { id: 'a', kind: 'app', name: 'D', exe: 'C:\X\D\d.exe', matchDir: 'C:\X\D', wholeDir: true, via: p.id, on: true },
     { id: 'b', kind: 'app', name: 'N', exe: 'C:\Y\n.exe', matchDir: 'C:\Y', wholeDir: false, via: q2.id, on: true },
