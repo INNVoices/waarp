@@ -219,7 +219,7 @@ ok(blocked.route.rules.some((x: any) => x.domain_suffix?.includes('rutracker.org
 eq(usedProfiles(S, [revoked, q2]).map(x => x.id), [q2.id], 'revoked tunnel excluded from active profiles')
 const blockedGlobal: any = buildConfig([revoked], { ...S, rest: p.id, routes: [] }, { api: { port: 1, secret: 's' } })
 ok(blockedGlobal.route.rules.some((x: any) => x.action === 'reject' && x.network?.includes('tcp')), 'revoked global tunnel rejects traffic')
-ok(!blockedGlobal.route.rules.some((x: any) => x.ip_is_private || x.domain_suffix?.includes('ru')), 'DSEC-001: missing default cannot use broad bypasses')
+ok(!blockedGlobal.route.rules.some((x: any) => x.ip_is_private || x.ip_cidr?.some((cidr: string) => LAN_DIRECT_CIDRS.includes(cidr)) || x.domain_suffix?.includes('ru')), 'DSEC-001: missing default cannot use broad bypasses')
 eq(usedProfiles({ ...S, routes: [] }, [p, q2]).length, 0, 'nothing used')
 
 const ad = [
