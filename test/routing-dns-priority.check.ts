@@ -55,7 +55,7 @@ for (const ordered of [[broad, narrow], [narrow, broad]]) for (const slots of [f
   const broadIndex = rules.findIndex(r => slots ? r.rule_set?.[0] === 'rd0' : r.domain_suffix?.includes('example.org'))
   const narrowIndex = rules.findIndex(r => slots ? r.rule_set?.[0] === 'rd1' : r.domain_suffix?.includes('sub.example.org'))
   assert(broadIndex >= 0 && narrowIndex >= 0)
-  assert.equal(broadIndex < narrowIndex, ordered[0] === broad, 'same-kind overlapping traffic rules preserve card order')
+  assert.equal(broadIndex < narrowIndex, ordered[0] === broad, 'same-kind overlapping traffic rules preserve card order: ' + JSON.stringify({ ordered: ordered.map(r => [r.id, r.via]), slots, indexes: [broadIndex, narrowIndex], rules: rules.filter(r => r.domain_suffix || r.rule_set).map(r => ({ domain_suffix: r.domain_suffix, rule_set: r.rule_set, outbound: r.outbound })) }))
 }
 const app: Route = { id: 'app', kind: 'app', name: 'App', exe: 'C:\\App\\app.exe', on: true, via: 'first-import' }
 assert.equal(resolve([broad, app], 'sub.example.org', app.exe), 'dns-first-import', 'app policy precedes domain policy')
