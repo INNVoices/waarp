@@ -725,8 +725,8 @@ class MobileViewModel(application: Application, private val savedState: SavedSta
     }
     override suspend fun saveSettings(patch: SettingsPatch) = mutation {
         repository.edit { value -> value.copy(settings = value.settings.copy(lanDirect = patch.lanDirect ?: value.settings.lanDirect,
-            ruDirect = patch.ruDirect ?: value.settings.ruDirect, autoConnect = patch.autoConnect ?: value.settings.autoConnect,
-            notifications = patch.notifications ?: value.settings.notifications)) }; localized("MobileViewModel.9286ab3d79df", "Настройки сохранены")
+            ruDirect = patch.ruDirect ?: value.settings.ruDirect, ruDirectExplicit = if (patch.ruDirect != null) true else value.settings.ruDirectExplicit,
+            autoConnect = patch.autoConnect ?: value.settings.autoConnect, notifications = patch.notifications ?: value.settings.notifications)) }; localized("MobileViewModel.9286ab3d79df", "Настройки сохранены")
     }
     override suspend fun setSystemDnsPath(viaId: String?) = mutation {
         repository.edit { value ->
