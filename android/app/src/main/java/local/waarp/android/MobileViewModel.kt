@@ -281,7 +281,7 @@ class MobileViewModel(application: Application, private val savedState: SavedSta
     override suspend fun setDefaultRoute(viaId: String) = mutation {
         repository.edit { value ->
             require(validPath(value, viaId)) { localized("MobileViewModel.79639e76c85b", "Выбранный путь недоступен") }
-            value.copy(settings = value.settings.copy(defaultVia = viaId, lastWholeDeviceVia = if (viaId == DIRECT) value.settings.lastWholeDeviceVia else viaId))
+            value.copy(settings = value.settings.copy(defaultVia = viaId, lastWholeDeviceVia = if (viaId == DIRECT) value.settings.lastWholeDeviceVia else viaId, defaultViaExplicit = true))
         }; localized("MobileViewModel.35b30c71cd07", "Общий маршрут сохранён")
     }
     override suspend fun saveRoute(route: RouteDraft) = mutation {
@@ -336,7 +336,7 @@ class MobileViewModel(application: Application, private val savedState: SavedSta
                 val fresh = imported.profiles.filter { known.add(ProfileImporter.identity(it)) }.map {
                     it.copy(subscription = subscription, subscriptionKey = subscription?.let { _ -> ProfileImporter.subscriptionKey(it) })
                 }
-                added = fresh.size; require(added > 0) { localized("MobileViewModel.9b9fe93dfe4b", "Эти профили уже добавлены") }; value.copy(profiles = value.profiles + fresh)
+                added = fresh.size; require(added > 0) { localized("MobileViewModel.9b9fe93dfe4b", "Эти профили уже добавлены") }; value.withFirstPersonalImport(fresh)
             }
         }; localized("MobileViewModel.378bf3f75d2d", "Сохранено профилей: {arg1}{arg2}", added, if (imported.skipped > 0) localized("MobileViewModel.3bd235aee4a7", "; пропущено: {arg1}", imported.skipped) else "")
     }
@@ -345,7 +345,7 @@ class MobileViewModel(application: Application, private val savedState: SavedSta
         val keys = controller.generateWireGuardKeyPair()
         val config = "[Interface]\nPrivateKey = ${keys.privateKey}\nAddress = ${draft.address.trim()}\n[Peer]\nPublicKey = ${draft.serverPublicKey.trim()}\nEndpoint = ${draft.endpoint.trim()}\nAllowedIPs = 0.0.0.0/0, ::/0\nPersistentKeepalive = 25\n"
         val profile = withContext(Dispatchers.Default) { ProfileImporter.wireGuard(config, draft.name).copy(clientPublicKey = keys.publicKey) }
-        repository.validateProfiles(listOf(profile)); repository.edit { it.copy(profiles = it.profiles + profile) }
+        repository.validateProfiles(listOf(profile)); repository.edit { it.withFirstPersonalImport(listOf(profile)) }
         localized("MobileViewModel.7ca622e5a5f3", "Профиль создан. Добавьте публичный ключ клиента в настройки вашего сервера.")
     }
     override suspend fun renameTunnel(id: String, name: String) = mutation {
