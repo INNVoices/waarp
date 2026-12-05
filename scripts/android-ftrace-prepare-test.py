@@ -62,7 +62,7 @@ class FakeRecorder:
             "instance-subbuffer-before": (0, str(self.instance_subbuffer)),
             "instance-subbuffer-after": (0, str(self.instance_subbuffer)),
             "instance-tracing-on": (0, "0"), "instance-current-tracer": (0, "nop"),
-            "instance-events-enabled": (0, "0"), "instance-subbuffer-write": (0, ""),
+            "instance-events-enabled": (0, "0"), "instance-events-disable": (0, ""),\n            "instance-events-disabled": (0, "0"), "instance-subbuffer-write": (0, ""),
             "postflight-tracing-on": (0, "0"), "postflight-current-tracer": (0, "nop"),
             "postflight-events-enabled-before": (0, "0"), "postflight-events-enabled-after": (0, "0"),
             "postflight-events-disable": (0, ""), "postflight-perfetto-service-state": (0, IDLE_SERVICE),
@@ -188,14 +188,23 @@ class PreparationChecks(unittest.TestCase):
             self.prepare(recorder)
         self.assertFalse(json.loads(self.report.read_text())["instanceCreated"])
 
-    def test_private_instance_events_must_be_disabled(self):
+    def test_private_instance_inherited_events_are_cleared_before_resize(self):
         recorder = FakeRecorder(self.directory, overrides={"instance-events-enabled": (0, "X")})
-        with self.assertRaisesRegex(ValueError, "private tracefs instance is not empty and idle"):
-            self.prepare(recorder)
+        self.prepare(recorder)
         proof = json.loads(self.report.read_text())
         self.assertTrue(proof["instanceCreated"])
-        self.assertFalse(proof["mutated"])
+        self.assertTrue(proof["instanceEventsMutationAttempted"])
+        self.assertTrue(proof["instanceEventsMutated"])
+        self.assertTrue(proof["mutated"])
+        self.assertEqual("0", proof["instanceEventsAfterDisable"])
+        self.assertTrue(PREP.validate_report(self.report, 16384)["passed"])
         self.assertFalse(proof["globalMutated"])
+
+    def test_unknown_private_instance_event_state_is_refused(self):
+        recorder = FakeRecorder(self.directory, overrides={"instance-events-enabled": (0, "unexpected")})
+        with self.assertRaisesRegex(ValueError, "recording or has an unknown event state"):
+            self.prepare(recorder)
+        self.assertFalse(json.loads(self.report.read_text())["mutated"])
 
     def test_private_instance_tracer_must_be_nop(self):
         recorder = FakeRecorder(self.directory, overrides={"instance-current-tracer": (0, "function")})
