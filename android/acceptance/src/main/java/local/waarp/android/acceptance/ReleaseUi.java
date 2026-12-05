@@ -268,7 +268,7 @@ final class ReleaseUi {
         boolean usedWindowManager = false;
         while (SystemClock.elapsedRealtime() < readiness.deadline) {
             observed = imeSnapshot();
-            if (readiness.ownerId < 0 && observed.focusedTargetId >= 0) readiness.ownerId = observed.focusedTargetId;
+            if (readiness.ownerId < 0 && observed.targetWindowId >= 0) readiness.ownerId = observed.targetWindowId;
             state = observed.visible ? ImeVisibility.State.VISIBLE :
                     observed.windows == 0 ? ImeVisibility.State.HIDDEN : ImeVisibility.State.UNKNOWN;
             if (state == ImeVisibility.State.UNKNOWN && readiness.deadline - SystemClock.elapsedRealtime() >= 1100) {
@@ -283,10 +283,10 @@ final class ReleaseUi {
                 // the snapshot collected during the Binder transaction.
                 ImeSnapshot after = imeSnapshot();
                 state = ImeVisibility.afterWindowManager(state, after.visible, after.windows,
-                        after.focusedTargetId == observed.focusedTargetId);
+                        after.targetWindowId == observed.targetWindowId);
                 observed = after;
             }
-            ImeVisibility.Action action = readiness.observe(SystemClock.elapsedRealtime(), observed.focusedTargetId, state);
+            ImeVisibility.Action action = readiness.observe(SystemClock.elapsedRealtime(), observed.targetWindowId, state);
             if (action == ImeVisibility.Action.DONE) return;
             if (action == ImeVisibility.Action.REJECT_FOCUS || action == ImeVisibility.Action.TIMEOUT) break;
             if (action == ImeVisibility.Action.BACK) device.pressBack(); // at most once, never an edit/click retry
@@ -297,6 +297,7 @@ final class ReleaseUi {
         // accessibility text, editor values, configuration or clipboard.
         throw new AssertionError("ime_did_not_close:state=" + state + ";back=" + readiness.backIssued +
                 ";windowManager=" + usedWindowManager + ";owner=" + readiness.ownerId +
+                ";targetWindow=" + (observed == null ? -1 : observed.targetWindowId) +
                 ";focusedTarget=" + (observed == null ? -1 : observed.focusedTargetId) +
                 ";imeWindows=" + (observed == null ? -1 : observed.windows) +
                 ";nullRoots=" + (observed == null ? -1 : observed.nullRoots) +
@@ -326,12 +327,13 @@ final class ReleaseUi {
             } finally { window.recycle(); }
         }
         if (observed.ambiguousFocus) observed.focusedTargetId = -1;
+        if (observed.ambiguousTarget) observed.targetWindowId = -1;
         return observed;
     }
 
     private static final class ImeSnapshot {
-        int windows, nullRoots, focusedTargetId = -1;
-        boolean visible, ambiguousFocus;
+        int windows, nullRoots, focusedTargetId = -1, targetWindowId = -1;
+        boolean visible, ambiguousFocus, ambiguousTarget;
     }
 
     void scrollTo(String label) {
