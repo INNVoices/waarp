@@ -147,7 +147,7 @@ def prepare(prefix, report_path, expected_page_size, disposable_emulator, record
               "commandTimeoutSeconds": COMMAND_TIMEOUT_SECONDS, "totalTimeoutSeconds": TOTAL_TIMEOUT_SECONDS,
               "perStreamOutputLimitBytes": OUTPUT_LIMIT, "mutationAttempted": False, "mutated": False,
               "globalMutationAttempted": False, "globalMutated": False, "pageSizeChanged": False,
-              "instanceCreated": False, "commands": []}
+              "instanceCreated": False, "geometryMutationAttempted": False, "commands": []}
     execute = recorder
     try:
         record["imageProof"] = IMAGE.validate_report(report_path.parent / "emulator-image.json", expected_page_size)
