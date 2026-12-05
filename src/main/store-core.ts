@@ -109,7 +109,8 @@ export function normalizeProfile(p: Profile): Profile {
 export function readDisk(raw: string, open: (sealed: string) => string): { profiles: Profile[]; settings: Settings; bounds?: Bounds } {
   const d = JSON.parse(raw) as Disk
   const profiles = (d.profiles ?? []).map(s => normalizeProfile(JSON.parse(open(s)) as Profile))
-  return { profiles, settings: migrate(d.settings, profiles[0]?.id), bounds: d.bounds }
+  const firstPersonal = profiles.find(p => (p.source === undefined || p.source === 'personal') && !p.revoked && !('subMissing' in p && p.subMissing))?.id
+  return { profiles, settings: migrate(d.settings, firstPersonal), bounds: d.bounds }
 }
 
 // Browser-safe policy helpers are shared with the renderer; storage validation stays in Main.
