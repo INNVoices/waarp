@@ -644,6 +644,8 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
     if (exact.length) m.process_path = exact
     if (regex.length) m.process_path_regex = regex
     rules.push(...noV6(m, o.selectors ? outR(list[0]) : key), { ...m, outbound: tag })
+    const dns = o.selectors ? viaDns(key, dnsR(list[0])) : dnsR(list[0])
+    dnsRules.push(dns === BLOCK ? { ...m, action: 'reject' } : { ...m, server: dns })
   }
   if (!slotMode) for (const kind of ['custom', 'list', 'preset'] as const) {
     for (const [key, list] of byTarget(act.filter(r => r.kind === kind))) {
