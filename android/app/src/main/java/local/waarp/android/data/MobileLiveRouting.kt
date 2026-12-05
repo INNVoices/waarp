@@ -176,14 +176,13 @@ object MobileLiveRouting {
             obj("ip_cidr" to listOf("172.19.0.0/30", "fdfe:dcba:9876::/126"), "action" to "reject"),
             obj("rule_set" to listOf(ROUTE_GUARD), "action" to "reject"))
         gate("lan-direct", data.settings.lanDirect)
-        rules += obj("rule_set" to listOf("lan-direct"), "ip_is_private" to true, "outbound" to DIRECT)
         val service = tag(data.settings.serviceVia)
         selector("rt-service", service ?: DIRECT)
         set("service-block", if (service == null) listOf(obj("package_name" to listOf(selfPackage))) else emptyList())
         rules += obj("rule_set" to listOf("service-block"), "action" to "reject")
         rules += obj("package_name" to listOf(selfPackage), "outbound" to "rt-service")
         val ru = if (data.settings.ruDirect) listOf(obj("domain_suffix" to listOf("ru", "su", "xn--p1ai"))) else emptyList()
-        set("ru-direct", ru); rules += obj("rule_set" to listOf("ru-direct"), "outbound" to DIRECT)
+        set("ru-direct", ru)
         val dnsRules = mutableListOf(obj("rule_set" to listOf(DNS_GUARD), "action" to "reject"))
         val dnsBuckets = linkedMapOf<String, MutableList<JSONObject>>()
         dnsBuckets["reject"] = mutableListOf()
@@ -219,6 +218,9 @@ object MobileLiveRouting {
                 plans += CompiledRoute(route.id, route.via, if (target == null) null else "rt-$name", fallback)
             }
         }
+        // Explicit application/destination routes outrank broad LAN and regional bypasses.
+        rules += obj("rule_set" to listOf("lan-direct"), "ip_is_private" to true, "outbound" to DIRECT)
+        rules += obj("rule_set" to listOf("ru-direct"), "outbound" to DIRECT)
         val ownerGuard = data.settings.defaultVia == DIRECT && (data.settings.serviceVia != DIRECT || data.routes.any { it.enabled && it.kind == "app" && it.via != DIRECT })
         set("owner-guard", if (ownerGuard) listOf(obj("package_name_regex" to listOf(".+"), "invert" to true)) else emptyList())
         rules += obj("rule_set" to listOf("owner-guard"), "action" to "reject")
@@ -244,11 +246,12 @@ object MobileLiveRouting {
             set("service-dns-$i", if (serviceServer == server) listOf(obj("package_name" to listOf(selfPackage))) else emptyList())
             dnsRules += dnsRule(server, "service-dns-$i")
         }
-        dnsRules += obj("rule_set" to listOf("ru-direct"), "server" to "local")
         for ((i, server) in serverKeys.withIndex()) {
             set("dns-$i", dnsBuckets.getValue(server))
             dnsRules += dnsRule(server, "dns-$i")
         }
+        // Regional DNS is a fallback after every explicit application/destination DNS bucket.
+        dnsRules += obj("rule_set" to listOf("ru-direct"), "server" to "local")
         for ((i, server) in serverKeys.withIndex()) {
             gate("system-dns-$i", systemServer == server, dns = true)
             dnsRules += dnsRule(server, "system-dns-$i").put("user_id", jsonArray(listOf(1051)))
