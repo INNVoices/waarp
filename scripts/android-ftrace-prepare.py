@@ -350,7 +350,7 @@ def validate_report(path, expected_page_size):
 
 
 def verify_instance_idle(prefix, preparation_report, postflight_report, recorder=None):
-    """Prove the private instance is idle after all foreground Perfetto sessions stop."""
+    """Prove Perfetto stopped, then disable any residual events only in our private instance."""
     proof = json.loads(preparation_report.read_text())
     record = {"schemaVersion": 1, "checkedAtUtc": datetime.now(timezone.utc).isoformat(),
               "passed": False, "applicable": bool(proof.get("applicable")),
@@ -376,21 +376,31 @@ def verify_instance_idle(prefix, preparation_report, postflight_report, recorder
         require(code == 1 and output == "", "A trace client remains active after the foreground scope: " + label)
         return output
 
-    values = {
-        "tracingOn": read("postflight-tracing-on", "cat " + path + "/tracing_on"),
-        "currentTracer": read("postflight-current-tracer", "cat " + path + "/current_tracer"),
-        "eventsEnabled": read("postflight-events-enabled", "cat " + path + "/events/enable"),
-    }
+    tracing_on = read("postflight-tracing-on", "cat " + path + "/tracing_on")
+    current_tracer = read("postflight-current-tracer", "cat " + path + "/current_tracer")
+    require(tracing_on == "0" and current_tracer == "nop",
+            "The private tracefs instance is still recording or has a non-default tracer")
     raw = execute("postflight-perfetto-service-state", "perfetto --query-raw", binary=True)
     require(raw[0] == 0, "Could not query Perfetto after foreground trace completion")
     state = service_state(raw[1])
     perfetto_clients = absent("postflight-perfetto-clients", "pidof perfetto")
     atrace_clients = absent("postflight-atrace-clients", "pidof atrace")
-    require(values == {"tracingOn": "0", "currentTracer": "nop", "eventsEnabled": "0"}
-            and state["numSessions"] == state["numSessionsStarted"] == state["listedSessions"] == 0,
-            "Perfetto did not leave the private tracefs instance idle")
-    record.update(passed=True, state=values, serviceState=state, perfettoClientPids=perfetto_clients,
-                  atraceClientPids=atrace_clients, commands=getattr(execute, "records", []))
+    events_before = read("postflight-events-enabled-before", "cat " + path + "/events/enable")
+    require(state["numSessions"] == state["numSessionsStarted"] == state["listedSessions"] == 0,
+            "A Perfetto session is still active after the foreground scope")
+    # Perfetto may leave its event bitmap armed after the writer exits. The
+    # instance is uniquely owned by this disposable test and has no clients;
+    # disabling events here cannot touch the global tracefs instance.
+    if events_before != "0":
+        code, output = execute("postflight-events-disable",
+                               "printf '%s\\n' 0 > " + path + "/events/enable")
+        require(code == 0 and output == "", "Could not disable residual events in the private tracefs instance")
+    events_after = read("postflight-events-enabled-after", "cat " + path + "/events/enable")
+    require(events_after == "0", "Private tracefs event bitmap did not return to zero")
+    record.update(passed=True, state={"tracingOn": tracing_on, "currentTracer": current_tracer,
+                                      "eventsEnabledBefore": events_before, "eventsEnabledAfter": events_after},
+                  serviceState=state, perfettoClientPids=perfetto_clients, atraceClientPids=atrace_clients,
+                  commands=getattr(execute, "records", []))
     postflight_report.write_text(json.dumps(record, indent=2) + "\n")
     return record
 
@@ -412,21 +422,28 @@ def validate_postflight(postflight_report, preparation_report):
     plan = [
         ("postflight-tracing-on", "cat " + path + "/tracing_on", 0),
         ("postflight-current-tracer", "cat " + path + "/current_tracer", 0),
-        ("postflight-events-enabled", "cat " + path + "/events/enable", 0),
         ("postflight-perfetto-service-state", "perfetto --query-raw", 0),
         ("postflight-perfetto-clients", "pidof perfetto", 1),
         ("postflight-atrace-clients", "pidof atrace", 1),
+        ("postflight-events-enabled-before", "cat " + path + "/events/enable", 0),
     ]
+    if record["state"]["eventsEnabledBefore"] != "0":
+        plan.append(("postflight-events-disable", "printf '%s\\n' 0 > " + path + "/events/enable", 0))
+    plan.append(("postflight-events-enabled-after", "cat " + path + "/events/enable", 0))
     observed, prefix = IMAGE.validate_commands(record["commands"], postflight_report.parent / "ftrace-postflight-commands",
                                                plan, binary_names={"postflight-perfetto-service-state"})
     require(observed["postflight-tracing-on"] == "0" and observed["postflight-current-tracer"] == "nop"
-            and observed["postflight-events-enabled"] == "0"
+            and observed["postflight-events-enabled-before"] == record["state"]["eventsEnabledBefore"]
+            and observed["postflight-events-enabled-after"] == "0"
+            and ("postflight-events-disable" not in observed or observed["postflight-events-disable"] == "")
             and service_state(observed["postflight-perfetto-service-state"]) == record["serviceState"]
             and record["serviceState"] == {"supportsTracingSessions": True, "numSessions": 0,
                                            "numSessionsStarted": 0, "listedSessions": 0}
             and observed["postflight-perfetto-clients"] == observed["postflight-atrace-clients"] == "",
             "Raw postflight evidence does not prove the private tracefs instance is idle")
-    require(record["state"] == {"tracingOn": "0", "currentTracer": "nop", "eventsEnabled": "0"}
+    require(record["state"] == {"tracingOn": "0", "currentTracer": "nop",
+                             "eventsEnabledBefore": observed["postflight-events-enabled-before"],
+                             "eventsEnabledAfter": "0"}
             and record["perfettoClientPids"] == record["atraceClientPids"] == "",
             "Postflight summary contains an active tracing state")
     return {"passed": True, "applicable": True, "instanceName": proof["instanceName"],
