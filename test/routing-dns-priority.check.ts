@@ -52,10 +52,19 @@ for (const ordered of [[broad, narrow], [narrow, broad]]) for (const slots of [f
   const runtime = buildRuntime(profiles, settings, { api: { port: 1, secret: 'fixture' },
     ...(slots ? { selectors: true, slots: planSlots(settings) } : {}) })
   const rules = runtime.cfg.route.rules as any[]
-  const broadIndex = rules.findIndex(r => slots ? r.rule_set?.[0] === 'rd0' : r.domain_suffix?.includes('example.org'))
-  const narrowIndex = rules.findIndex(r => slots ? r.rule_set?.[0] === 'rd1' : r.domain_suffix?.includes('sub.example.org'))
-  assert(broadIndex >= 0 && narrowIndex >= 0)
-  assert.equal(broadIndex < narrowIndex, ordered[0] === broad, 'same-kind overlapping traffic rules preserve card order: ' + JSON.stringify({ ordered: ordered.map(r => [r.id, r.via]), slots, indexes: [broadIndex, narrowIndex], rules: rules.filter(r => r.domain_suffix || r.rule_set).map(r => ({ domain_suffix: r.domain_suffix, rule_set: r.rule_set, outbound: r.outbound })) }))
+  if (slots) {
+    const firstDomain = JSON.parse(runtime.files['rd0']).rules[0].domain_suffix[0]
+    const secondDomain = JSON.parse(runtime.files['rd1']).rules[0].domain_suffix[0]
+    assert.deepEqual([firstDomain, secondDomain], ordered.map(r => r.value), 'live destination files preserve card order')
+    const firstRule = rules.findIndex(r => r.rule_set?.[0] === 'rd0')
+    const secondRule = rules.findIndex(r => r.rule_set?.[0] === 'rd1')
+    assert(firstRule >= 0 && firstRule < secondRule)
+  } else {
+    const broadIndex = rules.findIndex(r => r.domain_suffix?.includes('example.org'))
+    const narrowIndex = rules.findIndex(r => r.domain_suffix?.includes('sub.example.org'))
+    assert(broadIndex >= 0 && narrowIndex >= 0)
+    assert.equal(broadIndex < narrowIndex, ordered[0] === broad, 'static same-kind overlapping traffic rules preserve card order')
+  }
 }
 const app: Route = { id: 'app', kind: 'app', name: 'App', exe: 'C:\\App\\app.exe', on: true, via: 'first-import' }
 assert.equal(resolve([broad, app], 'sub.example.org', app.exe), 'dns-first-import', 'app policy precedes domain policy')
