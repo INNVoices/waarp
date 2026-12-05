@@ -59,6 +59,27 @@ for (let i = 0; i < overlapping.length; i++) {
     assert.equal(resolve(order, host), first.via === 'missing' ? 'blocked' : first.via === 'direct' ? 'local' : 'dns-' + first.via)
   }
 }
+const protectedApp: Route = { id: 'protected-app', kind: 'app', name: 'Browser', exe: 'C:\\\\Browser\\\\browser.exe', on: true, via: 'first-import' }
+for (const slotMode of [false, true]) {
+  const settings = { ...common, routes: [protectedApp], ruDirect: true, lanDirect: true }
+  const runtime = buildRuntime(profiles, settings, {
+    api: { port: 1, secret: 'fixture' }, selectors: slotMode,
+    ...(slotMode ? { slots: planSlots(settings) } : {}),
+    preload: profiles.map(p => p.id)
+  })
+  const routeRules = runtime.cfg.route.rules as any[]
+  const appRule = routeRules.findIndex(rule => rule.process_path?.includes(protectedApp.exe) || rule.rule_set?.includes('ra0'))
+  const lanRule = routeRules.findIndex(rule => rule.ip_is_private === true || rule.rule_set?.includes('lan-direct'))
+  const regionRule = routeRules.findIndex(rule => rule.domain_suffix?.includes('ru') || rule.rule_set?.includes('bypass-ru'))
+  assert(appRule >= 0 && appRule < lanRule, 'protected app must outrank LAN Direct')
+  assert(appRule < regionRule, 'protected app must outrank regional Direct')
+  const dnsRules = runtime.cfg.dns.rules as any[]
+  const appDns = dnsRules.findIndex(rule => rule.process_path?.includes(protectedApp.exe) || rule.rule_set?.includes('dn-p-first-import'))
+  const regionDns = dnsRules.findIndex(rule => rule.domain_suffix?.includes('ru') || rule.rule_set?.includes('bypass-ru'))
+  assert(appDns >= 0 && appDns < regionDns, 'protected app DNS must outrank regional local DNS')
+  if (slotMode) assert(!runtime.cfg.inbounds.some((inbound: any) => inbound.route_exclude_address?.length), 'live app routes must keep LAN traffic inside TUN')
+}
+
 const large = Array.from({ length: 50000 }, (_, i) => `n${i}.large.example`)
 setListResolver(id => id === 'l-large000' ? large : [`${id}.small.example`])
 try {
