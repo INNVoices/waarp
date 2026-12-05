@@ -81,16 +81,17 @@ data class TrafficRoute(val id: String = newId("r-"), val name: String, val kind
 data class AppSettings(val defaultVia: String = DIRECT, val lastWholeDeviceVia: String = AUTO,
     val lanDirect: Boolean = true, val ruDirect: Boolean = false, val autoConnect: Boolean = false,
     val notifications: Boolean = true, val systemDnsVia: String? = null, val serviceVia: String = DIRECT,
-    val defaultViaExplicit: Boolean = false) {
+    val defaultViaExplicit: Boolean = false, val ruDirectExplicit: Boolean = false) {
     fun json() = obj("defaultVia" to defaultVia, "lastWholeDeviceVia" to lastWholeDeviceVia, "lanDirect" to lanDirect,
         "ruDirect" to ruDirect, "autoConnect" to autoConnect, "notifications" to notifications, "systemDnsVia" to systemDnsVia,
-        "serviceVia" to serviceVia, "defaultViaExplicit" to defaultViaExplicit)
+        "serviceVia" to serviceVia, "defaultViaExplicit" to defaultViaExplicit, "ruDirectExplicit" to ruDirectExplicit)
     companion object { fun fromJson(j: JSONObject): AppSettings {
         val via = j.optString("defaultVia", DIRECT)
         val explicit = if (j.has("defaultViaExplicit")) j.optBoolean("defaultViaExplicit") else via != DIRECT
-        return AppSettings(via, j.optString("lastWholeDeviceVia", AUTO), j.optBoolean("lanDirect", true), j.optBoolean("ruDirect"),
+        val ruExplicit = j.optBoolean("ruDirectExplicit")
+        return AppSettings(via, j.optString("lastWholeDeviceVia", AUTO), j.optBoolean("lanDirect", true), j.optBoolean("ruDirect") && ruExplicit,
             j.optBoolean("autoConnect"), j.optBoolean("notifications", true), j.optionalString("systemDnsVia"),
-            j.optString("serviceVia", DIRECT), explicit)
+            j.optString("serviceVia", DIRECT), explicit, ruExplicit)
     } }
 }
 data class AppData(val profiles: List<TunnelProfile> = emptyList(), val groups: List<TunnelGroup> = emptyList(),
