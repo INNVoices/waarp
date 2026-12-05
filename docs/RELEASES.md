@@ -26,6 +26,8 @@ The current downloads are the **1.0.0 preview** for Windows and Android, publish
 | Android 10+ · ARM32 | [1.0.0 armeabi-v7a APK](https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/waarp-android-1.0.0-armeabi-v7a-debug.apk) | 151,782,462 | `6e4f2119efd1a86dacd8e2b90a2eb3638efd434b359caf98410c84a99a0ae677` |
 | Android 10+ · x86_64 | [1.0.0 x86_64 APK](https://github.com/INNVoices/waarp/releases/download/preview-2026-11-22-r2/waarp-android-1.0.0-x86_64-debug.apk) | 168,389,255 | `6b88cd976e26547501d3d6da3217d7f8ef5a5b76a85a5ce5e7d5f3278a138178` |
 
+The published r2 Android APKs omit the full compiler-rt, Perfetto and Protocol Buffers license texts. The three original texts and their Chromium source references are available together in the [supplemental Android notices](https://github.com/INNVoices/waarp/tree/cf36188c2539c6aad11346831b1017600570d2da/android/app/src/main/assets/licenses/cronet-chromium). The checksums above identify the original r2 downloads.
+
 The release contains these four binaries and eight records/source files:
 
 | Asset | Purpose |

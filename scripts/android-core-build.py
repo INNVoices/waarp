@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import configparser
 import copy
+from datetime import datetime
 import hashlib
 import importlib.util
 import io
@@ -175,6 +176,53 @@ def source_checkout(lock, work, env, output):
         require(not query(git_args("status", "--porcelain", "--untracked-files=all"), source / path, env),
                 f"Submodule is dirty: {path}")
     return source, gitlinks
+
+
+def stage_cronet_modules(directory, source, work, env, output, go):
+    """Preload generated Android modules through Go's checksum checks, without a public fallback."""
+    module_lines = (source / "go.mod").read_text().splitlines()
+    sums = {}
+    for line in (source / "go.sum").read_text().splitlines():
+        name, version, digest = line.split()
+        sums[name, version] = digest
+    proxy = work / "cronet-proxy"
+    verified = {}
+    filenames = {"LICENSE", "go.mod", "libcronet.a", "libcronet_cgo.go", "libcronet_purego.go"}
+    for abi, (arch, _, _) in ABIS.items():
+        basename = f"android_{arch}"
+        module = f"github.com/sagernet/cronet-go/lib/{basename}"
+        versions = [fields[1] for line in module_lines if (fields := line.split()) and fields[0] == module]
+        require(len(versions) == 1, f"Expected one engine requirement for {module}")
+        version = versions[0]
+        match = re.fullmatch(r"v0\.0\.0-(\d{14})-[0-9a-f]{12}", version)
+        require(match is not None, f"Unsupported version for {module}")
+        timestamp = datetime.strptime(match[1], "%Y%m%d%H%M%S").strftime("%Y-%m-%dT%H:%M:%SZ")
+        package = directory / basename
+        require(not package.is_symlink() and {p.name for p in package.iterdir()} == filenames,
+                f"Expected the five generated module files for {abi}")
+        target = proxy / module / "@v"
+        target.mkdir(parents=True)
+        write_json(target / f"{version}.info", {"Version": version, "Time": timestamp})
+        with zipfile.ZipFile(target / f"{version}.zip", "x", zipfile.ZIP_DEFLATED, compresslevel=1) as archive:
+            for name in sorted(filenames):
+                path = package / name
+                limit = 128 * 1024 * 1024 if name == "libcronet.a" else 1024 * 1024
+                require(path.is_file() and not path.is_symlink() and 0 < path.stat().st_size <= limit,
+                        f"Missing or oversized {basename}/{name}")
+                archive.write(path, f"{module}@{version}/{name}")
+        shutil.copyfile(package / "go.mod", target / f"{version}.mod")
+        local_env = dict(env, GOPROXY=proxy.as_uri())
+        result = json.loads(query([go, "mod", "download", "-json", f"{module}@{version}"], source, local_env))
+        require(result["Sum"] == sums[module, version] and result["GoModSum"] == sums[module, version + "/go.mod"],
+                f"Source-built {module} differs from the frozen engine requirements")
+        cached = Path(result["Dir"]) / "libcronet.a"
+        require(cached.is_relative_to(Path(env["GOMODCACHE"])), f"Expected a private Go module cache for {module}")
+        archive_sha = sha256(package / "libcronet.a")
+        require(sha256(cached) == archive_sha, f"Go cached different archive bytes for {abi}")
+        verified[abi] = {"module": module, "version": version, "h1": result["Sum"], "archiveSha256": archive_sha}
+    # Subsequent engine downloads resolve these same versions from the staged proxy first.
+    env["GOPROXY"] = proxy.as_uri() + "," + env["GOPROXY"]
+    write_json(output / "source-built-cronet.json", verified)
 
 
 def apply_inputs(lock, source, env, output, go):
@@ -530,6 +578,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bootstrap", type=Path, metavar="OUTPUT_DIRECTORY")
     parser.add_argument("--output", type=Path, default=ROOT / "out/android-core")
+    parser.add_argument("--cronet-source-modules", type=Path, metavar="DIRECTORY",
+                        help="require three source-built Android Cronet modules matching the existing Go pins")
     options = parser.parse_args()
     output = (options.bootstrap or options.output).resolve()
     require(not ROOT.is_relative_to(output), "Output cannot contain the repository")
@@ -562,6 +612,8 @@ def main():
             work = Path(directory)
             go, env, sdk_jar, finalized, tools = tool_environment(lock, work, output, bool(options.bootstrap))
             source, gitlinks = source_checkout(lock, work, env, output)
+            if options.cronet_source_modules is not None:
+                stage_cronet_modules(options.cronet_source_modules, source, work, env, output, go)
             unchanged = {name: sha256(source / name) for name in ("go.mod", "go.sum")}
             required_tests, formatted = apply_inputs(lock, source, env, output, go)
             wireguard_tests, wireguard_formatted = apply_wireguard_inputs(lock, source, env, output, go)
