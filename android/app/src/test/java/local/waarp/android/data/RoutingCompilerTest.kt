@@ -41,6 +41,8 @@ class RoutingCompilerTest {
         assertEquals(DIRECT, later.settings.defaultVia)
         val publicOnly = AppData(profiles = listOf(proxy("public", source = "public"))).withFirstPersonalImport(listOf(profile))
         assertEquals(profile.id, publicOnly.settings.defaultVia)
+        val missingSubscription = AppData(profiles = listOf(proxy("missing-sub").copy(subscriptionMissing = true))).withFirstPersonalImport(listOf(profile))
+        assertEquals(profile.id, missingSubscription.settings.defaultVia)
         val oldImplicit = AppSettings.fromJson(JSONObject("""{"defaultVia":"direct"}"""))
         assertFalse(AppSettings.fromJson(JSONObject("""{"ruDirect":true}""")).ruDirect)
         assertTrue(AppSettings.fromJson(JSONObject("""{"ruDirect":true,"ruDirectExplicit":true}""")).ruDirect)
