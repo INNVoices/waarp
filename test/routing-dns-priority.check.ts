@@ -60,8 +60,8 @@ for (const ordered of [[broad, narrow], [narrow, broad]]) for (const slots of [f
     const secondRule = rules.findIndex(r => r.rule_set?.[0] === 'rd1')
     assert(firstRule >= 0 && firstRule < secondRule)
   } else {
-    const broadIndex = rules.findIndex(r => r.domain_suffix?.includes('example.org'))
-    const narrowIndex = rules.findIndex(r => r.domain_suffix?.includes('sub.example.org'))
+    const broadIndex = rules.findIndex(r => r.domain_suffix?.some((domain: string) => domain === 'example.org'))
+    const narrowIndex = rules.findIndex(r => r.domain_suffix?.some((domain: string) => domain === 'sub.example.org'))
     assert(broadIndex >= 0 && narrowIndex >= 0)
     assert.equal(broadIndex < narrowIndex, ordered[0] === broad, 'static same-kind overlapping traffic rules preserve card order')
   }
