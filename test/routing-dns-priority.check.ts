@@ -64,9 +64,11 @@ for (const slots of [false, true]) {
     ...(slots ? { selectors: true, slots: planSlots(settings) } : {}) })
   const rules = runtime.cfg.route.rules as any[]
   const appIndex = rules.findIndex(r => slots ? r.rule_set?.[0] === 'ra0' : r.process_path?.includes(app.exe))
-  const lan = rules.findIndex(r => r.ip_is_private)
+  const lan = rules.findIndex(r => slots ? r.rule_set?.[0] === 'lan-direct' : r.ip_is_private)
   const region = rules.findIndex(r => slots ? r.rule_set?.[0] === 'bypass-ru' : r.domain_suffix?.includes('ru'))
   assert(appIndex >= 0 && appIndex < lan && appIndex < region)
+  if (slots) assert(JSON.parse(runtime.files['lan-direct']).rules.some(r => r.ip_is_private))
+  else assert(rules[lan].ip_is_private)
   assert(!('route_exclude_address' in runtime.cfg.inbounds.find(i => i.type === 'tun')!))
 }
 const overlapping = [route('deep', 'deep.sub.example.org', 'direct'), narrow, broad,
