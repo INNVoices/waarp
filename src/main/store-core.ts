@@ -73,8 +73,8 @@ export function migrate(raw: any, firstProfile?: string): Settings {
 
 /** First personal import selects the default whole-device path only while the user has not explicitly chosen one. */
 export function assignFirstImportedProfile(settings: Settings, existing: Profile[], fresh: Profile[]): Settings {
-  if (existing.some(p => (p.source === undefined || p.source === 'personal') && !p.revoked) || settings.restExplicit) return settings
-  const first = fresh.find(p => (p.source === undefined || p.source === 'personal') && !p.revoked)
+  if (existing.some(p => (p.source === undefined || p.source === 'personal') && !p.revoked && !('subMissing' in p && p.subMissing)) || settings.restExplicit) return settings
+  const first = fresh.find(p => (p.source === undefined || p.source === 'personal') && !p.revoked && !('subMissing' in p && p.subMissing))
   return first ? { ...settings, rest: first.id } : settings
 }
 
