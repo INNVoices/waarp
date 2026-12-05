@@ -1,0 +1,6 @@
+catalog	1
+observation	fixture-jp	JP	compatibility	Synthetic observation only	https://example.invalid/jp
+rule	fixture-android	android	android-package	test.example.client	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	42	2026-01-01	2027-01-01	warn	-	synthetic observation	https://example.invalid/a	synthetic functional check	remove rule	1
+rule	fixture-windows	windows	windows-package	Example.Client	bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb	1.2.3.4	2026-01-01	2027-01-01	block-connection	collector.example.invalid	synthetic separated collector	https://example.invalid/w	synthetic independent functional control	remove rule	1
+rule	fixture-exe	windows	windows-exe	cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc	-	1.2.3.4	2026-01-01	2027-01-01	recommend-removal	-	synthetic observation	https://example.invalid/e	synthetic functional check	remove rule	1
+rule	fixture-profile	android	android-package	test.example.client	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	42	2026-01-01	2027-01-01	offer-profile	-	synthetic observation	https://example.invalid/p	synthetic functional check	remove rule	1

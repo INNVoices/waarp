@@ -1,2 +1,5 @@
 # Preserve upstream Android Cronet license bytes on Windows checkouts.
 android/app/src/main/assets/licenses/cronet-chromium/* text eol=lf
+
+# Shared catalog and fixture are byte-pinned / parsed with canonical LF.
+src/shared/device-security/*.tsv text eol=lf

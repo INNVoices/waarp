@@ -212,6 +212,20 @@ def verify_cronet_notices(archive: zipfile.ZipFile, engine_sha256: str) -> None:
         require(hashlib.sha256(archive.read(info)).hexdigest() == entry["sha256"], f"Chromium notice bytes differ: {filename}")
 
 
+def verify_security_catalog(archive: zipfile.ZipFile) -> str:
+    """Bind the release APK to the same reviewed bytes that Windows packages."""
+    name = "assets/device-security/catalog.tsv"
+    names = archive.namelist()
+    require(names.count(name) == 1, "APK lacks a unique device security catalog.")
+    require(not any(item.endswith("/catalog-fixture.tsv") or item == "catalog-fixture.tsv" for item in names),
+            "Synthetic security catalog fixture must not ship.")
+    source = (ROOT / "src/shared/device-security/catalog.tsv").read_bytes()
+    require(len(source) <= 262144 and archive.getinfo(name).file_size == len(source),
+            "APK security catalog size differs from the reviewed source.")
+    require(archive.read(name) == source, "APK security catalog bytes differ from the reviewed source.")
+    return hashlib.sha256(source).hexdigest()
+
+
 def verify(path: Path, expected: str) -> dict:
     pin = json.loads((ROOT / "android/app/src/main/res/raw/engine_integrity.json").read_text())
     source_build = pin.get("sourceBuild")
@@ -230,6 +244,7 @@ def verify(path: Path, expected: str) -> dict:
         names = [entry.filename for entry in entries]
         require(len(names) == len(set(names)), "APK contains duplicate ZIP entries.")
         require("AndroidManifest.xml" in names and "classes.dex" in names, "Not a complete Android application APK.")
+        security_catalog_sha256 = verify_security_catalog(archive)
         for notice in ("GPL-3.0.txt", "NOTICE.txt", "Libbox-LICENSE.txt", "WireGuard-Apache-2.0.txt", "Apache-2.0.txt", "Go-BSD.txt", "Libbox-buildinfo.txt", "Maven-runtime-components.json",
                        "MapLibre-Native.txt", "MapLibre-Android-Dependencies.txt", "MapLibre-Core-Dependencies.txt",
                        "MapLibre-Gestures.txt", "MapLibre-Java.txt"):
@@ -311,7 +326,7 @@ def verify(path: Path, expected: str) -> dict:
         "artifact": path.name, "sha256": sha.hexdigest(), "bytes": path.stat().st_size,
         "variant": expected, "applicationId": package_id, "versionCode": int(version_code), "versionName": version_name,
         "minSdk": 29, "targetSdk": 36, "abi": abi, "signed": signed, "signerCertificateSha256": certificate,
-        "permissions": permissions,
+        "permissions": permissions, "deviceSecurityCatalogSha256": security_catalog_sha256,
         "signatureSchemes": signature_schemes,
         "engineVersion": pin["version"], "engineSourceCommit": pin["sourceCommit"],
         "engineAarSha256": pin["sha256"], "engineSourceBuild": source_build,
