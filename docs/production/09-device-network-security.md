@@ -10,7 +10,7 @@
 - **priority:** P0
 - **status:** `in_progress`
 - **Dependencies:** нет
-- **Files:** `src/main/awg.ts`, `src/main/store-core.ts`, `android/app/src/main/java/local/waarp/android/data/RoutingCompiler.kt`, `android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt`, `test/routing-dns-priority.check.ts`.
+- **Files:** `src/main/awg.ts`, `src/main/store-core.ts`, `src/main/index.ts`, `src/shared/types.ts`, Android `Models.kt`, `MobileViewModel.kt`, `RoutingCompiler.kt`, `MobileLiveRouting.kt`, and the Windows/Android routing, migration and live-switch regression suites.
 - **Change:** Первый импорт личного VPN-профиля, отсутствие валидного профиля, старое значение без признака явного выбора, несколько личных профилей и отдельный разрешённый Direct. Исправить порядок региональных и локальных исключений, DNS и назначения приложения в обычной и динамической конфигурации. Ревью с NET-001 по общим таблицам; синхронизировать смысл с его владельцем.
 - **Acceptance:** Защищённое приложение не оказывается в Direct через зону страны, имя домена, LAN или отозванный/пропавший профиль. Пользовательский Block и явное узкое исключение сохраняют документированный приоритет. Не сбросить соседние настройки при обновлении.
 - **Verification:** Повторить матрицы Windows и Android из evidence, перевести ожидаемое старое поведение под новый контракт, сверить маршрутизацию и DNS по A01–A05; отдельный UDP/IPv6 тест на контролируемой сети.
