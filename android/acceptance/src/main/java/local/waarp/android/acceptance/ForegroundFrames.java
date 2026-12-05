@@ -3,6 +3,8 @@ package local.waarp.android.acceptance;
 import android.os.SystemClock;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -88,15 +90,22 @@ final class ForegroundFrames implements AutoCloseable {
             trace.put("helpExitCode", helpResult.exitCode);
             TrafficProbe.require(helpResult.exitCode == 0 && !helpResult.output.trim().isEmpty(), "trace_help_failed");
             String help = helpResult.output;
-            // The flag is selected from this actual image's advertised CLI;
-            // there is no failed-start retry on older Perfetto versions.
+            TrafficProbe.require(help.contains("--txt") && help.contains("-c") && help.contains("-o"),
+                    "trace_text_config_cli_unavailable");
+            // Perfetto must record against the host-prepared private tracefs
+            // instance on 16 KiB guests. The global tracefs instance is never
+            // resized or reconfigured by this acceptance.
             boolean waitForSources = help.contains("--background-wait");
             String startMode = waitForSources ? "--background-wait" : "--background";
-            String command = "perfetto " + startMode + " --out " + path
-                    + " --time 180s --buffer 16mb --app " + ReleaseUi.TARGET
-                    + " sched freq idle am wm gfx view binder_driver dalvik input";
-            trace.put("command", command).put("startMode", startMode)
-                    .put("sourceReadinessAcknowledged", false).put("startAttempted", true);
+            String configFile = "foreground-" + phase + "-trace.pbtx";
+            String configPath = "/sdcard/Android/data/" + harness.instrumentation.getContext().getPackageName() + "/files/release-acceptance/" + configFile;
+            String config = traceConfig(harness.ftraceInstance);
+            harness.write(configFile, config);
+            trace.put("instanceName", harness.ftraceInstance).put("configFile", configFile)
+                    .put("configPath", configPath).put("configSha256", sha256(config))
+                    .put("command", "perfetto " + startMode + " --txt -c " + configPath + " -o " + path)
+                    .put("startMode", startMode).put("sourceReadinessAcknowledged", false).put("startAttempted", true);
+            String command = (String) trace.get("command");
             CommandResult startedCommand = commandWithExit("trace-start", command);
             String output = startedCommand.output;
             trace.put("startExitCode", startedCommand.exitCode);
@@ -125,6 +134,29 @@ final class ForegroundFrames implements AutoCloseable {
             trace.put("started", false).put("error", error).put("startError", error);
             stopTrace(); // stop only our captured PID/starttime; no retry
         }
+    }
+
+    private static String traceConfig(String instanceName) {
+        TrafficProbe.require(instanceName.isEmpty() || instanceName.matches("waarp_ci_[0-9a-f]{16}"),
+                "ftrace_instance_identity");
+        StringBuilder config = new StringBuilder();
+        config.append("duration_ms: 180000\n")
+                .append("buffers {\n  size_kb: 16384\n  fill_policy: RING_BUFFER\n}\n")
+                .append("data_sources {\n  config {\n    name: \"linux.ftrace\"\n    target_buffer: 0\n")
+                .append("    ftrace_config {\n");
+        if (!instanceName.isEmpty()) config.append("      instance_name: \"").append(instanceName).append("\"\n");
+        for (String event : new String[] {"sched/sched_switch", "sched/sched_wakeup", "sched/sched_wakeup_new"}) {
+            config.append("      ftrace_events: \"").append(event).append("\"\n");
+        }
+        config.append("    }\n  }\n}\n");
+        return config.toString();
+    }
+
+    private static String sha256(String value) throws Exception {
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+        StringBuilder result = new StringBuilder();
+        for (byte item : digest) result.append(String.format(java.util.Locale.ROOT, "%02x", item & 0xff));
+        return result.toString();
     }
 
     private static final class CommandResult {

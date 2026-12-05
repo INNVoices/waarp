@@ -446,7 +446,7 @@
       "title": "Согласовать проверяемый смысл правил и DNS на двух платформах",
       "corpus": "02",
       "priority": "P0",
-      "status": "ready",
+      "status": "in_progress",
       "lane": "routing-security",
       "platforms": [
         "Windows",
@@ -459,18 +459,27 @@
         "src/main/awg.ts",
         "src/shared/types.ts",
         "src/shared/routing-edit.ts",
+        "src/main/store-core.ts",
+        "src/main/index.ts",
         "test/routing-dns-priority.check.ts",
         "test/route-switch-matrix.check.ts",
+        "test/settings.check.ts",
         "android/app/src/main/java/local/waarp/android/data/RoutingCompiler.kt",
-        "android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt"
+        "android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt",
+        "android/app/src/main/java/local/waarp/android/data/Models.kt",
+        "android/app/src/main/java/local/waarp/android/MobileViewModel.kt",
+        "android/app/src/test/java/local/waarp/android/data/RoutingCompilerTest.kt",
+        "android/app/src/test/java/local/waarp/android/data/MobileLiveRoutingTest.kt"
       ],
       "scope": "описать максимум 12–16 канонических случаев: app против domain, overlap/order одного kind, suffix против exact/IP/CIDR, Direct/Block, отсутствующий/revoked профиль, fallback, default route, shared/system DNS, IPv6 при неподдерживающем endpoint, LAN/self bypass и disabled route. Для каждого записать expected route/DNS/block и намеренные различия платформ. Сначала сопоставить уже имеющиеся assertions; добавить consumers только там, где это действительно предотвращает рассинхронизацию.",
       "acceptance": "оба компилятора дают ожидаемый смысл при разных JSON shapes/native versions. Не требовать byte equality несопоставимых config; не использовать только самописный evaluator как доказательство реального ядра. Противоречие классифицировано: deliberate platform difference, importer gap, real regression или unsupported. Для найденной ошибки есть минимальный воспроизводимый fixture, правка существующего owner и отрицательный случай. Зафиксирован порядок app/domain rules, а визуальное перемещение между kinds не обещает изменения этого порядка.",
       "verification": "один запуск затронутых TS checks и targeted Android JVM classes. `sing-box check`/libbox validation — только доступный фактический binary с pin/hash, иначе `NOT_RUN`. Полная emulator-матрица не нужна для одной fixture/documentation правки. Перед production новое compile-поведение проходит адресный native сценарий NET-002.",
       "spec": "docs/production/02-routing-and-security.md#net-001",
       "issue": "https://github.com/INNVoices/waarp/issues/34",
-      "evidence": [],
-      "evidence_note": "Bounded task ready for implementation/reconciliation; existing implementation must be marked ALREADY_DONE where covered."
+      "evidence": [
+        "docs/production/evidence/2026-12-05-net001-dsec001-matrix.md"
+      ],
+      "evidence_note": "Semantic matrix reconciled with DSEC-001 in PR #70. Current-head Windows and Android pinned validation is still running; physical-network evidence is separate."
     },
     {
       "id": "NET-002",
@@ -2091,7 +2100,7 @@
       "title": "Определить защищённый маршрут на обеих платформах и провести миграцию",
       "corpus": "09",
       "priority": "P0",
-      "status": "ready",
+      "status": "in_progress",
       "lane": "device-network-security",
       "platforms": [
         "Windows",
@@ -2103,9 +2112,18 @@
       "work_paths": [
         "src/main/awg.ts",
         "src/main/store-core.ts",
+        "src/main/index.ts",
+        "src/shared/types.ts",
+        "android/app/src/main/java/local/waarp/android/data/Models.kt",
         "android/app/src/main/java/local/waarp/android/data/RoutingCompiler.kt",
         "android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt",
-        "test/routing-dns-priority.check.ts"
+        "android/app/src/main/java/local/waarp/android/MobileViewModel.kt",
+        "test/routing-dns-priority.check.ts",
+        "test/settings.check.ts",
+        "test/groups.check.ts",
+        "test/route-switch-matrix.check.ts",
+        "android/app/src/test/java/local/waarp/android/data/RoutingCompilerTest.kt",
+        "android/app/src/test/java/local/waarp/android/data/MobileLiveRoutingTest.kt"
       ],
       "scope": "Первый импорт личного VPN-профиля, отсутствие валидного профиля, старое значение без признака явного выбора, несколько личных профилей и отдельный разрешённый Direct. Исправить порядок региональных и локальных исключений, DNS и назначения приложения в обычной и динамической конфигурации. Ревью с NET-001 по общим таблицам; синхронизировать смысл с его владельцем.",
       "acceptance": "Защищённое приложение не оказывается в Direct через зону страны, имя домена, LAN или отозванный/пропавший профиль. Пользовательский Block и явное узкое исключение сохраняют документированный приоритет. Не сбросить соседние настройки при обновлении.",
@@ -2113,7 +2131,9 @@
       "spec": "docs/production/09-device-network-security.md#dsec-001",
       "issue": "https://github.com/INNVoices/waarp/issues/34",
       "evidence": [
-        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md",
+        "docs/production/evidence/2026-12-05-net001-dsec001-matrix.md",
+        "docs/TZ-PROGRESS.md"
       ]
     },
     {

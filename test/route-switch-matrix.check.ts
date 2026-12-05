@@ -32,7 +32,7 @@ apply({ ...settings, routes: settings.routes.map(r => ({ ...r, on: false })) }, 
 apply({ ...settings, routes: [] }, 'remove last card')
 for (const rest of ['node9', 'g-test', 'g-auto', 'direct', 'missing', 'node0'])
   apply({ ...settings, rest }, 'whole device to ' + rest)
-apply({ ...settings, ruDirect: true }, 'RU bypass enabled')
+apply({ ...settings, ruDirect: true, ruDirectExplicit: true }, 'RU bypass enabled')
 apply({ ...settings, ruDirect: false }, 'RU bypass disabled')
 assert(JSON.parse(previous.files['rest-dns-p-node0']).rules.length > 0)
 assert.equal(JSON.parse(previous.files['rest-block']).rules.length, 0)

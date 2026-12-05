@@ -175,11 +175,17 @@ software-emulator jank percentage is relabelled a physical-device performance pa
 
 The already-authorized disposable userdebug observer also attempts one bounded
 [Perfetto system trace](https://developer.android.com/tools/perfetto) per scope,
-with a 16MiB ring buffer and 180-second automatic lifetime. It records scheduler,
-frequency, graphics, View, Activity/window, Binder, ART and input categories for
-this synthetic fixture. The recorder's PID and `/proc` start ticks are verified
-before a single SIGINT; its exit must be observed within 15 seconds before the
-host copies the trace. Only its exact generated path may be copied, with a
+with a 16MiB trace buffer and 180-second automatic lifetime. API 36 / 16 KiB
+captures use a fresh, random private tracefs instance; the global tracefs
+instance is read-only. The host checks and records the exact available
+`sched/sched_switch`, `sched/sched_wakeup` and `sched/sched_wakeup_new`
+events, and Perfetto's text-proto config binds to that instance using only
+`FtraceConfig.instance_name` and `ftrace_events`. This avoids relying on
+non-default-instance atrace category support. The recorder's PID and
+`/proc` start ticks are verified before a single SIGINT; its exit must be
+observed within 15 seconds before the host copies the trace. Postflight proves
+the private instance is idle and disables any residual event bitmap only in
+that owned instance. Only the exact generated trace path may be copied, with a
 32MiB maximum file size. Production permissions, minification and debuggability
 remain unchanged. No real user connection or private configuration enters CI.
 
@@ -270,7 +276,8 @@ Files live under the acceptance APK's external files directory:
 - PNG screenshots; on failure, `failure-release-<mode>.xml` with keys redacted.
   Private configuration input remains masked, and is never copied into reports.
 - `foreground-<phase>-before.txt`, `-reset.txt` and `-after.txt`: the original
-  scoped HWUI dumps; `-trace-start.txt` and `-trace-stop.txt`: recorder output.
+  scoped HWUI dumps; `-trace-start.txt` and `-trace-stop.txt`: recorder output;
+  `foreground-<phase>-trace.pbtx`: exact SHA-256-bound Perfetto text config.
   The host retains available `foreground-<phase>.perfetto-trace` files in its
   `foreground-traces/` directory after the writer has exited.
 

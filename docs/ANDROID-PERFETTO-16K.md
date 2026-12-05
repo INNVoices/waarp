@@ -102,66 +102,60 @@ Native instrumentation uses this read-only verifier with its ordinary shell UID
 already established root observer. Each proof is bound to one explicit owned
 emulator serial.
 
-## One bounded geometry preparation
+## One bounded private-instance preparation
 
-Only the reviewed disposable userdebug emulator may enter this path. An actual
-16 KiB guest is required, and only the allowlisted tracefs
-`buffer_subbuf_size_kb` is writable. The helper reads the current value. A value
-of 16 requires no write; a value of 4 permits one write of 16 only after the
-quiescence checks below. Missing interfaces, other values, changed image
-identity and unexpected stderr fail before any accepted capture.
+Only the reviewed disposable API 36 userdebug emulator may enter this path. The
+global tracefs instance is observational only: its geometry, tracer, recording
+flag and event bitmap are read before and after preparation and must remain
+identical. In particular, a boot-time global `bpf_trace:bpf_trace_printk`
+event (reported by the global `events/enable` file as `X`) is not disabled,
+reconfigured or used as a reason to bypass the guard.
 
-The guard requires `current_tracer=nop`, no enabled events, a successful raw
+The helper creates a cryptographically random, test-owned instance below the
+allowlisted `/sys/kernel/tracing/instances` (or the equivalent debug tracefs
+root). The new instance must report `tracing_on=0` and
+`current_tracer=nop`. Its event bitmap is checked; if the fresh instance
+inherits enabled events, only that private instance is reset to `events/enable=0`.
+The private `buffer_subbuf_size_kb` is read. A value of 16 requires no geometry
+write; a value of 4 permits one write of 16. Other values fail closed. Exact
+readback of 16 KiB and unchanged `PAGE_SIZE=16384` are mandatory.
+
+Before instance creation, the helper verifies the full image identity, a
 Perfetto service query explicitly supporting session enumeration with no
-configured/started/listed sessions, no `perfetto` client, and no legacy `atrace`
-client or active user/tag/app properties. The service query preserves binary
-stdout and the actual exit status. A detached legacy atrace capture cannot be
-treated as idle merely because its client exited. The relevant primary sources
-are the
-[service-state schema](https://github.com/google/perfetto/blob/v49.0/protos/perfetto/common/tracing_service_state.proto)
-and [Android atrace implementation](https://android.googlesource.com/platform/frameworks/native/+/refs/heads/android15-release/cmds/atrace/atrace.cpp).
+configured/started/listed sessions, no `perfetto` client, no legacy `atrace`
+client or active user/tag/app properties, and a default global tracer. The
+global event bitmap is recorded, not changed. The new instance name is unique
+and included in the proof. Only this instance's event bitmap and sub-buffer
+geometry may be changed.
 
-`tracing_on` is the ring-buffer writing flag, not an independent active-tracer
-test. Its default value may be 1 with an otherwise idle configuration. The
-helper records it and requires the same value after preparation; it never writes
-this flag or stops a foreign capture. The kernel internally pauses recording
-while changing buffer geometry, making the prior quiescence proof necessary.
-See the [kernel ftrace documentation](https://docs.kernel.org/trace/ftrace.html).
+The exact scheduler events required by the independent trace parser are checked
+against the image's read-only `available_events` file before the instance is
+created: `sched/sched_switch`, `sched/sched_wakeup`, and
+`sched/sched_wakeup_new`. Perfetto receives a text-proto `TraceConfig` with
+`FtraceConfig.instance_name` and only these explicit `ftrace_events`.
+Android atrace categories/apps are deliberately omitted because Perfetto only
+guarantees `ftrace_events` and `buffer_size_kb` for non-default tracefs
+instances. See the [Perfetto TraceConfig reference](https://perfetto.dev/docs/reference/trace-config-proto).
 
-After the single write, exact readback of 16 KiB and unchanged `PAGE_SIZE=16384`
-are mandatory. Every command retains its exact argv, serial, exit status,
-stdout/stderr, SHA-256 and monotonic start/finish offsets. Commands have a fixed
-10-second maximum, the whole command sequence has a 60-second maximum, and each
-output stream is capped at 64 KiB. Post-command elapsed time is checked as well
-as the subprocess timeout. Independent validation rejects extra/reordered
-commands, hidden writes, changed serials, false raw summaries, nonfinite or
-overlapping timings, changed recording flags and output tampering.
+After each capture, the recorder waits for the Perfetto writer to exit. The
+postflight proof requires the private instance to have `tracing_on=0`,
+`current_tracer=nop`, no active Perfetto session/client and no atrace client.
+If Perfetto left its event bitmap armed, the helper disables events only in
+this uniquely owned private instance and verifies `events/enable=0`. It never
+writes to the global instance. The emulator is disposable and the instance is
+scoped to that emulator's lifetime.
+
+Every command retains its exact argv, serial, exit status, stdout/stderr,
+SHA-256 and monotonic start/finish offsets. Commands have a fixed 10-second
+maximum, the whole command sequence has a 60-second maximum, and each output
+stream is capped at 64 KiB. Independent validation rejects extra/reordered
+commands, hidden global writes, changed serials, false raw summaries,
+nonfinite or overlapping timings, changed global state and output tampering.
 
 There is no failed-trace retry, page-size change or acceptance-budget increase.
-The old run 11 failure remains failed. A fresh raw trace containing actual
-scheduling data is required before this correction is considered verified.
-
-If the enabled-events guard rejects preparation, the failed report identifies
-`failedGuard.field=eventsEnabled`, its observed value (for example `X`) and the
-required value `0`. After preserving that refusal, the same bounded recorder
-attempts one read of the selected tracefs root's `set_event`, retaining the raw
-enabled event names with the usual command/stream hashes. It shares the original
-10-second command, 60-second total and 64 KiB stream limits. A failed read is
-recorded separately as `eventDiagnosticsError`; it cannot replace the original
-refusal, permit a write or trigger a retry. These names describe a sampled event
-configuration, not its owner or boot-time origin. This adds failure diagnostics
-and does not fix or approve the rejected preparation.
-
-When `set_event` contains exactly `bpf_trace:bpf_trace_printk`, the already
-observed `tracing_on` is `0` and `current_tracer` is `nop`, the failed path also
-attempts three read-only observations: CPU topology and all per-CPU statistics;
-strict numeric/allocated/freed snapshot headers; and tracefs file-descriptor
-paths, targets and access flags. Snapshot event payload and process argv are
-excluded. These reads share the unchanged 10-second command, 60-second sequence
-and 64 KiB stream limits. The `/proc` scan is not atomic; missing files, access
-errors or `UNKNOWN` markers cannot establish ownership. `allReadsCompleted`
-reports command completion only. `quiescenceEstablished` and `ownerEstablished`
-remain false, and the original rejection and prohibition on mutation remain.
+The historical run 11 failure remains failed. A fresh raw trace containing
+actual scheduler data from the private instance, followed by a passing idle
+postflight, is required before this correction is considered verified.
 
 ## Recorder startup acknowledgement
 
@@ -186,8 +180,9 @@ requires exit 0, one numeric PID and the expected `perfetto` process identity.
 Cleanup targets only the captured PID and start time. The root observer's
 restricted token handling is unchanged.
 
-Independent host verification checks the exact wrapper bytes, command,
-scope-owned output path, limits, categories, raw PID and exit marker. A failed
+Independent host verification checks the exact wrapper bytes, raw
+text-proto config bytes and SHA-256, prepared instance name, explicit scheduler
+events, command, scope-owned output path, limits, raw PID and exit marker. A failed
 attempted startup cannot be relabelled as unsupported tracing and accepted.
 The acknowledgement precedes the first foreground action. The 180-second trace
 cap, 16 MiB buffer, 15-second flush bound and functional action budgets remain

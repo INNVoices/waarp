@@ -46,6 +46,7 @@ def capture(phase):
                          "finishedElapsedMs": 1150 + index * 100, "completed": True}
                         for index, name in enumerate(PROOF.ACTIONS[phase])],
             "trace": {"attempted": True, "startAttempted": False, "available": False, "started": False,
+                      "instanceName": "waarp_ci_0000000000000001",
                       "maxDurationMs": 180000, "bufferBytes": 16 * 1024 * 1024,
                       "remotePath": f"/data/misc/perfetto-traces/waarp-soak-{phase}-1234-1000.perfetto-trace",
                       "error": "Observed unsupported trace category on the fixture image"}}
@@ -73,7 +74,7 @@ class ForegroundEvidenceChecks(unittest.TestCase):
         self.temporary = tempfile.TemporaryDirectory()
         self.directory = Path(self.temporary.name)
         self.observation = capture("navigation")
-        self.summary = {"mode": "soak", "foregroundFrames": [self.observation]}
+        self.summary = {"mode": "soak", "ftraceInstance": "waarp_ci_0000000000000001", "foregroundFrames": [self.observation]}
         for suffix in ("before", "reset", "after"):
             (self.directory / f"foreground-navigation-{suffix}.txt").write_text(dump())
 
@@ -94,14 +95,20 @@ class ForegroundEvidenceChecks(unittest.TestCase):
     def trace_available(self, wait=True):
         mode = "--background-wait" if wait else "--background"
         remote = self.observation["trace"]["remotePath"]
-        command = (f"perfetto {mode} --out {remote} --time 180s --buffer 16mb --app local.waarp.android"
-                   " sched freq idle am wm gfx view binder_driver dalvik input")
+        config_file = "foreground-navigation-trace.pbtx"
+        config_path = f"/sdcard/Android/data/{PROOF.PROBE}/files/release-acceptance/{config_file}"
+        config = PROOF.trace_config_text(self.summary["ftraceInstance"]).encode()
+        (self.directory / config_file).write_bytes(config)
+        command = f"perfetto {mode} --txt -c {config_path} -o {remote}"
         self.observation["trace"].update(available=True, startAttempted=True, started=True, completed=True, pid=5678,
                                          startedElapsedMs=1000, stopRequestedElapsedMs=2000, finishedElapsedMs=2100,
+                                         bufferBytes=16 * 1024 * 1024, maxDurationMs=180000,
                                          startMode=mode, sourceReadinessAcknowledged=wait,
-                                         startAcknowledgedElapsedMs=1050, command=command, helpExitCode=0, startExitCode=0)
+                                         startAcknowledgedElapsedMs=1050, command=command, helpExitCode=0, startExitCode=0,
+                                         instanceName=self.summary["ftraceInstance"], configFile=config_file,
+                                         configPath=config_path, configSha256=PROOF.hashlib.sha256(config).hexdigest())
         self.observation["trace"].pop("error", None)
-        help_text = "Usage: perfetto --background --background-wait" if wait else "Usage: perfetto --background"
+        help_text = "Usage: perfetto --background --background-wait --txt -c CONFIG -o TRACE" if wait else "Usage: perfetto --background --txt -c CONFIG -o TRACE"
         self.write_command("trace-help", "perfetto --help", help_text)
         self.write_command("trace-start", command, "5678\n")
         path = self.directory / "foreground-navigation.perfetto-trace"
@@ -179,9 +186,17 @@ class ForegroundEvidenceChecks(unittest.TestCase):
 
     def test_changed_capture_limits_cannot_rebind_the_command(self):
         self.trace_available()
-        self.observation["trace"]["command"] = self.observation["trace"]["command"].replace("--time 180s", "--time 300s")
-        self.write_command("trace-start", self.observation["trace"]["command"], "5678\n")
-        with self.assertRaisesRegex(ValueError, "fixed capture limits"):
+        self.observation["trace"]["maxDurationMs"] = 300000
+        with self.assertRaisesRegex(ValueError, "Trace limits differ from the fixed capture config"):
+            self.validate()
+
+    def test_modified_text_proto_config_is_rejected_even_with_matching_hash(self):
+        self.trace_available()
+        config_path = self.directory / "foreground-navigation-trace.pbtx"
+        config = config_path.read_text().replace("duration_ms: 180000", "duration_ms: 300000")
+        config_path.write_text(config)
+        self.observation["trace"]["configSha256"] = PROOF.hashlib.sha256(config.encode()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "Raw Perfetto config differs"):
             self.validate()
 
     def test_command_pid_must_match_recorded_child(self):
