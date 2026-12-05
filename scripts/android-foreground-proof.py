@@ -70,17 +70,9 @@ def trace_config_text(instance_name):
     if instance_name:
         lines.append(f'      instance_name: "{instance_name}"')
     lines.extend([
-        '      atrace_categories: "sched"',
-        '      atrace_categories: "freq"',
-        '      atrace_categories: "idle"',
-        '      atrace_categories: "am"',
-        '      atrace_categories: "wm"',
-        '      atrace_categories: "gfx"',
-        '      atrace_categories: "view"',
-        '      atrace_categories: "binder_driver"',
-        '      atrace_categories: "dalvik"',
-        '      atrace_categories: "input"',
-        f'      atrace_apps: "{APP}"',
+        '      ftrace_events: "sched/sched_switch"',
+        '      ftrace_events: "sched/sched_wakeup"',
+        '      ftrace_events: "sched/sched_wakeup_new"',
         "    }",
         "  }",
         "}",
