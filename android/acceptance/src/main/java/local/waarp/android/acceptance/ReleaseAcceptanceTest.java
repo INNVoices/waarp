@@ -68,7 +68,10 @@ public final class ReleaseAcceptanceTest {
             h.screenshot("03-release-blocked-after-delete");
             h.event("deleteAssignedProfile", new JSONObject().put("blockedUi", true).put("explicitNoReassignment", true).put("innerReplyBlocked", true));
             h.ui.deleteRoute();
-            h.ui.stopVpn(h.probe);
+            // Deleting the last profile already tears down its VPN service.
+            // There is no longer a "Выключить" control to click; assert the
+            // actual tunnel is absent instead of issuing a redundant UI stop.
+            h.ui.waitVpnAbsent(h.probe, 20000);
             h.probe.requireInnerTrafficBlocked(2500);
             h.screenshot("04-release-finished-off");
             h.event("cleanup", new JSONObject().put("routeDeletedThroughUi", true).put("vpnAbsent", true));

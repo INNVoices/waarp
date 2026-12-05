@@ -32,7 +32,7 @@ import { peekClip } from './clip'
 import { adapters, adapterInspectionNotice, conflicts } from './guard'
 import { createAdminCheck, POWERSHELL } from './ps'
 import { Store } from './store'
-import { dropServer } from './store-core'
+import { dropServer , assignFirstImportedProfile } from './store-core'
 import { startBridge } from './bridge'
 import { createApply, selectVia, type ApplyResult } from './apply'
 import { defaultRoutes, TUN, tunPreflight, tunSnapshot, untilCancelled } from './tun'
@@ -480,10 +480,12 @@ function ipc() {
   }
   const addProfiles = (fresh: Profile[]): boolean => {
     const previousProfiles = store.profiles
-    // Import adds choices. Missing/deleted targets keep their blocked intent until explicitly reassigned.
+    const previousSettings = store.settings
+    // A first personal import becomes the default whole-device path unless the user explicitly chose Direct.
+    store.settings = assignFirstImportedProfile(previousSettings, previousProfiles, fresh)
     store.profiles = [...previousProfiles, ...fresh]
     try { store.save(); send('snapshot', snapshot()); return true }
-    catch { store.profiles = previousProfiles; return false }
+    catch { store.profiles = previousProfiles; store.settings = previousSettings; return false }
   }
   secureHandle('catalog:get', () => { checkCatalogLink(); return catalog?.state })
   secureHandle('catalog:page', (_e, query: unknown) => { checkCatalogLink(); return catalog?.page(query) })
@@ -617,7 +619,7 @@ function ipc() {
     if (('routes' in patch || 'groups' in patch) && !companionPatchSafe({ routes: patch.routes ?? store.settings.routes, groups: patch.groups ?? store.settings.groups }, store.settings, store.profiles)) { send('toast', companionSafetyMessage()); return { ...snapshot(), saved: false } }
     const routing = ['rest', 'routes', 'ruDirect', 'dnsAll', 'lanDirect', 'groups'].some(k => k in patch)
     const previous = store.settings
-    const next = { ...previous, ...patch }
+    const next = { ...previous, ...patch, ...('rest' in patch ? { restExplicit: true } : {}), ...('ruDirect' in patch ? { ruDirectExplicit: true } : {}) }
     if ('autostart' in patch && !(await setAutostart(!!patch.autostart))) {
       send('toast', localized("winInline.index.c8dd1e5dea84"))
       return { ...snapshot(), saved: false }

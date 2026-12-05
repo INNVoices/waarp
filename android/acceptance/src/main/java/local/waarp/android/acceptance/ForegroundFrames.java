@@ -3,6 +3,8 @@ package local.waarp.android.acceptance;
 import android.os.SystemClock;
 import org.json.JSONArray;
 import org.json.JSONObject;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -33,7 +35,8 @@ final class ForegroundFrames implements AutoCloseable {
         harness.frames.put(facts);
         harness.writeReport();
         harness.write("foreground-" + phase + "-before.txt", gfx());
-        startTrace(started);
+        if (harness.ftraceSupported) startTrace(started);
+        else markTraceUnsupported(started);
         // System.nanoTime and HWUI Stats-since both use CLOCK_MONOTONIC.
         // Keep reset output as well as the later independent dump: a reset
         // command returning text alone is not evidence that new frames exist.
@@ -75,6 +78,14 @@ final class ForegroundFrames implements AutoCloseable {
         TrafficProbe.require(ReleaseUi.TARGET.equals(harness.ui.device.getCurrentPackageName()), "foreground_target_not_visible");
     }
 
+    private void markTraceUnsupported(long started) throws Exception {
+        String path = "/data/misc/perfetto-traces/waarp-" + harness.mode + "-" + phase + "-" + targetPid + "-" + started + ".perfetto-trace";
+        trace.put("attempted", true).put("startAttempted", false).put("available", false)
+                .put("remotePath", path).put("maxDurationMs", TRACE_LIMIT_MS)
+                .put("bufferBytes", 16 * 1024 * 1024).put("startedElapsedMs", SystemClock.elapsedRealtime())
+                .put("error", "scheduler_ftrace_events_unavailable_in_kernel");
+    }
+
     private void startTrace(long started) throws Exception {
         // Only the pre-existing, explicitly disposable userdebug observer may
         // trace this synthetic fixture. No production profiling permission,
@@ -88,15 +99,22 @@ final class ForegroundFrames implements AutoCloseable {
             trace.put("helpExitCode", helpResult.exitCode);
             TrafficProbe.require(helpResult.exitCode == 0 && !helpResult.output.trim().isEmpty(), "trace_help_failed");
             String help = helpResult.output;
-            // The flag is selected from this actual image's advertised CLI;
-            // there is no failed-start retry on older Perfetto versions.
+            TrafficProbe.require(help.contains("--txt") && help.contains("-c") && help.contains("-o"),
+                    "trace_text_config_cli_unavailable");
+            // Perfetto must record against the host-prepared private tracefs
+            // instance on 16 KiB guests. The global tracefs instance is never
+            // resized or reconfigured by this acceptance.
             boolean waitForSources = help.contains("--background-wait");
             String startMode = waitForSources ? "--background-wait" : "--background";
-            String command = "perfetto " + startMode + " --out " + path
-                    + " --time 180s --buffer 16mb --app " + ReleaseUi.TARGET
-                    + " sched freq idle am wm gfx view binder_driver dalvik input";
-            trace.put("command", command).put("startMode", startMode)
-                    .put("sourceReadinessAcknowledged", false).put("startAttempted", true);
+            String configFile = "foreground-" + phase + "-trace.pbtx";
+            String configPath = "/sdcard/Android/data/" + harness.instrumentation.getContext().getPackageName() + "/files/release-acceptance/" + configFile;
+            String config = traceConfig(harness.ftraceInstance);
+            harness.write(configFile, config);
+            trace.put("instanceName", harness.ftraceInstance).put("configFile", configFile)
+                    .put("configPath", configPath).put("configSha256", sha256(config))
+                    .put("command", "perfetto " + startMode + " --txt -c " + configPath + " -o " + path)
+                    .put("startMode", startMode).put("sourceReadinessAcknowledged", false).put("startAttempted", true);
+            String command = (String) trace.get("command");
             CommandResult startedCommand = commandWithExit("trace-start", command);
             String output = startedCommand.output;
             trace.put("startExitCode", startedCommand.exitCode);
@@ -125,6 +143,29 @@ final class ForegroundFrames implements AutoCloseable {
             trace.put("started", false).put("error", error).put("startError", error);
             stopTrace(); // stop only our captured PID/starttime; no retry
         }
+    }
+
+    private static String traceConfig(String instanceName) {
+        TrafficProbe.require(instanceName.isEmpty() || instanceName.matches("waarp_ci_[0-9a-f]{16}"),
+                "ftrace_instance_identity");
+        StringBuilder config = new StringBuilder();
+        config.append("duration_ms: 180000\n")
+                .append("buffers {\n  size_kb: 16384\n  fill_policy: RING_BUFFER\n}\n")
+                .append("data_sources {\n  config {\n    name: \"linux.ftrace\"\n    target_buffer: 0\n")
+                .append("    ftrace_config {\n");
+        if (!instanceName.isEmpty()) config.append("      instance_name: \"").append(instanceName).append("\"\n");
+        for (String event : new String[] {"sched/sched_switch", "sched/sched_wakeup", "sched/sched_wakeup_new"}) {
+            config.append("      ftrace_events: \"").append(event).append("\"\n");
+        }
+        config.append("    }\n  }\n}\n");
+        return config.toString();
+    }
+
+    private static String sha256(String value) throws Exception {
+        byte[] digest = MessageDigest.getInstance("SHA-256").digest(value.getBytes(StandardCharsets.UTF_8));
+        StringBuilder result = new StringBuilder();
+        for (byte item : digest) result.append(String.format(java.util.Locale.ROOT, "%02x", item & 0xff));
+        return result.toString();
     }
 
     private static final class CommandResult {

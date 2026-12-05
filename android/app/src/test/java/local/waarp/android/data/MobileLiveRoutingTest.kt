@@ -92,12 +92,58 @@ class MobileLiveRoutingTest {
     @Test fun defaultsSystemDnsAndServiceRouteSwitchWithoutStructuralReload() {
         val a = compile(initial)
         for (settings in listOf(AppSettings(defaultVia = "two"), AppSettings(systemDnsVia = "two"),
-            AppSettings(serviceVia = "one"), AppSettings(lanDirect = false, ruDirect = true))) {
+            AppSettings(serviceVia = "one"), AppSettings(lanDirect = false, ruDirect = true, ruDirectExplicit = true))) {
             compatible(a, compile(initial.copy(settings = settings), a))
         }
         val b = compile(initial.copy(settings = AppSettings(serviceVia = "one")), a)
         assertEquals("p-one", b.live!!.selections["rt-service"])
         assertTrue(MobileLiveRouting.guards(a.live!!, b.live!!).getValue(MobileLiveRouting.ROUTE_GUARD).contains("local.waarp.test"))
+    }
+
+    @Test fun overlappingLiveDomainCardsKeepDeclaredOrder() {
+        val data = initial.copy(routes = listOf(
+            TrafficRoute("broad", "broad", "custom", "example.test", "one"),
+            TrafficRoute("narrow", "narrow", "custom", "sub.example.test", "two")))
+        val compiled = compile(data)
+        val rules = JSONObject(compiled.json).getJSONObject("route").getJSONArray("rules").objects()
+        val broad = rules.indexOfFirst { it.stringList("rule_set").contains("rd0") }
+        val narrow = rules.indexOfFirst { it.stringList("rule_set").contains("rd1") }
+        assertTrue(broad >= 0 && broad < narrow)
+        assertEquals("example.test", JSONObject(compiled.live!!.files.getValue("rd0")).getJSONArray("rules").getJSONObject(0).getJSONArray("domain_suffix").getString(0))
+        assertEquals("sub.example.test", JSONObject(compiled.live!!.files.getValue("rd1")).getJSONArray("rules").getJSONObject(0).getJSONArray("domain_suffix").getString(0))
+    }
+
+    @Test fun explicitRegionalDirectUsesTheSameDomainSetAsDesktop() {
+        val data = initial.copy(settings = AppSettings(ruDirect = true, ruDirectExplicit = true))
+        val plan = compile(data)
+        val rules = JSONObject(plan.live!!.files.getValue("ru-direct")).getJSONArray("rules").getJSONObject(0)
+        assertEquals(listOf("ru", "xn--p1ai", "su", "yandex.net", "yastatic.net", "vk.com", "userapi.com", "mail.ru", "gosuslugi.ru", "sberbank.ru", "tinkoff.ru", "tbank.ru", "ozon.ru", "wildberries.ru", "avito.ru"), rules.stringList("domain_suffix"))
+    }
+
+    @Test fun broadDirectFallbacksFollowExplicitSlotsAndSharedDns() {
+        val app = TrafficRoute("protected", "protected", "app", "com.example.browser", "one")
+        val data = initial.copy(routes = listOf(app), settings = AppSettings(ruDirect = true, ruDirectExplicit = true, lanDirect = true))
+        val first = compile(data)
+        val revoked = compile(data.copy(profiles = data.profiles.map { if (it.id == "one") it.copy(revoked = true) else it }), first)
+        compatible(first, revoked)
+        for (plan in listOf(first, revoked)) {
+            val node = JSONObject(plan.json)
+            val traffic = node.getJSONObject("route").getJSONArray("rules").objects()
+            val dns = node.getJSONObject("dns").getJSONArray("rules").objects()
+            fun index(rules: List<JSONObject>, tag: String) = rules.indexOfFirst { it.stringList("rule_set").contains(tag) }
+            for (tag in listOf("ra0", "xa0", "owner-guard")) {
+                assertTrue(index(traffic, tag) in 0 until index(traffic, "lan-direct"))
+                assertTrue(index(traffic, tag) in 0 until index(traffic, "ru-direct"))
+            }
+            val dnsRegion = index(dns, "ru-direct")
+            assertTrue(dns.indexOfFirst { it.stringList("rule_set").any { tag -> tag.startsWith("dns-") } } in 0 until dnsRegion)
+            assertTrue(dns.indexOfFirst { it.stringList("rule_set").any { tag -> tag.startsWith("system-dns-") } } in 0 until dnsRegion)
+        }
+        assertTrue(revoked.live!!.files.getValue("xa0").contains(app.match))
+        val missing = compile(data.copy(settings = data.settings.copy(defaultVia = "missing")), first)
+        for (tag in listOf("ru-direct", "lan-direct")) {
+            assertEquals(0, JSONObject(missing.live!!.files.getValue(tag)).getJSONArray("rules").length())
+        }
     }
 
     @Test fun missingOrRevokedPathsRejectTrafficAndDnsRatherThanSelectingDirect() {

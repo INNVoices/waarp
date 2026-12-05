@@ -11,9 +11,11 @@ export interface Disk { settings: Settings; profiles: string[]; bounds?: Bounds 
 
 export const DEFAULTS: Settings = {
   rest: 'direct',
+  restExplicit: false,
   groups: [],
   routes: [],
-  ruDirect: true,
+  ruDirect: false,
+  ruDirectExplicit: false,
   dnsAll: false,
   lanDirect: true,
   tray: true,
@@ -37,15 +39,20 @@ export function migrate(raw: any, firstProfile?: string): Settings {
     const unique = <T extends { id: string }>(items: T[]): T[] => { const seen = new Set<string>(); return items.filter(x => !seen.has(x.id) && !!seen.add(x.id)) }
     const routes = dedupeApps(unique<Route>(raw.routes.slice(0, 500).filter(route) as Route[]).map(r => r.kind === 'app' && r.matchDir && r.wholeDir === undefined ? { ...r, wholeDir: true } : r).map(r => (r.dpi !== undefined && r.dpi !== true ? (({ dpi: _d, ...x }) => x)(r) : r))
       .map(r => r.connectionUse === undefined || isConnectionUse(r.connectionUse) ? r : (({ connectionUse: _use, ...rest }) => rest)(r)))
+    const restExplicit = typeof raw.restExplicit === 'boolean' ? raw.restExplicit : (via(raw.rest) && raw.rest !== 'direct')
+    const rest = via(raw.rest) ? (raw.rest === 'direct' && !restExplicit ? (firstProfile ?? 'direct') : raw.rest)
+      : (restExplicit ? 'direct' : (firstProfile ?? 'direct'))
     const groups = Array.isArray(raw.groups) ? unique<Group>(raw.groups.slice(0, 50).filter((g: any) => g && typeof g.id === 'string' && g.id.startsWith('g-') && via(g.id) && typeof g.name === 'string' && g.name.length <= 60 && ['fastest', 'first'].includes(g.policy) && Array.isArray(g.members) && g.members.length > 0 && g.members.length <= 32 && g.members.every((m: unknown) => via(m) && m !== 'direct' && !m.startsWith('g-'))).map((g: any): Group => ({ id: g.id, name: g.name, policy: g.policy, members: [...new Set(g.members)] as string[] }))) : []
     return {
       ...DEFAULTS,
-      rest: via(raw.rest) ? raw.rest : 'direct',
-      allVia: raw.allVia === undefined || via(raw.allVia) ? raw.allVia : undefined,
+      rest,
+      restExplicit,
+      allVia: via(raw.allVia) ? raw.allVia : (!restExplicit && firstProfile ? firstProfile : undefined),
       serviceVia: via(raw.serviceVia) && !raw.serviceVia.startsWith('g-') ? raw.serviceVia : undefined,
       groups,
       routes,
-      ruDirect: typeof raw.ruDirect === 'boolean' ? raw.ruDirect : DEFAULTS.ruDirect,
+      ruDirect: raw.ruDirectExplicit === true && raw.ruDirect === true,
+      ruDirectExplicit: raw.ruDirectExplicit === true,
       dnsAll: typeof raw.dnsAll === 'boolean' ? raw.dnsAll : DEFAULTS.dnsAll,
       lanDirect: typeof raw.lanDirect === 'boolean' ? raw.lanDirect : DEFAULTS.lanDirect,
       tray: typeof raw.tray === 'boolean' ? raw.tray : DEFAULTS.tray,
@@ -54,6 +61,7 @@ export function migrate(raw: any, firstProfile?: string): Settings {
       notify: typeof raw.notify === 'boolean' ? raw.notify : DEFAULTS.notify
     }
   }
+  const hasExplicitMode = raw?.mode === 'only' || raw?.mode === 'all'
   const only = (raw?.mode ?? 'only') === 'only'
   const server = raw?.profileId ?? firstProfile ?? 'direct'
   const via = only ? server : 'direct'
@@ -62,7 +70,14 @@ export function migrate(raw: any, firstProfile?: string): Settings {
     ...(raw?.presets ?? []).map((p: any) => ({ id: 'preset:' + p, kind: 'preset', name: p, preset: p, via: server, on: true })),
     ...(raw?.custom ?? []).map((c: any) => ({ id: 'custom:' + c, kind: 'custom', name: c, value: c, via: server, on: true }))
   ]
-  return { ...DEFAULTS, rest: only ? 'direct' : server, routes, dnsAll: !!raw?.dnsAll, tray: raw?.tray ?? true, autoConnect: !!raw?.autoConnect }
+  return { ...DEFAULTS, rest: only ? (hasExplicitMode ? 'direct' : server) : server, restExplicit: hasExplicitMode, routes, dnsAll: !!raw?.dnsAll, tray: raw?.tray ?? true, autoConnect: !!raw?.autoConnect }
+}
+
+/** First personal import selects the default whole-device path only while the user has not explicitly chosen one. */
+export function assignFirstImportedProfile(settings: Settings, existing: Profile[], fresh: Profile[]): Settings {
+  if (existing.some(p => (p.source === undefined || p.source === 'personal') && !p.revoked && !('subMissing' in p && p.subMissing)) || settings.restExplicit) return settings
+  const first = fresh.find(p => (p.source === undefined || p.source === 'personal') && !p.revoked && !('subMissing' in p && p.subMissing))
+  return first ? { ...settings, rest: first.id, allVia: first.id } : settings
 }
 
 export function normalizeProfile(p: Profile): Profile {
@@ -96,7 +111,8 @@ export function normalizeProfile(p: Profile): Profile {
 export function readDisk(raw: string, open: (sealed: string) => string): { profiles: Profile[]; settings: Settings; bounds?: Bounds } {
   const d = JSON.parse(raw) as Disk
   const profiles = (d.profiles ?? []).map(s => normalizeProfile(JSON.parse(open(s)) as Profile))
-  return { profiles, settings: migrate(d.settings, profiles[0]?.id), bounds: d.bounds }
+  const firstPersonal = profiles.find(p => (p.source === undefined || p.source === 'personal') && !p.revoked && !('subMissing' in p && p.subMissing))?.id
+  return { profiles, settings: migrate(d.settings, firstPersonal), bounds: d.bounds }
 }
 
 // Browser-safe policy helpers are shared with the renderer; storage validation stays in Main.

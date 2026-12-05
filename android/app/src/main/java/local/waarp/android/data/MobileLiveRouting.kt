@@ -175,15 +175,11 @@ object MobileLiveRouting {
         val rules = mutableListOf(obj("action" to "sniff"), obj("protocol" to "dns", "action" to "hijack-dns"),
             obj("ip_cidr" to listOf("172.19.0.0/30", "fdfe:dcba:9876::/126"), "action" to "reject"),
             obj("rule_set" to listOf(ROUTE_GUARD), "action" to "reject"))
-        gate("lan-direct", data.settings.lanDirect)
-        rules += obj("rule_set" to listOf("lan-direct"), "ip_is_private" to true, "outbound" to DIRECT)
         val service = tag(data.settings.serviceVia)
         selector("rt-service", service ?: DIRECT)
         set("service-block", if (service == null) listOf(obj("package_name" to listOf(selfPackage))) else emptyList())
         rules += obj("rule_set" to listOf("service-block"), "action" to "reject")
         rules += obj("package_name" to listOf(selfPackage), "outbound" to "rt-service")
-        val ru = if (data.settings.ruDirect) listOf(obj("domain_suffix" to listOf("ru", "su", "xn--p1ai"))) else emptyList()
-        set("ru-direct", ru); rules += obj("rule_set" to listOf("ru-direct"), "outbound" to DIRECT)
         val dnsRules = mutableListOf(obj("rule_set" to listOf(DNS_GUARD), "action" to "reject"))
         val dnsBuckets = linkedMapOf<String, MutableList<JSONObject>>()
         dnsBuckets["reject"] = mutableListOf()
@@ -223,6 +219,12 @@ object MobileLiveRouting {
         set("owner-guard", if (ownerGuard) listOf(obj("package_name_regex" to listOf(".+"), "invert" to true)) else emptyList())
         rules += obj("rule_set" to listOf("owner-guard"), "action" to "reject")
         val rest = tag(data.settings.defaultVia)
+        // Match the ordinary compiler: cards and unknown-owner rejection precede broad bypasses.
+        gate("lan-direct", data.settings.lanDirect && rest != null)
+        rules += obj("rule_set" to listOf("lan-direct"), "ip_is_private" to true, "outbound" to DIRECT)
+        val ru = if (data.settings.ruDirect && rest != null) listOf(obj("domain_suffix" to listOf("ru", "xn--p1ai", "su", "yandex.net", "yastatic.net", "vk.com", "userapi.com", "mail.ru", "gosuslugi.ru", "sberbank.ru", "tinkoff.ru", "tbank.ru", "ozon.ru", "wildberries.ru", "avito.ru"))) else emptyList()
+        set("ru-direct", ru)
+        rules += obj("rule_set" to listOf("ru-direct"), "outbound" to DIRECT)
         gate("rest-block", rest == null); gate("rest-v6", rest != null && !v6(data.settings.defaultVia))
         rules += obj("rule_set" to listOf("rest-block"), "action" to "reject")
         rules += obj("rule_set" to listOf("rest-v6"), "ip_version" to 6, "action" to "reject")
@@ -244,7 +246,6 @@ object MobileLiveRouting {
             set("service-dns-$i", if (serviceServer == server) listOf(obj("package_name" to listOf(selfPackage))) else emptyList())
             dnsRules += dnsRule(server, "service-dns-$i")
         }
-        dnsRules += obj("rule_set" to listOf("ru-direct"), "server" to "local")
         for ((i, server) in serverKeys.withIndex()) {
             set("dns-$i", dnsBuckets.getValue(server))
             dnsRules += dnsRule(server, "dns-$i")
@@ -257,6 +258,7 @@ object MobileLiveRouting {
                 if (server == "reject") put("action", "reject") else put("server", server)
             }
         }
+        dnsRules += obj("rule_set" to listOf("ru-direct"), "server" to "local")
         for ((i, server) in serverKeys.withIndex()) {
             if (server.startsWith("dns-rt-")) continue
             gate("rest-dns-$i", restServer == server, dns = true)

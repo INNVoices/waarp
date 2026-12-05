@@ -30,6 +30,39 @@ class RoutingCompilerTest {
     private fun routeRules(node: JSONObject) = node.getJSONObject("route").getJSONArray("rules").objects()
     private fun dnsRules(node: JSONObject) = node.getJSONObject("dns").getJSONArray("rules").objects()
 
+    @Test fun firstPersonalImportSelectsDefaultUnlessDirectWasExplicitlyChosen() {
+        val profile = proxy("first")
+        val fresh = AppData().withFirstPersonalImport(listOf(profile))
+        assertEquals(profile.id, fresh.settings.defaultVia)
+        assertEquals(profile.id, fresh.settings.lastWholeDeviceVia)
+        assertFalse(fresh.settings.defaultViaExplicit)
+        val explicitDirect = AppData(settings = AppSettings(defaultViaExplicit = true)).withFirstPersonalImport(listOf(profile))
+        assertEquals(DIRECT, explicitDirect.settings.defaultVia)
+        val later = AppData(profiles = listOf(proxy("existing"))).withFirstPersonalImport(listOf(profile))
+        assertEquals(DIRECT, later.settings.defaultVia)
+        val publicOnly = AppData(profiles = listOf(proxy("public", source = "public"))).withFirstPersonalImport(listOf(profile))
+        assertEquals(profile.id, publicOnly.settings.defaultVia)
+        val unusableOnly = AppData().withFirstPersonalImport(listOf(proxy("revoked", revoked = true), proxy("missing", missing = true)))
+        assertEquals(DIRECT, unusableOnly.settings.defaultVia)
+        val skipUnusable = AppData().withFirstPersonalImport(listOf(proxy("revoked", revoked = true), proxy("missing", missing = true), profile))
+        assertEquals(profile.id, skipUnusable.settings.defaultVia)
+        val missingSubscription = AppData(profiles = listOf(proxy("missing-sub").copy(subscriptionMissing = true))).withFirstPersonalImport(listOf(profile))
+        assertEquals(profile.id, missingSubscription.settings.defaultVia)
+        val oldImplicit = AppSettings.fromJson(JSONObject("""{"defaultVia":"direct"}"""))
+        assertFalse(AppSettings.fromJson(JSONObject("""{"ruDirect":true}""")).ruDirect)
+        assertTrue(AppSettings.fromJson(JSONObject("""{"ruDirect":true,"ruDirectExplicit":true}""")).ruDirect)
+        val migratedDisk = AppData.fromJson(JSONObject(AppData(profiles = listOf(profile)).json().apply { put("settings", JSONObject("{}")) }.toString()))
+        assertEquals(profile.id, migratedDisk.settings.defaultVia)
+        assertEquals(profile.id, migratedDisk.settings.lastWholeDeviceVia)
+        val explicitDisk = AppData.fromJson(JSONObject(AppData(profiles = listOf(profile), settings = AppSettings(defaultViaExplicit = true)).json().toString()))
+        assertEquals(DIRECT, explicitDisk.settings.defaultVia)
+        assertFalse(oldImplicit.defaultViaExplicit)
+        val oldTunnel = AppSettings.fromJson(JSONObject("""{"defaultVia":"legacy-profile"}"""))
+        assertTrue(oldTunnel.defaultViaExplicit)
+        val persisted = AppSettings.fromJson(JSONObject(AppSettings(defaultViaExplicit = true).json().toString()))
+        assertTrue(persisted.defaultViaExplicit)
+    }
+
     @Test fun appRulesPrecedeAddressAndPresetRulesRegardlessOfCreationOrder() {
         val data = AppData(profiles = listOf(proxy("app"), proxy("site"), proxy("service")), routes = listOf(
             route("preset", "service", "preset", "youtube"), route("site", "site", match = "youtube.com"),
@@ -41,6 +74,51 @@ class RoutingCompilerTest {
         assertTrue(app >= 0 && app < site && site < service)
         assertEquals("p-app", rules[app].getString("outbound"))
         assertEquals("p-site", rules[site].getString("outbound"))
+    }
+
+    @Test fun overlappingSameKindDomainsKeepDeclaredCardOrderForTrafficAndDns() {
+        val data = AppData(profiles = listOf(proxy("broad"), proxy("narrow")), routes = listOf(
+            route("broad", "broad", match = "example.test"), route("narrow", "narrow", match = "sub.example.test")))
+        val node = config(data)
+        val traffic = routeRules(node)
+        val dns = dnsRules(node)
+        val broadTraffic = traffic.indexOfFirst { it.stringList("domain_suffix").contains("example.test") }
+        val narrowTraffic = traffic.indexOfFirst { it.stringList("domain_suffix").contains("sub.example.test") }
+        val broadDns = dns.indexOfFirst { it.stringList("domain_suffix").contains("example.test") }
+        val narrowDns = dns.indexOfFirst { it.stringList("domain_suffix").contains("sub.example.test") }
+        assertTrue(broadTraffic >= 0 && broadTraffic < narrowTraffic)
+        assertTrue(broadDns >= 0 && broadDns < narrowDns)
+    }
+
+    @Test fun explicitRegionalDirectUsesTheSameDomainSetAsDesktop() {
+        val data = config(AppData(settings = AppSettings(ruDirect = true, ruDirectExplicit = true)))
+        val rule = routeRules(data).first { it.stringList("domain_suffix").contains("ru") }
+        assertEquals(listOf("ru", "xn--p1ai", "su", "yandex.net", "yastatic.net", "vk.com", "userapi.com", "mail.ru", "gosuslugi.ru", "sberbank.ru", "tinkoff.ru", "tbank.ru", "ozon.ru", "wildberries.ru", "avito.ru"), rule.stringList("domain_suffix"))
+    }
+
+    @Test fun explicitCardsAndSharedDnsPrecedeBroadDirectFallbacks() {
+        val app = route("protected", "app", "app", "com.example.browser")
+        for (profile in listOf(proxy("app"), proxy("app", revoked = true))) {
+            val node = config(AppData(profiles = listOf(profile), routes = listOf(app),
+                settings = AppSettings(ruDirect = true, ruDirectExplicit = true, lanDirect = true)))
+            val traffic = routeRules(node)
+            val dns = dnsRules(node)
+            val appRule = traffic.indexOfFirst { it.stringList("package_name") == listOf(app.match) }
+            val appDns = dns.indexOfFirst { it.stringList("package_name") == listOf(app.match) }
+            val lan = traffic.indexOfFirst { it.optBoolean("ip_is_private") }
+            val region = traffic.indexOfFirst { it.stringList("domain_suffix").contains("ru") }
+            val regionDns = dns.indexOfFirst { it.stringList("domain_suffix").contains("ru") }
+            assertTrue(appRule >= 0 && appRule < lan && appRule < region)
+            assertTrue(appDns >= 0 && appDns < regionDns)
+            assertTrue(dns.indexOfFirst { it.stringList("package_name_regex").isNotEmpty() } in 0 until regionDns)
+            assertEquals(if (profile.revoked) "reject" else "p-app",
+                traffic[appRule].optString(if (profile.revoked) "action" else "outbound"))
+            assertEquals(if (profile.revoked) "reject" else "dns-app",
+                dns[appDns].optString(if (profile.revoked) "action" else "server"))
+        }
+        val unavailable = config(AppData(settings = AppSettings(defaultVia = "missing", ruDirect = true, ruDirectExplicit = true, lanDirect = true)))
+        assertFalse(routeRules(unavailable).any { it.optBoolean("ip_is_private") || it.stringList("domain_suffix").contains("ru") })
+        assertFalse(dnsRules(unavailable).any { it.stringList("domain_suffix").contains("ru") })
     }
 
     @Test fun missingPrimaryAndMissingDefaultAreExplicitlyRejectedForDnsAndTraffic() {

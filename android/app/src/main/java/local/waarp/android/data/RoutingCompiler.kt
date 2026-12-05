@@ -20,7 +20,7 @@ object RoutingCompiler {
     const val LIVE_PROFILE_LIMIT = 64
     const val LIVE_ENDPOINT_LIMIT = 16
     private const val BLOCK = "__block"
-    private val ruDomains = listOf("ru", "su", "xn--p1ai")
+    private val ruDomains = listOf("ru", "xn--p1ai", "su", "yandex.net", "yastatic.net", "vk.com", "userapi.com", "mail.ru", "gosuslugi.ru", "sberbank.ru", "tinkoff.ru", "tbank.ru", "ozon.ru", "wildberries.ru", "avito.ru")
 
     /** Android 10/11 may attribute system resolver sockets to netd, not their requesting app.
      * Never guess an app UID or silently let its DNS escape through the physical resolver. */
@@ -139,7 +139,6 @@ object RoutingCompiler {
         val rules = mutableListOf(obj("action" to "sniff"), obj("protocol" to "dns", "action" to "hijack-dns"),
             obj("ip_cidr" to listOf("172.19.0.0/30", "fdfe:dcba:9876::/126"), "action" to "reject"))
         val dnsRules = mutableListOf<JSONObject>()
-        if (data.settings.lanDirect) rules.add(obj("ip_is_private" to true, "outbound" to DIRECT))
         val serviceTarget = tag(data.settings.serviceVia)
         rules.add(obj("package_name" to listOf(selfPackage)).apply {
             if (serviceTarget == BLOCK) put("action", "reject") else put("outbound", serviceTarget)
@@ -147,10 +146,6 @@ object RoutingCompiler {
         dnsRules.add(obj("package_name" to listOf(selfPackage)).apply {
             if (serviceTarget == BLOCK) put("action", "reject") else put("server", if (serviceTarget == DIRECT) "local" else "dns-${data.settings.serviceVia}")
         })
-        if (data.settings.ruDirect) {
-            rules.add(obj("domain_suffix" to ruDomains, "outbound" to DIRECT))
-            dnsRules.add(obj("domain_suffix" to ruDomains, "server" to "local"))
-        }
         val routePlans = mutableListOf<CompiledRoute>()
         val selectorTargets = linkedMapOf<String, Pair<String, String>>()
         fun rule(match: JSONObject, target: String, supportsV6: Boolean) {
@@ -195,10 +190,15 @@ object RoutingCompiler {
         }
         if (data.settings.defaultVia == DIRECT && (data.settings.serviceVia != DIRECT || data.routes.any { it.enabled && it.kind == "app" && it.via != DIRECT })) {
             // An unavailable socket owner must not turn a protected app flow into Direct.
-            // Explicit destination/LAN/self rules above still have their normal priority.
+            // Explicit destination/self rules above still have their normal priority.
             rules.add(obj("package_name_regex" to listOf(".+"), "invert" to true, "action" to "reject"))
         }
         val rest = tag(data.settings.defaultVia)
+        // LAN and region are fallbacks, below explicit cards and the unknown-owner guard.
+        if (rest != BLOCK) {
+            if (data.settings.lanDirect) rules.add(obj("ip_is_private" to true, "outbound" to DIRECT))
+            if (data.settings.ruDirect) rules.add(obj("domain_suffix" to ruDomains, "outbound" to DIRECT))
+        }
         val systemDns = systemDnsPolicy(data)
         val systemDnsTarget = systemDns.via?.let(::tag)
         // AID_DNS is the real OS-reported owner; package attribution above is left intact.
@@ -220,6 +220,9 @@ object RoutingCompiler {
             put("package_name_regex", jsonArray(listOf(".+")))
             put("invert", true)
         })
+        // Unknown/OS DNS ownership must be resolved by the shared policy before
+        // a broad regional Direct fallback can disclose the name.
+        if (rest != BLOCK && data.settings.ruDirect) dnsRules.add(obj("domain_suffix" to ruDomains, "server" to "local"))
         if (rest == BLOCK) { rules.add(obj("action" to "reject")); dnsRules.add(obj("action" to "reject")) }
         else if (!v6(data.settings.defaultVia)) rules.add(obj("ip_version" to 6, "action" to "reject"))
         val config = obj("log" to obj("level" to "warn", "timestamp" to false),

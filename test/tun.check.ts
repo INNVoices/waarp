@@ -4,7 +4,7 @@ import { createServer } from 'node:net'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { buildConfig, parseConf } from '../src/main/awg'
+import { buildConfig, LAN_DIRECT_CIDRS, parseConf } from '../src/main/awg'
 import { Engine } from '../src/main/engine'
 import { clearTunGhost, loopbackFree, pickPort, tunGuid, PORT_RANGE, serviceGuardRule, START_BUDGET_MS, TUN, TUN_SUBNETS, tunPreflight, waitReady, type TunSnapshot } from '../src/main/tun'
 import { DEFAULTS } from '../src/main/store-core'
@@ -33,7 +33,7 @@ const S = (over: Partial<Settings> = {}): Settings => ({ ...DEFAULTS, rest: p.id
     const rules: any[] = c.route.rules
     const at = (f: (r: any) => boolean) => rules.findIndex(f)
     const hij = at(r => r.action === 'hijack-dns'), guard = at(r => r.action === 'reject' && JSON.stringify(r.ip_cidr) === JSON.stringify(TUN_SUBNETS))
-    const priv = at(r => r.ip_is_private === true), self = at(r => Array.isArray(r.process_path) && r.process_path[0] === 'C:\\W\\Waarp.exe')
+    const priv = at(r => JSON.stringify(r.ip_cidr) === JSON.stringify(LAN_DIRECT_CIDRS)), self = at(r => Array.isArray(r.process_path) && r.process_path[0] === 'C:\\W\\Waarp.exe')
     ok(hij >= 0 && guard === hij + 1, `lanDirect=${lanDirect}: guard right after DNS hijack`)
     ok(lanDirect ? priv > guard : priv === -1, `lanDirect=${lanDirect}: private/LAN direct comes after the guard`)
     ok(self > guard, `lanDirect=${lanDirect}: the self-exe direct rule comes after the guard`)

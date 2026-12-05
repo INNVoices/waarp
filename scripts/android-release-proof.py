@@ -77,11 +77,14 @@ def validate_device(directory, mode, installed, duration=7200, interval=15, *, e
     preparation_spec = importlib.util.spec_from_file_location("android_ftrace_prepare", ROOT / "scripts/android-ftrace-prepare.py")
     preparation = importlib.util.module_from_spec(preparation_spec); preparation_spec.loader.exec_module(preparation)
     ftrace_preparation = preparation.validate_report(directory / "ftrace-preparation.json", expected_page_size)
+    ftrace_postflight = preparation.validate_postflight(directory / "ftrace-postflight.json", directory / "ftrace-preparation.json")
     evidence = directory / "app-evidence"
     kind = "smoke" if mode == "journeys" else "soak"
     source = one(evidence, f"release-{kind}.json")
     summary = json.loads(source.read_text())
     require(summary["schemaVersion"] == 1 and summary["mode"] == kind, "Wrong release evidence schema/mode.")
+    require(summary.get("ftraceInstance", "") == (ftrace_preparation.get("instanceName") or ""),
+            "Device foreground trace does not use the prepared private tracefs instance.")
     true_fields(summary, ("passed", "independentUid"))
     require(summary["targetPackage"] == APP and summary["probePackage"] == PROBE and summary["targetDebuggable"] is False,
             "The device did not exercise the real non-debuggable release package.")
@@ -186,7 +189,8 @@ def validate_device(directory, mode, installed, duration=7200, interval=15, *, e
     foreground = frames.validate(evidence, summary, directory / "foreground-traces")
     return {"summary": summary, "summarySha256": hashlib.sha256(source.read_bytes()).hexdigest(),
             "rawTrafficRows": len(traffic), "screenshots": list(screenshots), "foregroundFrames": foreground,
-            "emulatorImage": ftrace_preparation["imageProof"], "ftracePreparation": ftrace_preparation, "passed": True}
+            "emulatorImage": ftrace_preparation["imageProof"], "ftracePreparation": ftrace_preparation,
+            "ftracePostflight": ftrace_postflight, "passed": True}
 
 
 def validate(directory: Path) -> dict:
@@ -198,7 +202,9 @@ def validate(directory: Path) -> dict:
     checked = validate_device(directory, run["mode"], run["installedApk"], run.get("requestedDurationSeconds") or 7200,
                               run["requestedIntervalSeconds"], expected_page_size=run["device"]["pageSize"])
     require(run["ftracePreparation"] == checked["ftracePreparation"]
+            and run["ftracePostflight"] == checked["ftracePostflight"]
             and run["deviceEvidence"]["ftracePreparation"] == checked["ftracePreparation"]
+            and run["deviceEvidence"]["ftracePostflight"] == checked["ftracePostflight"]
             and run["emulatorImage"] == run["deviceEvidence"]["emulatorImage"] == checked["emulatorImage"],
             "Recorded image/ftrace preparation differs from independent raw verification.")
     image_device = checked["emulatorImage"]["device"]

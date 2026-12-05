@@ -80,13 +80,19 @@ data class TrafficRoute(val id: String = newId("r-"), val name: String, val kind
 }
 data class AppSettings(val defaultVia: String = DIRECT, val lastWholeDeviceVia: String = AUTO,
     val lanDirect: Boolean = true, val ruDirect: Boolean = false, val autoConnect: Boolean = false,
-    val notifications: Boolean = true, val systemDnsVia: String? = null, val serviceVia: String = DIRECT) {
+    val notifications: Boolean = true, val systemDnsVia: String? = null, val serviceVia: String = DIRECT,
+    val defaultViaExplicit: Boolean = false, val ruDirectExplicit: Boolean = false) {
     fun json() = obj("defaultVia" to defaultVia, "lastWholeDeviceVia" to lastWholeDeviceVia, "lanDirect" to lanDirect,
         "ruDirect" to ruDirect, "autoConnect" to autoConnect, "notifications" to notifications, "systemDnsVia" to systemDnsVia,
-        "serviceVia" to serviceVia)
-    companion object { fun fromJson(j: JSONObject) = AppSettings(j.optString("defaultVia", DIRECT), j.optString("lastWholeDeviceVia", AUTO),
-        j.optBoolean("lanDirect", true), j.optBoolean("ruDirect"), j.optBoolean("autoConnect"), j.optBoolean("notifications", true),
-        j.optionalString("systemDnsVia"), j.optString("serviceVia", DIRECT)) }
+        "serviceVia" to serviceVia, "defaultViaExplicit" to defaultViaExplicit, "ruDirectExplicit" to ruDirectExplicit)
+    companion object { fun fromJson(j: JSONObject): AppSettings {
+        val via = j.optString("defaultVia", DIRECT)
+        val explicit = if (j.has("defaultViaExplicit")) j.optBoolean("defaultViaExplicit") else via != DIRECT
+        val ruExplicit = j.optBoolean("ruDirectExplicit")
+        return AppSettings(via, j.optString("lastWholeDeviceVia", AUTO), j.optBoolean("lanDirect", true), j.optBoolean("ruDirect") && ruExplicit,
+            j.optBoolean("autoConnect"), j.optBoolean("notifications", true), j.optionalString("systemDnsVia"),
+            j.optString("serviceVia", DIRECT), explicit, ruExplicit)
+    } }
 }
 data class AppData(val profiles: List<TunnelProfile> = emptyList(), val groups: List<TunnelGroup> = emptyList(),
     val routes: List<TrafficRoute> = emptyList(), val settings: AppSettings = AppSettings(), val revision: Long = 0) {
@@ -104,11 +110,24 @@ data class AppData(val profiles: List<TunnelProfile> = emptyList(), val groups: 
     companion object {
         fun fromJson(j: JSONObject): AppData {
             require(j.getInt("schema") == 1) { localized("Models.5af232a5d843", "Неизвестная версия хранилища") }
-            return AppData(j.getJSONArray("profiles").objects().map(TunnelProfile::fromJson),
-                j.getJSONArray("groups").objects().map(TunnelGroup::fromJson),
-                j.getJSONArray("routes").objects().map(TrafficRoute::fromJson), AppSettings.fromJson(j.getJSONObject("settings")), j.optLong("revision")).checked()
+            val profiles = j.getJSONArray("profiles").objects().map(TunnelProfile::fromJson)
+            val storedSettings = AppSettings.fromJson(j.getJSONObject("settings"))
+            val migratedSettings = if (!storedSettings.defaultViaExplicit && storedSettings.defaultVia == DIRECT) {
+                profiles.firstOrNull { it.source == "personal" && !it.revoked && !it.subscriptionMissing }
+                    ?.let { storedSettings.copy(defaultVia = it.id, lastWholeDeviceVia = it.id) } ?: storedSettings
+            } else storedSettings
+            return AppData(profiles, j.getJSONArray("groups").objects().map(TunnelGroup::fromJson),
+                j.getJSONArray("routes").objects().map(TrafficRoute::fromJson), migratedSettings, j.optLong("revision")).checked()
         }
     }
+}
+
+/** First personal import selects a whole-device path only while the user has not explicitly chosen one. */
+fun AppData.withFirstPersonalImport(fresh: List<TunnelProfile>): AppData {
+    val first = fresh.firstOrNull { it.source == "personal" && !it.revoked && !it.subscriptionMissing }
+    val hasPersonal = profiles.any { it.source == "personal" && !it.revoked && !it.subscriptionMissing }
+    val nextSettings = if (!hasPersonal && !settings.defaultViaExplicit && first != null) settings.copy(defaultVia = first.id, lastWholeDeviceVia = first.id) else settings
+    return copy(profiles = profiles + fresh, settings = nextSettings)
 }
 
 data class ServicePreset(val id: String, val name: String, val hint: String, val domains: List<String>, val cidrs: List<String> = emptyList())
