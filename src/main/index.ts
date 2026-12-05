@@ -619,7 +619,7 @@ function ipc() {
     if (('routes' in patch || 'groups' in patch) && !companionPatchSafe({ routes: patch.routes ?? store.settings.routes, groups: patch.groups ?? store.settings.groups }, store.settings, store.profiles)) { send('toast', companionSafetyMessage()); return { ...snapshot(), saved: false } }
     const routing = ['rest', 'routes', 'ruDirect', 'dnsAll', 'lanDirect', 'groups'].some(k => k in patch)
     const previous = store.settings
-    const next = { ...previous, ...patch, ...('rest' in patch ? { restExplicit: true } : {}) }
+    const next = { ...previous, ...patch, ...('rest' in patch ? { restExplicit: true } : {}), ...('ruDirect' in patch ? { ruDirectExplicit: true } : {}) }
     if ('autostart' in patch && !(await setAutostart(!!patch.autostart))) {
       send('toast', localized("winInline.index.c8dd1e5dea84"))
       return { ...snapshot(), saved: false }
