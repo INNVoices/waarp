@@ -10,10 +10,11 @@ const route: Route = { id: 'ext:test:app', kind: 'custom', name: 'App', value: '
 const initial: Settings = { ...DEFAULTS, groups: [], routes: [route] }
 const personal = { id: 'personal-one', source: 'personal' } as any
 const publicProfile = { id: 'public-one', source: 'public' } as any
-ok(assignFirstImportedProfile(initial, 0, [personal]).rest === personal.id, 'first personal import becomes the default whole-device path')
-ok(assignFirstImportedProfile(initial, 0, [publicProfile, personal]).rest === personal.id, 'public catalog entries are never selected as the first personal path')
-ok(assignFirstImportedProfile({ ...initial, restExplicit: true }, 0, [personal]).rest === 'direct', 'an explicit Direct choice survives first import')
-ok(assignFirstImportedProfile(initial, 1, [personal]).rest === 'direct', 'adding another profile never silently retargets the whole device')
+ok(assignFirstImportedProfile(initial, [], [personal]).rest === personal.id, 'first personal import becomes the default whole-device path')
+ok(assignFirstImportedProfile(initial, [], [publicProfile, personal]).rest === personal.id, 'public catalog entries are never selected as the first personal path')
+ok(assignFirstImportedProfile({ ...initial, restExplicit: true }, [], [personal]).rest === 'direct', 'an explicit Direct choice survives first import')
+ok(assignFirstImportedProfile(initial, [personal], [personal]).rest === 'direct', 'adding another profile never silently retargets the whole device')
+ok(assignFirstImportedProfile(initial, [publicProfile], [personal]).rest === personal.id, 'a public catalog entry does not count as a prior personal import')
 ok(migrate({ routes: [], rest: 'direct' }).restExplicit === false, 'legacy default Direct without provenance is treated as implicit')
 ok(migrate({ routes: [], rest: 'direct' }, 'first-personal').rest === 'first-personal', 'legacy modern Direct without provenance migrates to first personal profile')
 ok(migrate({ routes: [], rest: 'direct', restExplicit: true }).restExplicit === true, 'explicit Direct provenance survives migration')
