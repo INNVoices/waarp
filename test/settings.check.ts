@@ -17,6 +17,8 @@ ok(assignFirstImportedProfile(initial, 1, [personal]).rest === 'direct', 'adding
 ok(migrate({ routes: [], rest: 'direct' }).restExplicit === false, 'legacy default Direct without provenance is treated as implicit')
 ok(migrate({ routes: [], rest: 'direct', restExplicit: true }).restExplicit === true, 'explicit Direct provenance survives migration')
 ok(migrate({ routes: [], rest: 'own' }).restExplicit === true, 'legacy non-Direct whole-device choice is preserved as explicit')
+ok(migrate({ apps: [], presets: [], custom: [] }, 'first-personal').rest === 'first-personal', 'legacy missing mode migrates the first imported personal profile to the whole-device path')
+ok(migrate({ mode: 'only', apps: [], presets: [], custom: [] }, 'first-personal').rest === 'direct', 'legacy explicit cards-only mode preserves Direct')
 const added = { ...route, id: 'ext:test:other', name: 'Other', value: 'other.example.com', via: 'own' }
 const concurrent = { ...initial, routes: [...initial.routes, added] }
 ok(!settingsPatchCurrent({ routes: [] }, initial, concurrent), 'stale full routes cannot remove a concurrently added route')
