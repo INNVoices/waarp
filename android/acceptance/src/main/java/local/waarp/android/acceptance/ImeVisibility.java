@@ -19,8 +19,8 @@ final class ImeVisibility {
 
     private ImeVisibility() { }
 
-    static State afterWindowManager(State state, boolean visible, int windows, boolean sameFocus) {
-        if (!sameFocus) return State.UNKNOWN;
+    static State afterWindowManager(State state, boolean visible, int windows, boolean sameTargetWindow) {
+        if (!sameTargetWindow) return State.UNKNOWN;
         if (visible) return State.VISIBLE;
         // A fresh accessibility snapshot supersedes stale positive WM evidence.
         // Otherwise a keyboard that disappeared during dumpsys could cause Back
@@ -78,11 +78,15 @@ final class ImeVisibility {
 
         Readiness(long now) { started = now; deadline = now + 5000; }
 
-        Action observe(long now, int focusedTargetId, State state) {
+        Action observe(long now, int targetWindowId, State state) {
             if (now >= deadline) return Action.TIMEOUT;
-            if (focusedTargetId < 0) { hiddenSince = -1; return Action.WAIT; }
-            if (ownerId < 0) ownerId = focusedTargetId;
-            if (focusedTargetId != ownerId) return Action.REJECT_FOCUS;
+            // IME dismissal can temporarily clear input focus while the same
+            // application window remains visible. Bind to that window identity,
+            // not its transient focused flag, so hidden keyboards can settle
+            // without treating a still-open form as dismissed.
+            if (targetWindowId < 0) { hiddenSince = -1; return Action.WAIT; }
+            if (ownerId < 0) ownerId = targetWindowId;
+            if (targetWindowId != ownerId) return Action.REJECT_FOCUS;
             if (state == State.HIDDEN) {
                 if (hiddenSince < 0) hiddenSince = now;
                 return now - hiddenSince >= 250 ? Action.DONE : Action.WAIT;
