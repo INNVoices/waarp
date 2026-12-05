@@ -143,8 +143,8 @@ class PreparationChecks(unittest.TestCase):
         self.assertEqual("X", proof["globalAfter"]["eventsEnabled"])
         self.assertEqual("0", proof["instanceBefore"]["eventsEnabled"])
         self.assertTrue(PREP.validate_report(self.report, 16384)["passed"])
-        self.assertFalse(any("set_event" in row["arguments"][-1] or "events/enable" in row["arguments"][-1]
-                             and "instances/" not in row["arguments"][-1] for row in recorder.records))
+        self.assertFalse(any(">" in row["arguments"][-1] and "/sys/kernel/tracing/" in row["arguments"][-1]
+                             and "/instances/" not in row["arguments"][-1] for row in recorder.records))
 
     def test_already_correct_private_geometry_is_not_written(self):
         recorder = FakeRecorder(self.directory)
