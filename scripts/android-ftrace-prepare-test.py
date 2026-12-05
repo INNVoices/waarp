@@ -61,7 +61,7 @@ class FakeRecorder:
             "instance-tracing-on": (0, "0"), "instance-current-tracer": (0, "nop"),
             "instance-events-enabled": (0, "0"), "instance-subbuffer-write": (0, ""),
             "postflight-tracing-on": (0, "0"), "postflight-current-tracer": (0, "nop"),
-            "postflight-events-enabled": (0, "0"), "postflight-perfetto-service-state": (0, IDLE_SERVICE),
+            "postflight-events-enabled-before": (0, "0"), "postflight-events-enabled-after": (0, "0"),\n            "postflight-events-disable": (0, ""), "postflight-perfetto-service-state": (0, IDLE_SERVICE),
             "postflight-perfetto-clients": (1, ""), "postflight-atrace-clients": (1, ""),
         })
         code, output = self.overrides.get(name, defaults[name])
@@ -281,11 +281,22 @@ class PreparationChecks(unittest.TestCase):
         self.assertTrue(proof["passed"])
         self.assertTrue(PREP.validate_postflight(self.postflight, self.report)["passed"])
 
-    def test_postflight_rejects_active_private_events(self):
+    def test_postflight_clears_residual_events_only_in_private_instance(self):
         self.successful()
         recorder = FakeRecorder(self.directory, directory_name="ftrace-postflight-commands",
-                                overrides={"postflight-events-enabled": (0, "X")})
-        with self.assertRaisesRegex(ValueError, "leave the private tracefs instance idle"):
+                                overrides={"postflight-events-enabled-before": (0, "X")})
+        result = PREP.verify_instance_idle(PREFIX, self.report, self.postflight, recorder)
+        self.assertTrue(result["passed"])
+        self.assertEqual("X", result["state"]["eventsEnabledBefore"])
+        self.assertEqual("0", result["state"]["eventsEnabledAfter"])
+        self.assertIn("postflight-events-disable", [row["name"] for row in recorder.records])
+        self.assertTrue(PREP.validate_postflight(self.postflight, self.report)["passed"])
+
+    def test_postflight_rejects_active_recording(self):
+        self.successful()
+        recorder = FakeRecorder(self.directory, directory_name="ftrace-postflight-commands",
+                                overrides={"postflight-tracing-on": (0, "1")})
+        with self.assertRaisesRegex(ValueError, "still recording"):
             PREP.verify_instance_idle(PREFIX, self.report, self.postflight, recorder)
 
     def test_postflight_rejects_active_perfetto_session(self):
