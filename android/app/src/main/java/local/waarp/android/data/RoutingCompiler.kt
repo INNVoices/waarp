@@ -190,10 +190,7 @@ object RoutingCompiler {
         }
         // Per-app and explicit destination intent must outrank broad convenience exceptions.
         if (data.settings.lanDirect) rules.add(obj("ip_is_private" to true, "outbound" to DIRECT))
-        if (data.settings.ruDirect) {
-            rules.add(obj("domain_suffix" to ruDomains, "outbound" to DIRECT))
-            dnsRules.add(obj("domain_suffix" to ruDomains, "server" to "local"))
-        }
+        if (data.settings.ruDirect) rules.add(obj("domain_suffix" to ruDomains, "outbound" to DIRECT))
         if (data.settings.defaultVia == DIRECT && (data.settings.serviceVia != DIRECT || data.routes.any { it.enabled && it.kind == "app" && it.via != DIRECT })) {
             // An unavailable socket owner must not turn a protected app flow into Direct.
             // Explicit destination/LAN/self rules above still have their normal priority.
@@ -221,6 +218,8 @@ object RoutingCompiler {
             put("package_name_regex", jsonArray(listOf(".+")))
             put("invert", true)
         })
+        // netd owns Android's shared resolver socket; its selected protected DNS path must beat regional Direct.
+        if (data.settings.ruDirect) dnsRules.add(obj("domain_suffix" to ruDomains, "server" to "local"))
         if (rest == BLOCK) { rules.add(obj("action" to "reject")); dnsRules.add(obj("action" to "reject")) }
         else if (!v6(data.settings.defaultVia)) rules.add(obj("ip_version" to 6, "action" to "reject"))
         val config = obj("log" to obj("level" to "warn", "timestamp" to false),
