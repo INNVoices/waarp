@@ -27,7 +27,7 @@ const c = parseVless(LINK, 'Сервер 3')
 const profiles: Profile[] = [a, b, c]
 const G = (id: string, members: string[], policy: Group['policy'] = 'fastest'): Group => ({ id, name: id, policy, members })
 const route = (id: string, via: string, extra: Partial<Route> = {}): Route => ({ id, kind: 'custom', name: id, value: id + '.example.com', via, on: true, ...extra })
-const S = (p: Partial<Settings>): Settings => ({ rest: 'direct', groups: [], routes: [], ruDirect: true, dnsAll: false, lanDirect: true, tray: false, autoConnect: false, autostart: false, notify: false, ...p })
+const S = (p: Partial<Settings>): Settings => ({ rest: 'direct', groups: [], routes: [], ruDirect: true, ruDirectExplicit: true, dnsAll: false, lanDirect: true, tray: false, autoConnect: false, autostart: false, notify: false, ...p })
 const cfg = (s: Settings) => buildConfig(profiles, s, { api: { port: 1, secret: 'x' } }) as any
 
 // ---- groups: ids, names, live set
