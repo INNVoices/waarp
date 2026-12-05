@@ -68,6 +68,12 @@ class RoutingCompilerTest {
         assertEquals("p-site", rules[site].getString("outbound"))
     }
 
+    @Test fun explicitRegionalDirectUsesTheSameDomainSetAsDesktop() {
+        val data = config(AppData(settings = AppSettings(ruDirect = true, ruDirectExplicit = true)))
+        val rule = routeRules(data).first { it.stringList("domain_suffix").contains("ru") }
+        assertEquals(listOf("ru", "xn--p1ai", "su", "yandex.net", "yastatic.net", "vk.com", "userapi.com", "mail.ru", "gosuslugi.ru", "sberbank.ru", "tinkoff.ru", "tbank.ru", "ozon.ru", "wildberries.ru", "avito.ru"), rule.stringList("domain_suffix"))
+    }
+
     @Test fun explicitCardsAndSharedDnsPrecedeBroadDirectFallbacks() {
         val app = route("protected", "app", "app", "com.example.browser")
         for (profile in listOf(proxy("app"), proxy("app", revoked = true))) {
