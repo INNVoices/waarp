@@ -2093,7 +2093,9 @@
       "spec": "docs/production/09-device-network-security.md#dsec-001",
       "issue": "https://github.com/INNVoices/waarp/issues/34",
       "evidence": [
-        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md"
+        "docs/planning/WAARP-PRIVACY-2026-12-05/README.md",
+        "docs/production/evidence/2026-12-05-net001-dsec001-matrix.md",
+        "docs/TZ-PROGRESS.md"
       ]
     },
     {
