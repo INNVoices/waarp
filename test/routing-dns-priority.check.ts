@@ -66,6 +66,9 @@ for (const ordered of [[broad, narrow], [narrow, broad]]) for (const slots of [f
     assert.equal(broadIndex < narrowIndex, ordered[0] === broad, 'static same-kind overlapping traffic rules preserve card order')
   }
 }
+const regional = buildRuntime(profiles, { ...common, routes: [], ruDirect: true, ruDirectExplicit: true }, { api: { port: 1, secret: 'fixture' } })
+const regionalRule = (regional.cfg.route.rules as any[]).find(r => r.domain_suffix?.includes('ru'))
+assert.deepEqual(regionalRule?.domain_suffix, ['ru', 'xn--p1ai', 'su', 'yandex.net', 'yastatic.net', 'vk.com', 'userapi.com', 'mail.ru', 'gosuslugi.ru', 'sberbank.ru', 'tinkoff.ru', 'tbank.ru', 'ozon.ru', 'wildberries.ru', 'avito.ru'])
 const app: Route = { id: 'app', kind: 'app', name: 'App', exe: 'C:\\App\\app.exe', on: true, via: 'first-import' }
 assert.equal(resolve([broad, app], 'sub.example.org', app.exe), 'dns-first-import', 'app policy precedes domain policy')
 assert.equal(resolve([broad, { ...app, on: false }], 'sub.example.org', app.exe), 'dns-second-import')
