@@ -11,6 +11,7 @@ const initial: Settings = { ...DEFAULTS, groups: [], routes: [route] }
 const personal = { id: 'personal-one', source: 'personal' } as any
 const publicProfile = { id: 'public-one', source: 'public' } as any
 ok(assignFirstImportedProfile(initial, [], [personal]).rest === personal.id, 'first personal import becomes the default whole-device path')
+ok(assignFirstImportedProfile(initial, [], [personal]).allVia === personal.id, 'first personal import is remembered as the last whole-device tunnel')
 ok(assignFirstImportedProfile(initial, [], [publicProfile, personal]).rest === personal.id, 'public catalog entries are never selected as the first personal path')
 ok(assignFirstImportedProfile({ ...initial, restExplicit: true }, [], [personal]).rest === 'direct', 'an explicit Direct choice survives first import')
 ok(assignFirstImportedProfile(initial, [personal], [personal]).rest === 'direct', 'adding another profile never silently retargets the whole device')
