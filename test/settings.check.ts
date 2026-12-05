@@ -15,6 +15,7 @@ ok(assignFirstImportedProfile(initial, 0, [publicProfile, personal]).rest === pe
 ok(assignFirstImportedProfile({ ...initial, restExplicit: true }, 0, [personal]).rest === 'direct', 'an explicit Direct choice survives first import')
 ok(assignFirstImportedProfile(initial, 1, [personal]).rest === 'direct', 'adding another profile never silently retargets the whole device')
 ok(migrate({ routes: [], rest: 'direct' }).restExplicit === false, 'legacy default Direct without provenance is treated as implicit')
+ok(migrate({ routes: [], rest: 'direct' }, 'first-personal').rest === 'first-personal', 'legacy modern Direct without provenance migrates to first personal profile')
 ok(migrate({ routes: [], rest: 'direct', restExplicit: true }).restExplicit === true, 'explicit Direct provenance survives migration')
 ok(migrate({ routes: [], rest: 'own' }).restExplicit === true, 'legacy non-Direct whole-device choice is preserved as explicit')
 ok(migrate({ apps: [], presets: [], custom: [] }, 'first-personal').rest === 'first-personal', 'legacy missing mode migrates the first imported personal profile to the whole-device path')
