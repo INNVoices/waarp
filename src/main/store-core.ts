@@ -38,12 +38,14 @@ export function migrate(raw: any, firstProfile?: string): Settings {
     const unique = <T extends { id: string }>(items: T[]): T[] => { const seen = new Set<string>(); return items.filter(x => !seen.has(x.id) && !!seen.add(x.id)) }
     const routes = dedupeApps(unique<Route>(raw.routes.slice(0, 500).filter(route) as Route[]).map(r => r.kind === 'app' && r.matchDir && r.wholeDir === undefined ? { ...r, wholeDir: true } : r).map(r => (r.dpi !== undefined && r.dpi !== true ? (({ dpi: _d, ...x }) => x)(r) : r))
       .map(r => r.connectionUse === undefined || isConnectionUse(r.connectionUse) ? r : (({ connectionUse: _use, ...rest }) => rest)(r)))
+    const restExplicit = typeof raw.restExplicit === 'boolean' ? raw.restExplicit : (via(raw.rest) && raw.rest !== 'direct')
+    const rest = via(raw.rest) ? (raw.rest === 'direct' && !restExplicit ? (firstProfile ?? 'direct') : raw.rest)
+      : (restExplicit ? 'direct' : (firstProfile ?? 'direct'))
     const groups = Array.isArray(raw.groups) ? unique<Group>(raw.groups.slice(0, 50).filter((g: any) => g && typeof g.id === 'string' && g.id.startsWith('g-') && via(g.id) && typeof g.name === 'string' && g.name.length <= 60 && ['fastest', 'first'].includes(g.policy) && Array.isArray(g.members) && g.members.length > 0 && g.members.length <= 32 && g.members.every((m: unknown) => via(m) && m !== 'direct' && !m.startsWith('g-'))).map((g: any): Group => ({ id: g.id, name: g.name, policy: g.policy, members: [...new Set(g.members)] as string[] }))) : []
     return {
       ...DEFAULTS,
-      rest: (typeof raw.restExplicit === 'boolean' ? raw.restExplicit : (via(raw.rest) && raw.rest !== 'direct'))
-        ? raw.rest : (raw.rest === undefined || raw.rest === 'direct' ? (firstProfile ?? 'direct') : (via(raw.rest) ? raw.rest : 'direct')),
-      restExplicit: typeof raw.restExplicit === 'boolean' ? raw.restExplicit : (via(raw.rest) && raw.rest !== 'direct'),
+      rest,
+      restExplicit,
       allVia: raw.allVia === undefined || via(raw.allVia) ? raw.allVia : undefined,
       serviceVia: via(raw.serviceVia) && !raw.serviceVia.startsWith('g-') ? raw.serviceVia : undefined,
       groups,
