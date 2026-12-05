@@ -22,6 +22,7 @@ COMMAND_TIMEOUT_SECONDS = 10
 TOTAL_TIMEOUT_SECONDS = 60
 OUTPUT_LIMIT = 64 * 1024
 TRACEFS_ROOTS = ("/sys/kernel/tracing", "/sys/kernel/debug/tracing")
+SCHEDULER_EVENTS = ("sched/sched_switch", "sched/sched_wakeup", "sched/sched_wakeup_new")
 REPORT_NAME = "ftrace-preparation.json"
 
 
@@ -104,6 +105,8 @@ def command_plan(proof):
                      0 if candidate == root else 1))
         if candidate == root:
             break
+    for label, event in zip(("available-sched-switch", "available-sched-wakeup", "available-sched-wakeup-new"), SCHEDULER_EVENTS):
+        plan.append((label, "grep -Fx '" + event + "' " + root + "/available_events", 0))
     plan.extend([
         ("global-subbuffer-before", "cat " + root + "/buffer_subbuf_size_kb", 0),
         ("global-tracing-on", "cat " + root + "/tracing_on", 0),
@@ -195,6 +198,10 @@ def prepare(prefix, report_path, expected_page_size, disposable_emulator, record
             require(code == 1, "Unable to inspect the allowlisted tracefs geometry control")
         require(root is not None, "This image has no supported tracefs geometry control")
         record["tracefsRoot"] = root
+        record["ftraceEvents"] = list(SCHEDULER_EVENTS)
+        for label, event in zip(("available-sched-switch", "available-sched-wakeup", "available-sched-wakeup-new"), SCHEDULER_EVENTS):
+            require(read(label, "grep -Fx '" + event + "' " + root + "/available_events") == event,
+                    "Required scheduler ftrace event is unavailable: " + event)
 
         # The global instance is never modified. Its event-enable bitmap may
         # contain the image's boot-time bpf_trace_printk event even with no
@@ -292,6 +299,7 @@ def validate_report(path, expected_page_size):
         plan = command_plan(proof)
     else:
         require(proof["applicable"] is True and device["sdk"] == 36 and device["abi"] == "x86_64"
+                and proof["ftraceEvents"] == list(SCHEDULER_EVENTS)
                 and proof["tracefsRoot"] in TRACEFS_ROOTS
                 and proof["instanceName"] == Path(proof["instancePath"]).name
                 and proof["instancePath"] == _instance_path(proof["tracefsRoot"], proof["instanceName"])
@@ -326,6 +334,8 @@ def validate_report(path, expected_page_size):
             "Raw device observations disagree with the preparation summary")
     if expected_page_size == 16384:
         root, instance = proof["tracefsRoot"], proof["instancePath"]
+        for label, event in zip(("available-sched-switch", "available-sched-wakeup", "available-sched-wakeup-new"), SCHEDULER_EVENTS):
+            require(observed[label] == event, "Raw scheduler event availability differs from the fixed trace config")
         require(number(observed["global-subbuffer-before"], "global sub-buffer") == proof["globalBefore"]["subBufferKb"]
                 and observed["global-tracing-on"] == proof["globalBefore"]["tracingOn"]
                 and observed["global-current-tracer"] == proof["globalBefore"]["currentTracer"]
@@ -344,7 +354,8 @@ def validate_report(path, expected_page_size):
             require(observed["instance-subbuffer-write"] == "", "Unexpected private-instance geometry write output")
     return {"passed": True, "reportSha256": hashlib.sha256(raw).hexdigest(), "applicable": proof["applicable"],
             "mutated": proof["mutated"], "globalMutated": False,
-            "instanceName": proof.get("instanceName"), "subBufferBeforeKb": proof.get("instanceSubBufferBeforeKb"),
+            "instanceName": proof.get("instanceName"), "ftraceEvents": proof.get("ftraceEvents", []),
+            "subBufferBeforeKb": proof.get("instanceSubBufferBeforeKb"),
             "subBufferAfterKb": proof.get("instanceSubBufferAfterKb"), "pageSize": expected_page_size,
             "imageProof": image_proof, "scope": proof["scope"]}
 
