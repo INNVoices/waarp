@@ -9,6 +9,7 @@ import re
 import subprocess
 
 APP = "local.waarp.android"
+PROBE = "local.waarp.android.acceptance"
 TRACE_DIRECTORY = "/data/misc/perfetto-traces"
 TRACE_LIMIT = 32 * 1024 * 1024
 TEXT_LIMIT = 2 * 1024 * 1024
@@ -50,21 +51,70 @@ def command_result(evidence, phase, suffix, command):
     return matched.group(1), exit_code
 
 
+def trace_config_text(instance_name):
+    require(isinstance(instance_name, str) and
+            (not instance_name or re.fullmatch(r"waarp_ci_[0-9a-f]{16}", instance_name)),
+            "Invalid private tracefs instance identity.")
+    lines = [
+        "duration_ms: 180000",
+        "buffers {",
+        "  size_kb: 16384",
+        "  fill_policy: RING_BUFFER",
+        "}",
+        "data_sources {",
+        "  config {",
+        '    name: "linux.ftrace"',
+        "    target_buffer: 0",
+        "    ftrace_config {",
+    ]
+    if instance_name:
+        lines.append(f'      instance_name: "{instance_name}"')
+    lines.extend([
+        '      atrace_categories: "sched"',
+        '      atrace_categories: "freq"',
+        '      atrace_categories: "idle"',
+        '      atrace_categories: "am"',
+        '      atrace_categories: "wm"',
+        '      atrace_categories: "gfx"',
+        '      atrace_categories: "view"',
+        '      atrace_categories: "binder_driver"',
+        '      atrace_categories: "dalvik"',
+        '      atrace_categories: "input"',
+        f'      atrace_apps: "{APP}"',
+        "    }",
+        "  }",
+        "}",
+        "",
+    ])
+    return "\n".join(lines)
+
+
 def trace_start_proof(evidence, summary, observed):
     trace, phase = observed["trace"], observed["phase"]
     expected_path = (f"{TRACE_DIRECTORY}/waarp-{summary['mode']}-{phase}-{observed['pid']}-"
                      f"{observed['startedElapsedMs']}.perfetto-trace")
     require(trace.get("remotePath") == expected_path, "Trace start path does not belong to this foreground scope.")
     help_text, help_exit = command_result(evidence, phase, "trace-help", "perfetto --help")
-    require(help_exit == trace.get("helpExitCode") == 0 and help_text.strip(),
-            "Trace help command did not complete successfully.")
+    require(help_exit == trace.get("helpExitCode") == 0 and help_text.strip()
+            and "--txt" in help_text and "-c" in help_text and "-o" in help_text,
+            "Trace CLI does not prove text-proto config support.")
     supports_wait = "--background-wait" in help_text
     mode = "--background-wait" if supports_wait else "--background"
     require(trace.get("startMode") == mode,
             "Trace start mode/readiness differs from the observed device CLI.")
-    command = (f"perfetto {mode} --out {expected_path} --time 180s --buffer 16mb --app {APP}"
-               " sched freq idle am wm gfx view binder_driver dalvik input")
-    require(trace.get("command") == command, "Trace start command differs from the fixed capture limits or categories.")
+    instance_name = summary.get("ftraceInstance", "")
+    require(trace.get("instanceName") == instance_name,
+            "Foreground trace does not target the prepared private tracefs instance.")
+    config_file = f"foreground-{phase}-trace.pbtx"
+    config_path = f"/sdcard/Android/data/{PROBE}/files/release-acceptance/{config_file}"
+    config = one(evidence, config_file).read_bytes()
+    expected_config = trace_config_text(instance_name).encode("utf-8")
+    require(trace.get("configFile") == config_file and trace.get("configPath") == config_path
+            and config == expected_config
+            and trace.get("configSha256") == hashlib.sha256(config).hexdigest(),
+            "Raw Perfetto config differs from the fixed capture or prepared instance.")
+    command = f"perfetto {mode} --txt -c {config_path} -o {expected_path}"
+    require(trace.get("command") == command, "Trace start command differs from the fixed config and output path.")
     output, start_exit = command_result(evidence, phase, "trace-start", command)
     # --background-wait prints a PID before its readiness ACK can fail. A
     # numeric PID (or a still-live child) is not a successful CLI exit.
