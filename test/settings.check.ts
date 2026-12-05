@@ -33,6 +33,7 @@ const publicOnlyDisk = readDisk(JSON.stringify({ profiles: [diskProfile('public-
 ok(publicOnlyDisk.settings.rest === 'direct', 'a public-only saved library is never selected as the default personal path')
 const mixedDisk = readDisk(JSON.stringify({ profiles: [diskProfile('public-first', 'public'), diskProfile('personal-second', 'personal')], settings: { routes: [], rest: 'direct' } }), x => x)
 ok(mixedDisk.settings.rest === 'personal-second', 'migration selects the first usable personal profile, not the first saved catalog item')
+ok(mixedDisk.settings.allVia === 'personal-second', 'disk migration remembers the first usable personal route')
 const added = { ...route, id: 'ext:test:other', name: 'Other', value: 'other.example.com', via: 'own' }
 const concurrent = { ...initial, routes: [...initial.routes, added] }
 ok(!settingsPatchCurrent({ routes: [] }, initial, concurrent), 'stale full routes cannot remove a concurrently added route')
