@@ -2100,12 +2100,21 @@
       "depends_on": [],
       "conditional_dependencies": [],
       "external_blockers": [],
-      "work_paths": [
+            "work_paths": [
         "src/main/awg.ts",
         "src/main/store-core.ts",
+        "src/main/index.ts",
+        "src/shared/types.ts",
+        "android/app/src/main/java/local/waarp/android/data/Models.kt",
         "android/app/src/main/java/local/waarp/android/data/RoutingCompiler.kt",
         "android/app/src/main/java/local/waarp/android/data/MobileLiveRouting.kt",
-        "test/routing-dns-priority.check.ts"
+        "android/app/src/main/java/local/waarp/android/MobileViewModel.kt",
+        "test/routing-dns-priority.check.ts",
+        "test/settings.check.ts",
+        "test/groups.check.ts",
+        "test/route-switch-matrix.check.ts",
+        "android/app/src/test/java/local/waarp/android/data/RoutingCompilerTest.kt",
+        "android/app/src/test/java/local/waarp/android/data/MobileLiveRoutingTest.kt"
       ],
       "scope": "Первый импорт личного VPN-профиля, отсутствие валидного профиля, старое значение без признака явного выбора, несколько личных профилей и отдельный разрешённый Direct. Исправить порядок региональных и локальных исключений, DNS и назначения приложения в обычной и динамической конфигурации. Ревью с NET-001 по общим таблицам; синхронизировать смысл с его владельцем.",
       "acceptance": "Защищённое приложение не оказывается в Direct через зону страны, имя домена, LAN или отозванный/пропавший профиль. Пользовательский Block и явное узкое исключение сохраняют документированный приоритет. Не сбросить соседние настройки при обновлении.",
