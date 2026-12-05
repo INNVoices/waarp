@@ -20,6 +20,8 @@ ok(migrate({ routes: [], rest: 'direct' }).restExplicit === false, 'legacy defau
 ok(migrate({ routes: [], rest: 'direct' }, 'first-personal').rest === 'first-personal', 'legacy modern Direct without provenance migrates to first personal profile')
 ok(migrate({ routes: [], rest: 'direct', restExplicit: true }).restExplicit === true, 'explicit Direct provenance survives migration')
 ok(migrate({ routes: [], rest: 'own' }).restExplicit === true, 'legacy non-Direct whole-device choice is preserved as explicit')
+ok(migrate({ routes: [], ruDirect: true }).ruDirect === false, 'legacy regional Direct without provenance is not silently authorized')
+ok(migrate({ routes: [], ruDirect: true, ruDirectExplicit: true }).ruDirect === true, 'explicit regional Direct survives migration')
 ok(migrate({ apps: [], presets: [], custom: [] }, 'first-personal').rest === 'first-personal', 'legacy missing mode migrates the first imported personal profile to the whole-device path')
 ok(migrate({ mode: 'only', apps: [], presets: [], custom: [] }, 'first-personal').rest === 'direct', 'legacy explicit cards-only mode preserves Direct')
 const diskProfile = (id: string, source: string) => JSON.stringify({ kind: 'out', id, name: id, version: 'Trojan', host: 'example.org', port: 443,
