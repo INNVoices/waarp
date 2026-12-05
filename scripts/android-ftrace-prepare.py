@@ -99,7 +99,6 @@ def command_plan(proof):
     if not proof["applicable"]:
         return plan
     root = proof["tracefsRoot"]
-    path = proof["instancePath"]
     for index, candidate in enumerate(TRACEFS_ROOTS):
         plan.append((f"tracefs-location-{index}", "test -f " + candidate + "/buffer_subbuf_size_kb",
                      0 if candidate == root else 1))
@@ -110,6 +109,7 @@ def command_plan(proof):
         plan.append((label, "grep -Fx '" + event + "' " + root + "/available_events", 1 if event in unsupported else 0))
     if proof.get("tracefsSupported") is False:
         return plan
+    path = proof["instancePath"]
     plan.extend([
         ("global-subbuffer-before", "cat " + root + "/buffer_subbuf_size_kb", 0),
         ("global-tracing-on", "cat " + root + "/tracing_on", 0),
