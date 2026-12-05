@@ -17,3 +17,7 @@ Both loaders read the bundled local asset and compare its exact SHA-256 against 
 ## Verification status
 
 Added common fixture and mirrored Windows offline / Android JVM regression tests for positive and negative matches, expiry, unknown version/owner, wrong signature, wrong destination, closed fields, hash mismatch and a shipped catalog with no rules. No region enters matching. Both package verifiers now compare actual bundled bytes with the reviewed source and record their SHA-256; Android also rejects an accidentally packaged synthetic fixture, with ZIP regression coverage. Full Windows and Android CI, package receipts and physical B01/B03/B06 tests remain pending. DSEC-003 is not done. No change to routing or release status.
+
+### Preserved failed run
+
+Windows CI [47563931829](https://github.com/INNVoices/waarp/actions/runs/47563931829), head `bc57035ef91270f127e0f048f910ae68fda48988`: TypeScript typecheck PASS; new `device-security-catalog` offline test PASS; overall offline suites 69/70, failed `relaunch.check.ts` because startup read entered the deliberately isolated pre-writer admission block (`ReferenceError: loadSecurityCatalog is not defined`). Moved the catalog read after singleton/handoff admission and initial Store construction; no test weakened. Fresh head requires complete rerun. Linux AWG and dependency audit passed on that older head, not evidence for the corrected head or Android.

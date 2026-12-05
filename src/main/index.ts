@@ -1358,10 +1358,6 @@ function ipc() {
 app.on('second-instance', show)
 
 app.whenReady().then(async () => {
-  // DSEC-003: check the shipped offline catalog; unavailable never changes routing.
-  if (!loadSecurityCatalog(app.isPackaged ? process.resourcesPath : app.getAppPath(), app.isPackaged)) {
-    console.warn('Device security catalog unavailable')
-  }
   await loadLocale(app.getPreferredSystemLanguages())
   // An elevated replacement waits read-only for the parent's bounded cleanup,
   // then acquires the mutex. Shared writers start only after both conditions hold.
@@ -1372,6 +1368,10 @@ app.whenReady().then(async () => {
   }
   if (waitingForParent && !app.requestSingleInstanceLock()) { app.quit(); return }
   store = new Store(app.getPath('userData'))
+  // DSEC-003: check the shipped offline catalog; unavailable never changes routing.
+  if (!loadSecurityCatalog(app.isPackaged ? process.resourcesPath : app.getAppPath(), app.isPackaged)) {
+    console.warn('Device security catalog unavailable')
+  }
   loadNetMem(app.getPath('userData'))
   loadTunes(app.getPath('userData'))
   lists = new Lists(app.getPath('userData'))
