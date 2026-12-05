@@ -744,7 +744,7 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
       // The pinned core exempts itself from its temporary DNS filter. This is not a persistent kill switch.
       strict_route: true,
       stack: 'mixed',
-      ...(s.lanDirect && !act.some(r => r.kind === 'app' && !!r.exe && outR(r) !== DIRECT)
+      ...(s.lanDirect && !slotMode && !act.some(r => r.kind === 'app' && !!r.exe && outR(r) !== DIRECT)
         ? { route_exclude_address: PRIVATE } : {})
     }],
     endpoints: nativeUsed.flatMap(p => (p.kind === 'awg' ? [endpoint(p)] : p.kind === 'openvpn' ? [{ ...p.endpoint, tag: tagOf(p.id) }] : [])),
