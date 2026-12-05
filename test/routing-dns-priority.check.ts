@@ -59,7 +59,7 @@ for (let i = 0; i < overlapping.length; i++) {
     assert.equal(resolve(order, host), first.via === 'missing' ? 'blocked' : first.via === 'direct' ? 'local' : 'dns-' + first.via)
   }
 }
-const protectedApp: Route = { id: 'protected-app', kind: 'app', name: 'Browser', exe: 'C:\\\\Browser\\\\browser.exe', on: true, via: 'first-import' }
+const protectedApp: Route = { id: 'protected-app', kind: 'app', name: 'Browser', exe: 'C:\\Browser\\browser.exe', on: true, via: 'first-import' }
 for (const slotMode of [false, true]) {
   const settings = { ...common, routes: [protectedApp], ruDirect: true, lanDirect: true }
   const runtime = buildRuntime(profiles, settings, {
