@@ -225,9 +225,11 @@ def prepare(prefix, report_path, expected_page_size, disposable_emulator, record
         record["atraceTags"] = read("atrace-tags", "getprop debug.atrace.tags.enableflags")
         record["atraceApps"] = read("atrace-apps", "getprop debug.atrace.app_number")
         record["atraceClientPids"] = read_optional("atrace-clients", "pidof atrace", 1)
-        require(not record["perfettoClientPids"] and not record["atraceClientPids"]
-                and all(record[key] in ("", "0") for key in ("atraceUserInitiated", "atraceTags", "atraceApps")),
-                "A global Perfetto or legacy atrace client is active; refusing to create a trace instance")
+        require(not record["perfettoClientPids"],
+                "A global Perfetto client is active; refusing to create a trace instance")
+        require(not record["atraceClientPids"] and
+                all(record[key] in ("", "0") for key in ("atraceUserInitiated", "atraceTags", "atraceApps")),
+                "A legacy atrace client is active; refusing to create a trace instance")
 
         name = "waarp_ci_" + secrets.token_hex(8)
         path = _instance_path(root, name)
@@ -243,8 +245,9 @@ def prepare(prefix, report_path, expected_page_size, disposable_emulator, record
             "eventsEnabled": read("instance-events-enabled", "cat " + path + "/events/enable"),
         }
         require(instance_before["subBufferKb"] in (4, 16), "Unexpected private-instance geometry; do not guess")
-        require(instance_before["tracingOn"] == "0" and instance_before["currentTracer"] == "nop"
-                and instance_before["eventsEnabled"] in ("0", "X"),
+        require(instance_before["tracingOn"] == "0" and instance_before["currentTracer"] == "nop",
+                "The private tracefs instance is not empty and idle")
+        require(instance_before["eventsEnabled"] in ("0", "X"),
                 "The newly created private tracefs instance is recording or has an unknown event state")
         record["instanceEventsMutationAttempted"] = instance_before["eventsEnabled"] != "0"
         record["instanceEventsMutated"] = False
