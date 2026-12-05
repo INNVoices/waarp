@@ -8,7 +8,7 @@ import java.util.regex.Pattern;
 /** Scalar-only interpretation of WindowManager evidence; never retains editor text. */
 final class ImeVisibility {
     enum State { VISIBLE, HIDDEN, UNKNOWN }
-    enum Action { WAIT, BACK, DONE, REJECT_FOCUS, TIMEOUT }
+    enum Action { WAIT, BACK, DONE, REJECT_WINDOW, TIMEOUT }
 
     private static final Pattern WINDOW = Pattern.compile("(?m)^  Window #[0-9]+ Window\\{[^\\r\\n]+\\}: *$");
     private static final Pattern TYPE = Pattern.compile("\\bty=([A-Z0-9_]+)\\b");
@@ -86,7 +86,7 @@ final class ImeVisibility {
             // without treating a still-open form as dismissed.
             if (targetWindowId < 0) { hiddenSince = -1; return Action.WAIT; }
             if (ownerId < 0) ownerId = targetWindowId;
-            if (targetWindowId != ownerId) return Action.REJECT_FOCUS;
+            if (targetWindowId != ownerId) return Action.REJECT_WINDOW;
             if (state == State.HIDDEN) {
                 if (hiddenSince < 0) hiddenSince = now;
                 return now - hiddenSince >= 250 ? Action.DONE : Action.WAIT;
