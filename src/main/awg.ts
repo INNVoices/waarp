@@ -582,6 +582,8 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
     set('apply-guard', [])
     rules.push({ rule_set: ['apply-guard'], action: 'reject' })
     dnsRules.push({ rule_set: ['apply-guard'], rule_set_ip_cidr_match_source: true, action: 'reject' })
+    set('lan-direct', s.lanDirect && rest !== BLOCK ? [{ ip_is_private: true }] : [])
+    rules.push({ rule_set: ['lan-direct'], outbound: DIRECT })
     set('bypass-ru', s.ruDirect && rest !== BLOCK ? [{ domain_suffix: RU_DIRECT }] : [])
     const appSet = (r: Route): Record<string, unknown>[] => {
       const p = appPatterns(r)
@@ -666,7 +668,7 @@ export function buildRuntime(profiles: Profile[], given: Settings, o: BuildOpts)
   }
   // All explicit app and destination cards (including reject) precede LAN/region.
   // Keep the LAN decision inside TUN so a private destination is still attributable.
-  if (s.lanDirect && rest !== BLOCK) rules.push({ ip_is_private: true, outbound: DIRECT })
+  if (!slotMode && s.lanDirect && rest !== BLOCK) rules.push({ ip_is_private: true, outbound: DIRECT })
   if (slotMode) {
     rules.push({ rule_set: ['bypass-ru'], outbound: DIRECT })
     dnsRules.push({ rule_set: ['bypass-ru'], server: 'local' })
