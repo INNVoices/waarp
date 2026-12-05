@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Ulangi",
   "WaarpApp.7d3b374dfe48": "Objek tidak lagi tersedia",
   "WaarpApp.96b58442d61c": "Daftar berubah. Tutup jendela dan pilih profil atau rute yang terbaru.",
-  "WaarpApp.3916c6370326": "Tutup"
+  "WaarpApp.3916c6370326": "Tutup",
+  "NetworkTools.dsec002PhysicalSkipped": "Pemeriksaan sistem langsung dilewati. Pemeriksaan target hanya meminta jalur VPN tersimpan."
 }

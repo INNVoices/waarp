@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Riprova",
   "WaarpApp.7d3b374dfe48": "L'elemento non è più disponibile",
   "WaarpApp.96b58442d61c": "L'elenco è cambiato. Chiudi la finestra e scegli il profilo o la route aggiornati.",
-  "WaarpApp.3916c6370326": "Chiudi"
+  "WaarpApp.3916c6370326": "Chiudi",
+  "NetworkTools.dsec002PhysicalSkipped": "Le sonde dirette di sistema vengono saltate. Le verifiche della destinazione richiedono solo percorsi VPN salvati."
 }

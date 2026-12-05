@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Yeniden dene",
   "WaarpApp.7d3b374dfe48": "Nesne artık kullanılamıyor",
   "WaarpApp.96b58442d61c": "Liste değişti. Pencereyi kapatıp güncel profili veya rotayı seçin.",
-  "WaarpApp.3916c6370326": "Kapat"
+  "WaarpApp.3916c6370326": "Kapat",
+  "NetworkTools.dsec002PhysicalSkipped": "Doğrudan sistem yoklamaları atlanır. Hedef kontrolleri yalnızca kayıtlı VPN yollarını ister."
 }

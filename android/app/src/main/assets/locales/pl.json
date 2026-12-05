@@ -1086,5 +1086,6 @@
   "WaarpApp.1f130f7941f7": "Spróbuj ponownie",
   "WaarpApp.7d3b374dfe48": "Obiekt nie jest już dostępny",
   "WaarpApp.96b58442d61c": "Lista się zmieniła. Zamknij okno i wybierz aktualny profil lub trasę.",
-  "WaarpApp.3916c6370326": "Zamknij"
+  "WaarpApp.3916c6370326": "Zamknij",
+  "NetworkTools.dsec002PhysicalSkipped": "Bezpośrednie próby systemowe są pomijane. Sprawdzanie adresu żąda wyłącznie zapisanych ścieżek VPN."
 }
