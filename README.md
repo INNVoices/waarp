@@ -37,6 +37,8 @@ Both clients support saved profiles, groups and an optional catalog of third-par
 
 Awesome VPN lists Waarp alongside other clients for [Windows](https://github.com/lgg/awesome-vpn/blob/464e6e8f0f54062e9e856f0adc7b66b561b24b5e/CLIENTS.md#L35) and [Android](https://github.com/lgg/awesome-vpn/blob/464e6e8f0f54062e9e856f0adc7b66b561b24b5e/CLIENTS.md#L67).
 
+[![Listed on Open Source Alternative](https://opensourcealternative.dev/badges/listed.svg)](https://opensourcealternative.dev/)
+
 [![Windows server catalog in the historical r6 preview](docs/screenshots/preview-r6/desktop-public-real-1240.png)](docs/screenshots/preview-r6/README.md)
 
 Public nodes belong to third parties; availability depends on the node and your network. The Windows client checks its engine at startup and protects stored secrets with DPAPI; Android uses Android Keystore. Waarp has no independent Windows firewall kill switch: if its engine exits, Windows may resume its normal network route. [Reliability](docs/RELIABILITY.md) · [Public node sources](docs/SOURCES.md) · [Security reports](SECURITY.md).
